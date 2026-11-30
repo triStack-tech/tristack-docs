@@ -313,8 +313,11 @@ is the **Find sends to a number or email** box, and the **To** column shows `to`
 `tristack usage events --recipient +919876543210`.
 
 A WhatsApp row (`relay_whatsapp`) is one code sent, its `eventId` the send's `otp_…` id. Its
-`status` is always `sent`: WhatsApp accepted the message, and no delivery report comes back,
-so filtering on `failed` never lists one.
+`status` is the message's delivery: `pending` once WhatsApp accepted it, `delivered` when
+WhatsApp reported it delivered or read, or when its code was verified, and `failed` when
+WhatsApp reported it failed, with WhatsApp's reason in `errorCode`. Only codes from Tristack's
+WhatsApp number are reported on by WhatsApp; a code from your own number turns `delivered` once
+it is verified. A failed delivery keeps its charge, and filtering on `failed` lists it.
 
 ## Other ways to add money
 

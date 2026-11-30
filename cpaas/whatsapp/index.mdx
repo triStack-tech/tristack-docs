@@ -1,6 +1,6 @@
 ---
 title: "WhatsApp"
-description: "One-time codes over WhatsApp, sent through your own Meta number. You call two endpoints; Tristack generates the code, sends it and verifies it."
+description: "One-time codes over WhatsApp, from Tristack's WhatsApp number with no Meta setup, or from your own number. You call two endpoints; Tristack generates the code, sends it and verifies it."
 icon: "whatsapp"
 ---
 
@@ -13,42 +13,52 @@ The API still says `relay` in its fields, scopes and error codes, from the chann
 name. Those are unchanged, and so are the older paths under `/v1/relay/whatsapp`, which work
 exactly like `/v1/cpaas/whatsapp`. See [Tristack CPaaS](/cpaas/index).
 
-## You own the WhatsApp number, not us
+## Which number sends the code
 
-This is the part that is different from the Voice and Email channels, and it is worth being
-plain about before you start.
+There are two ways, and you can start with the first and move to the second at any time.
 
-You create the WhatsApp Business Account, pass Meta's business verification, buy the number
-and get your own authentication template approved. Meta bills **you** separately for
-WhatsApp messages, directly, at their rates. Tristack never appears in that relationship.
+| | Tristack's WhatsApp number | Your own WhatsApp Business number |
+| --- | --- | --- |
+| Setup | None. Switch WhatsApp on for the project and send | Meta business verification, a number, an approved template, a token |
+| The recipient sees | **Tristack** as the sender | Your business name |
+| Numbers it reaches | Indian numbers (+91) only | Any country Meta reaches |
+| Daily limit | 20 codes a day across your projects until your account's identity check (KYC) is verified, 500 after | None from Tristack beyond the per-number caps below |
+| Who bills you | Tristack only | Tristack, and Meta separately for the messages |
+| Delivery status on the Usage page | Delivered or Failed, as WhatsApp reports it | Delivered once the code is verified |
 
-What you hand us is the credentials to send as you, and what you get back is that none of the
-one-time-code logic is yours to write or to get wrong.
+**Your own number always wins.** Once its credentials are saved on the project's WhatsApp tab,
+every code goes out from it; remove them and codes go out from Tristack's number again. The API
+calls, the price per code and every rule on this page are the same either way.
+
+Tristack's number uses an approved authentication template that tells the recipient the code
+expires in 10 minutes, so a code sent from it never lives longer than that.
 
 <Note>
-  Meta's charge for WhatsApp messages is separate from, and additional to, what Tristack
-  charges. See [Pricing](/cpaas/whatsapp/pricing).
+  With your own number, Meta's charge for WhatsApp messages is separate from, and additional
+  to, what Tristack charges. See [Pricing](/cpaas/whatsapp/pricing).
 </Note>
 
 ## What you need before the first call
 
-Four values, all from Meta's own tools: a **phone number ID**, a **WhatsApp Business Account
-ID**, an **access token**, and the **name and language of an approved authentication
-template**.
+**With Tristack's number:** an API key with WhatsApp switched on for the project. Nothing from
+Meta.
 
-Getting them means business verification, a registered number, an approved template and a
-system user token, in that order. Business verification alone takes days, so start it first.
+**With your own number:** four values, all from Meta's own tools: a **phone number ID**, a
+**WhatsApp Business Account ID**, an **access token**, and the **name and language of an
+approved authentication template**. Getting them means business verification, a registered
+number, an approved template and a system user token, in that order. Business verification
+alone takes days, so start it first.
 
-<Card title="Setting up with Meta, step by step" icon="settings" href="/cpaas/whatsapp/meta-setup">
+<Card title="Using your own number: setting up with Meta, step by step" icon="settings" href="/cpaas/whatsapp/meta-setup">
   Every screen, every link, and which failure sends you back to which step.
 </Card>
 
 Then open the project's **WhatsApp** tab, under **CPaaS**, in the dashboard and paste the four
-values in.
+values in under **Use your own number**.
 
 ## What happens to your access token
 
-It is encrypted before it is stored, with a key that is not in the database, and it is bound
+This applies only when you use your own number. It is encrypted before it is stored, with a key that is not in the database, and it is bound
 to your project so a copy of the row is useless anywhere else.
 
 **It is write-only.** Nothing reads it back to you, in whole or in part. There is no reveal
@@ -83,7 +93,9 @@ itself is never returned to you, because a caller who could read it back could v
 the recipient, which is the whole property this exists to provide.
 
 `to` is an international number. Spaces, hyphens and brackets are fine, and a leading `00` is
-read as a `+`, so `+91 98765 43210` and `00919876543210` are the same number.
+read as a `+`, so `+91 98765 43210` and `00919876543210` are the same number. From Tristack's
+number it must be an Indian number: any other answers `400 whatsapp_tristack_india_only`
+before anything is charged.
 
 A code has 6 digits unless the project chooses 4 to 10 on its **OTP** tab under **CPaaS**, one
 setting for WhatsApp, SMS and OTP codes alike. See
@@ -93,8 +105,11 @@ many digits went out. Every length costs the same, and every length fits Meta's 
 templates, which take codes of up to 15 characters.
 
 Every send that is charged is a line on the dashboard's **Usage** page and in
-`GET /api/v1/usage/events`, as product `relay_whatsapp`: its `id`, the project, the cost, and
-the number it went to, masked (`+91 98•••••321`), or `null` for a send made before 23 Nov 2026.
+`GET /api/v1/usage/events`, as product `relay_whatsapp`: its `id`, the project, the cost, the
+number it went to, masked (`+91 98•••••321`, or `null` for a send made before 23 Nov 2026), and
+its delivery: `pending`, `delivered` or `failed`. A code from Tristack's number turns
+`delivered` or `failed` as soon as WhatsApp reports it, with WhatsApp's reason on a failure; a
+code from your own number turns `delivered` once it is verified.
 Find every code sent to one number with `recipient`. See
 [Where a one-time code went](/platform/wallet#where-a-one-time-code-went).
 
@@ -127,8 +142,9 @@ checking.
 
 ## The rules that protect you
 
-These are not configuration. They apply to every project, and they exist because the failure
-they prevent lands on **your** Meta bill rather than ours.
+These are not configuration. They apply to every project and to both numbers, and they exist
+because the failure they prevent is paid for by **you**: on your Tristack wallet, and with your
+own number on your Meta bill too.
 
 <AccordionGroup>
   <Accordion title="Five wrong guesses kill the code, they do not merely fail" icon="shield">
@@ -172,6 +188,13 @@ they prevent lands on **your** Meta bill rather than ours.
     `expiresAt` in the send response is exact. After it, verification answers `expired`
     whatever the code.
   </Accordion>
+
+  <Accordion title="A daily limit on Tristack's number" icon="calendar">
+    Codes from Tristack's number are limited per account: 20 in any 24 hours, every project
+    together, until the account's identity check (KYC) is verified on the dashboard's Profile
+    page, and 500 after. Over it, a send answers `429 kyc_daily_limit` (or `daily_send_limit`
+    once verified) before anything is charged. Codes from your own number are never counted.
+  </Accordion>
 </AccordionGroup>
 
 ## What this slice does not do
@@ -180,12 +203,13 @@ Not oversights, and each is a deliberate line:
 
 - **No conversations, bots or flows.** One-time codes only.
 - **No non-OTP messaging.** Marketing and utility templates are not sent through this.
-- **No template creation.** Yours to submit, and yours to own.
-- **No media, no inbound messages, no webhooks.**
+- **No template creation.** With your own number, yours to submit and yours to own.
+- **No media, no inbound messages, no webhooks to you.** Delivery states are on the Usage page
+  and in `GET /api/v1/usage/events`.
 - **No SMS fallback.** Nothing is retried over SMS. When WhatsApp refuses the number at send
   time, the call answers `502 whatsapp_recipient_unreachable` and nothing is charged; what to
   do next is yours to decide.
-- **One number per project.**
+- **One number of your own per project.**
 
 <Card title="API reference" icon="code" href="/api-reference/cpaas/whatsapp/otp">
   Both endpoints, every field, every error code.
