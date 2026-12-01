@@ -12,6 +12,47 @@ live.
   recognise.
 </Info>
 
+<Update label="2026-12-01" description="Custom SMS, and OTP as the home for one-time codes">
+
+  **Custom SMS: send your own text by SMS.** `POST /v1/cpaas/sms/custom` sends one message to
+  one number or up to 100, in India or abroad, and `GET /v1/cpaas/sms/custom/{id}` reads what
+  became of it, recipient by recipient. The older path `/v1/relay/sms/custom` works the same.
+
+  - **Price:** Rs 12 per SMS part, per recipient, in India. Abroad, the country's price per
+    message, per part, per recipient, from the same list as SMS codes.
+  - **Parts:** 160 characters in one part of the standard SMS alphabet (GSM-7), 153 each when
+    longer; with any other character, 70, or 67 each. At most 6 parts.
+  - **Before the first send:** the account's identity check (KYC) verified, the project's new
+    custom SMS switch on (dashboard, SMS tab), and a key created without scopes or with the new
+    `relay-sms:custom` scope.
+  - **Limits:** 100 recipients a request, after duplicates are removed, and per account 1,000
+    recipients in India and 100 abroad per calendar day in India.
+  - **Links** only to domains the account has verified, or their subdomains. Text that
+    impersonates a bank or the government, asks for an identity or KYC update, or baits with a
+    lottery, a prize or a loan is refused.
+  - **How the money moves:** the full price is held when you send. Each recipient is charged
+    once the network accepts it and released if it is refused before sending. A recipient the
+    network asks to retry later is retried for up to 24 hours, then not sent and not charged. A
+    recipient accepted and then not delivered is charged.
+  - **New codes:** `relay_sms_custom_disabled`, `kyc_required`, `custom_sms_paused`,
+    `recipients_required`, `too_many_recipients`, `message_required`, `message_too_long`,
+    `link_not_allowed`, `message_blocked`, `invalid_reference`, `custom_sms_daily_limit` and
+    `custom_sms_not_found`.
+
+  **OTP is now the one home for one-time codes**, by SMS, WhatsApp, voice call and email. In the
+  dashboard, the SMS code setup (the SMS template, the app name, verified domains, test numbers,
+  International SMS and your own sender) moved from the project's SMS tab to its **OTP** tab,
+  where the SMS switch now reads **SMS codes**. The SMS tab is for custom SMS.
+
+  **Nothing changes in the API for codes.** `POST /v1/cpaas/sms/otp`, its verify and status
+  routes, the country list, their fields, scopes, prices and error codes all stay exactly as they
+  are, and so does `relaySmsEnabled` on the project.
+
+  [Custom SMS →](/cpaas/sms/custom) [OTP →](/cpaas/otp/index)
+  [Send a custom SMS →](/api-reference/cpaas/sms/custom)
+
+</Update>
+
 <Update label="2026-11-30" description="WhatsApp codes with no Meta setup">
 
   **WhatsApp codes can now go out from Tristack's WhatsApp number**, so a project needs nothing
