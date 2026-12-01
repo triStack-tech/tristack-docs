@@ -74,6 +74,7 @@ Two fields ride along on specific failures:
 | `invalid_otp_code_length` | 400 | Dashboard API | `otpCodeLength` on a project is not a whole number from 4 to 10, or `0` to clear it. Nothing was saved | Send 4 to 10, or `0` to go back to the platform default. [Code length](/platform/projects-and-keys#one-time-code-length) |
 | `invalid_api_key` | 401 | All | Missing, malformed, unknown or revoked key. Unknown and revoked answer identically, so a leaked token cannot be confirmed as real | Check the header spelling and the value. If it was revoked, create a new key |
 | `account_disabled` | 403 | All | Tristack has disabled the account that owns the key. Every key the account owns is refused, before the project and product checks, so this is the answer even on an archived project. The dashboard refuses the account's sign-in the same way | Write to hello@tristack.tech. A new key will not help: it belongs to the same account |
+| `email_unverified` | 403 | All | The account owner's email address is not verified. Every key the account owns is refused until it is, right after the `account_disabled` check | Open the link in the verification email, or ask for a new one on the sign-in page at tristack.tech. The key works again as soon as the address is verified |
 | `insufficient_scope` | 403 | All | The key is real but was not granted this capability. `requiredScope` names the one it needs | Create a key with that scope. Scopes cannot be changed after creation |
 | `project_archived` | 401, 409 | All | **401, on an API key:** the key's project is archived. Checked before any product gate. Voice jobs already queued on the project stop before their next call: see [failures that are not status codes](#failures-that-are-not-status-codes). **409, on the dashboard API:** a change to an archived project, or to anything filed under it. An archived project is read-only: only restoring it, revoking its keys and stopping a rented number's renewal go through, and a refused change writes and charges nothing | Restore the project (a `PATCH` with only `{ "archived": false }`), or use a key from an active one |
 | `invalid_request` | 400 | All | Shape or limit failure. `error` says which, and `fields` may name them | Fix the payload. Watch the casing: Manifold is `snake_case`, Tristack CPaaS is `camelCase` |
@@ -198,8 +199,9 @@ Two fields ride along on specific failures:
   `below_minimum_topup` and `razorpay_disabled` also answer on `/v1/wallet`, where the same
   two rules apply to an embedded top-up.
 
-  - `email_unverified` (403): topping up requires a verified email address. Resend the link
-    from the dashboard.
+  - `email_unverified` (403): the email address is not verified yet. Signing in and every
+    signed-in request answer this until it is. Open the link in the email, or ask for a new
+    one on the sign-in page.
   - `below_minimum_topup` (400): the minimum is Rs 100 (`10000` paise).
   - `razorpay_disabled` (503): payments are not configured on this deployment.
   - `invalid_range` (400): `from` is later than `to` on the usage endpoint.
@@ -225,7 +227,7 @@ payment is judged against. Same envelope, same rule about `code`.
 |---|:---:|---|---|---|
 | `wallet_topup_disabled` | 403 | Embedded top-up | The project's **allow this project's keys to open the top-up window** switch is off. Refused before any session exists | Turn it on in the project's settings. It applies to the next mint, with no new key |
 | `origin_not_allowed` | 403 | Embedded top-up | The `origin` you sent is not on the project's allowed-origins list, or is not a usable origin at all. Both answer identically | Add the exact origin (scheme, host and port, no path) in the project's settings. The usual cause is a forgotten entry, not a typo in the code |
-| `account_owner_unverified` | 403 | Embedded top-up | The account owner's email address is not verified. This is the API-key equivalent of the check the dashboard applies before it takes a payment | Verify the owner's address from the dashboard, then mint again |
+| `account_owner_unverified` | 403 | Embedded top-up | The account owner's email address is not verified. The key itself is now refused first with `email_unverified`, so this is a second check you should not see | Verify the owner's address from the link in the email, then mint again |
 | `invalid_return_url` | 400 | Embedded top-up | Redirect mode with no `returnUrl`, or one that does not sit on `origin` | Send a `returnUrl` on the same origin. The binding is what stops it becoming an open redirect wearing a Tristack address |
 | `topup_session_invalid` | 401 | Hosted window | The permit is missing, unknown, or not one of ours | Mint a fresh session from your backend. Never retry the same URL |
 | `topup_session_expired` | 410 | Hosted window | Fifteen minutes passed with no payment, or a paid window sat open past its confirmation grace | Mint a fresh session |
@@ -269,7 +271,7 @@ exits with code `3` on the first seven.
 | `token_ip_blocked` | 403 | Any token call | The token is [locked to certain IP addresses](/platform/access-tokens#location-alerts-and-locks) and the request came from outside them. Nothing was done. The body carries the request's `ip` and `country` | If it was you, add the address on the Profile page. If not, revoke the token |
 | `rate_limited` | 429 | Any token call | Over 300 requests a minute across all of the person's tokens, or over 30 failed tokens a minute from one IP address. Carries `retryAfter` and a `Retry-After` header, in seconds | Wait that long, then retry |
 | `too_many_tokens` | 409 | Creating a token | The person already has 10 live tokens (neither revoked nor expired) | Revoke one first |
-| `email_unverified` | 403 | Creating a token | The account's email address is not verified | Verify it from the link in the email, or resend the link from the dashboard |
+| `email_unverified` | 403 | Any token call | The account owner's email address is not verified. Every token is refused until it is | Open the link in the verification email, or ask for a new one on the sign-in page. The token works again as soon as the address is verified |
 | `invalid_name` | 400 | Creating a token | The name is empty or longer than 64 characters | Send 1 to 64 characters |
 | `invalid_scope` | 400 | Creating a token | `scope` is not `read` or `full` | Send one of the two |
 | `invalid_expiry` | 400 | Creating a token | `expiresInDays` is not 7, 30, 90, 365 or `null` (never) | Send one of those |
@@ -323,7 +325,7 @@ Almost nothing, by design. The order of checks is deliberate:
 | `/v1/manifold/*` (except images) and `/v1/cpaas/voice` | None from Tristack | A `429` here is `provider_throttled` from the model provider |
 | `/v1/manifold/images` and `/v1/images/generations` | One image per minute per image model, for the whole platform rather than per key or account. It cannot be raised | `429` with `model_busy`, `retry_after_seconds` and a `Retry-After` header. Not charged |
 | `/v1/cpaas/email` | 5 per second per project, plus a platform ceiling | `429` with `rate_limited` and a `Retry-After` header |
-| Sign-in and account recovery: `/api/v1/account/register`, `/login`, `/google-login`, `/forgot-password`, `/reset-password`, `/verify-email` and `/resend-verification` | 10 per minute per IP, plus 120 per minute across the process | `429` with an empty body |
+| Sign-in and account recovery: `/api/v1/account/register`, `/login`, `/google-login`, `/forgot-password`, `/reset-password`, `/verify-email` and `/resend-verification-link` | 10 per minute per IP, plus 120 per minute across the process | `429` with an empty body |
 | `/api/v1/contact` | 5 per minute per IP, plus 60 per minute across the process | `429` with an empty body |
 | `/api/v1/*` called with an [access token](/platform/access-tokens) | 300 per minute per person, across all their tokens; and 30 failed token attempts per minute per IP address, after which that address is refused for the rest of the minute, valid tokens included | `429` with `rate_limited`, `retryAfter` and a `Retry-After` header |
 

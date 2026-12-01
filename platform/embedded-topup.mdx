@@ -84,8 +84,8 @@ Which is why the permit is deliberately small:
 </Note>
 
 One more gate worth knowing before you wire this into a checkout: the **account owner's email
-must be verified**, or minting answers `403 account_owner_unverified`. It is the API-key
-equivalent of the verified-email check the dashboard applies before it takes a payment.
+must be verified**. Until it is, every API key of the account answers `403 email_unverified`,
+minting included (`403 account_owner_unverified` remains as a second check you should not see).
 
 ## Your own name on the window
 

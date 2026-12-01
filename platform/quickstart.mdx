@@ -19,12 +19,12 @@ After that, each quickstart picks up from the same place.
     of at least 8 characters, or with Google.
 
     Signing up creates three things at once: your user, your account, and a wallet holding
-    0 paise. You are signed in immediately, and the session lasts 24 hours.
+    0 paise. It does not sign you in.
 
-    **Verify the email now.** The link is sent on sign-up and lasts 48 hours. Signing in
-    through Google verifies the address for you. Verification is not needed to browse the
-    dashboard or create keys, but adding money to the wallet answers
-    `403 email_unverified` until it is done, and step 5 is adding money to the wallet.
+    **Verify the email first.** Sign-up sends a link that lasts 48 hours, and opening it
+    verifies the address and signs you in; the session lasts 24 hours. Signing in through
+    Google verifies the address for you. Until the address is verified nothing works: signing
+    in answers `403 email_unverified`, and the sign-in page offers a fresh link.
   </Step>
 
   <Step title="Create a project" icon="folder">
