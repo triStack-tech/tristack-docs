@@ -1,0 +1,67 @@
+---
+title: "OTP"
+description: "The one home for one-time codes, by SMS, WhatsApp, voice call and email. Which call sends which code, and where the SMS code setup is in the dashboard."
+icon: "shield-halved"
+---
+
+OTP is the one home for one-time codes in Tristack CPaaS, whichever way the code reaches the
+person: **by SMS, by WhatsApp, by a voice call or by email**. Tristack makes the code, delivers
+it and checks what the person types. You never see the code and never store it.
+
+<Note>
+  **Nothing changes in an integration.** SMS codes now live here, under OTP, and
+  `POST /v1/cpaas/sms/otp`, `POST /v1/cpaas/sms/otp/verify` and `GET /v1/cpaas/sms/otp/{id}`
+  keep working exactly as before: the same requests, responses, scopes, prices and error
+  codes, and the same older paths under `/v1/relay/sms`. There is nothing to change.
+
+  SMS itself is now for your own messages. See [Custom SMS](/cpaas/sms/custom).
+</Note>
+
+## Which call sends which code
+
+| You want | Call |
+| --- | --- |
+| A code by SMS, sent and checked in two calls. See [SMS codes](/cpaas/sms/index) | `POST /v1/cpaas/sms/otp`, then `POST /v1/cpaas/sms/otp/verify` |
+| A code by WhatsApp, sent and checked in two calls. See [WhatsApp](/cpaas/whatsapp/index) | `POST /v1/cpaas/whatsapp/otp`, then `POST /v1/cpaas/whatsapp/otp/verify` |
+| One code on the channel you choose: SMS, WhatsApp, a voice call or email | `POST /v1/cpaas/otp`, and `POST /v1/cpaas/otp/{id}/send` to send the same code again, on the same channel or another |
+
+Every one of them follows the project's
+[one-time code length](/platform/projects-and-keys#one-time-code-length), 6 digits unless you
+choose 4 to 10, and every code by SMS goes out under the same setup, whichever call sent it.
+
+## The SMS code setup is on the OTP tab
+
+Everything that decides how a code by SMS goes out is on the project's **OTP** tab, under
+**CPaaS**, in the dashboard. It used to be on the SMS tab, which is now for
+[custom SMS](/cpaas/sms/custom).
+
+| On the OTP tab | What it decides |
+| --- | --- |
+| **SMS codes** | The switch for codes by SMS, on `POST /v1/cpaas/sms/otp` and on OTP's SMS channel. While it is off, `POST /v1/cpaas/sms/otp` answers `403 relay_sms_disabled` |
+| **SMS template** | Which of Tristack's approved templates an Indian code arrives in. [Templates](/cpaas/sms/index#in-india-you-do-not-need-a-dlt-registration) |
+| **App name** | The name of your business every code carries, reviewed by Tristack. [Setting your app name](/cpaas/sms/index#setting-your-app-name) |
+| **Verified domains** | Your website's domain, which approves a matching app name at once. [Instant approval](/cpaas/sms/index#instant-approval-through-your-domain) |
+| **Test numbers** | Up to three of your own Indian mobiles, which receive codes while the app name waits for review. [Setting your app name](/cpaas/sms/index#setting-your-app-name) |
+| **International SMS** | Whether codes may go to numbers outside India. [Sending to other countries](/cpaas/sms/index#sending-to-other-countries) |
+| **Your own sender** | Your own DLT header and template, for recipients who must see your name. [Using your own header](/cpaas/sms/dlt-setup) |
+| **Code length** | How many digits every code has, on every channel. [Code length](/platform/projects-and-keys#one-time-code-length) |
+| **Try it** | One real code to your own phone, typed back on the same screen. Charged like any send |
+
+Only the dashboard moved. The project's fields and the error codes are the same as before.
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="SMS codes" icon="message-sms" href="/cpaas/sms/index">
+    One-time codes by SMS, in India under Tristack's header or your own, and abroad.
+  </Card>
+  <Card title="WhatsApp" icon="whatsapp" href="/cpaas/whatsapp/index">
+    One-time codes over WhatsApp, from Tristack's number or your own.
+  </Card>
+  <Card title="Custom SMS" icon="pen-to-square" href="/cpaas/sms/custom">
+    Your own text by SMS, to up to 100 numbers in one request.
+  </Card>
+  <Card title="Projects and keys" icon="key" href="/platform/projects-and-keys">
+    The switches, the code length and the scopes each call needs.
+  </Card>
+</CardGroup>

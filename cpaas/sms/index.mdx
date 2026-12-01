@@ -1,13 +1,23 @@
 ---
-title: "SMS"
-description: "One-time codes by SMS to mobiles in India and in other countries, on one endpoint. No DLT registration of your own required: in India Tristack sends under its own registered header unless you bring yours."
+title: "SMS codes"
+description: "One-time codes by SMS to mobiles in India and in other countries, on one endpoint, now part of OTP. No DLT registration of your own required: in India Tristack sends under its own registered header unless you bring yours."
 icon: "message-sms"
 ---
 
-SMS is the Tristack CPaaS channel for one-time codes by SMS, to mobiles in India and in other
-countries. Two calls. `POST /v1/cpaas/sms/otp` sends a code, and
-`POST /v1/cpaas/sms/otp/verify` checks what the person typed. You write no expiry, no attempt
-cap, no resend throttle and no storage.
+SMS codes are one-time codes by SMS, to mobiles in India and in other countries. Two calls.
+`POST /v1/cpaas/sms/otp` sends a code, and `POST /v1/cpaas/sms/otp/verify` checks what the
+person typed. You write no expiry, no attempt cap, no resend throttle and no storage.
+
+<Note>
+  **One-time codes now live under [OTP](/cpaas/otp/index), and nothing changes in your
+  integration.** `POST /v1/cpaas/sms/otp`, its verify call and its status call keep working
+  exactly as before, with the same fields, scopes, prices and error codes, and so does
+  everything on this page. The OTP API sends codes by SMS under the same setup.
+
+  In the dashboard, the code setup (the SMS template, the app name, test numbers, International
+  SMS and your own sender) is on the project's **OTP** tab, under **CPaaS**. The **SMS** tab is
+  now for your own messages: see [Custom SMS](/cpaas/sms/custom).
+</Note>
 
 The API still says `relay` in its fields, scopes and error codes, from the channel's earlier
 name. Those are unchanged, and so are the older paths under `/v1/relay/sms`, which work
@@ -28,7 +38,7 @@ If you already send codes to Indian numbers, three things to know:
    format, with its country code, and the country code decides where the message goes.
    Indian numbers are sent exactly as before.
 2. **Turn on International SMS for the project.** It is one switch in the dashboard, on the
-   project's **SMS** tab under **CPaaS**, and it is off until you turn it on. Indian numbers
+   project's **OTP** tab under **CPaaS**, and it is off until you turn it on. Indian numbers
    do not need it.
 3. **Each country has its own price.** India stays at 40 paise. Every other country has its own
    price per message: see [SMS prices by country](/cpaas/sms/countries).
@@ -63,7 +73,7 @@ receiving the code can tell which business asked for it. There are two to choose
 | `TRK_OTP_3` | `{#number#} is your requested OTP for {#alphanumeric#} - Powered by Tristack Technologies` | 123456 is your requested OTP for Acmebooks - Powered by Tristack Technologies |
 
 `{#number#}` is the code and `{#alphanumeric#}` is your app name. A project uses
-`TRISTKDEFAULT2` until you pick the other one under **SMS template** on the project's **SMS**
+`TRISTKDEFAULT2` until you pick the other one under **SMS template** on the project's **OTP**
 tab. Both cost the same 40 paise, and both carry the same approved app name.
 
 The one thing to set is that app name, and Tristack reviews it before it reaches the public.
@@ -86,7 +96,7 @@ A name anyone could type is no protection: a code "for your bank" sent under Tri
 is exactly what a fraudster wants. So a person at Tristack checks every app name against the
 business it claims to be before any code carries it to the public.
 
-1. **Set the name and a link.** On the project's **SMS** tab, enter the name (letters, numbers
+1. **Set the name and a link.** On the project's **OTP** tab, enter the name (letters, numbers
    and single spaces, up to 30 characters) and a link to your website or your app's store
    listing. The name goes to Tristack for review. Names of banks, payment apps, government
    bodies, telecoms and large brands are refused on the spot and never reach review.
@@ -98,9 +108,9 @@ business it claims to be before any code carries it to the public.
 3. **Once approved, it goes to everyone.** Every code from the project carries the name from
    then on. A rejected name shows its reason on the tab; enter a different one to try again.
 
-**Switching SMS or OTP on asks for one for you.** When a project with no app name turns SMS or
-OTP on, Tristack sends its project name for review as the app name ("agrim-suchak" becomes
-"Agrim Suchak"), with no link. The SMS tab says so; change it there if your users know your app
+**Switching SMS codes or OTP on asks for one for you.** When a project with no app name turns
+SMS codes or OTP on, Tristack sends its project name for review as the app name ("agrim-suchak" becomes
+"Agrim Suchak"), with no link. The OTP tab says so; change it there if your users know your app
 by another name. Nothing is asked when the project name makes no valid or allowed name.
 
 A name that matches a domain you have verified skips the review and is approved at once. See
@@ -119,8 +129,8 @@ not use the app name; codes abroad always do.
 Prove that you own your website's domain, and an app name that matches it needs no review. It
 is approved the moment you save it, and codes go to every number straight away.
 
-1. **Add your domain.** In the dashboard, on the project's **SMS** tab, add your website's
-   domain, for example `acmebooks.com`. Pasting a whole address works too:
+1. **Add your domain.** In the dashboard, under **Verified domains** on the project's **OTP**
+   tab, add your website's domain, for example `acmebooks.com`. Pasting a whole address works too:
    `https://www.acmebooks.co.in/login` is kept as `acmebooks.co.in`.
 2. **Publish one TXT record at the domain itself.** At your DNS provider, add a TXT record
    with the host `@` (the domain itself, in most DNS panels) and the value the dashboard shows,
@@ -192,6 +202,9 @@ through a short identity check.
 Over the limit, a send answers `429 kyc_daily_limit` with a `Retry-After` header saying when the
 next code can go. Nothing is charged.
 
+[Custom SMS](/cpaas/sms/custom) needs the same check verified before its first send, with no
+30 days of grace: until then it answers `403 kyc_required`.
+
 ## Sending a code
 
 ```bash
@@ -255,8 +268,8 @@ A longer code also makes a longer message, and every template and price assumes 
 length at which the message would need more SMS than with 6 digits, on your template in India or
 on the text sent abroad, is refused with `400 code_too_long_for_template` before anything is
 charged. Its `error` names the longest length that fits. Lengths of 4 to 6 always fit, the
-project's OTP tab shows the longest its template fits, and the previews on the SMS tab show the
-code at the project's length. See
+project's OTP tab shows the longest its template fits, and the previews of the SMS template show
+the code at the project's length. See
 [A code must fit the SMS template](/platform/projects-and-keys#a-code-must-fit-the-sms-template).
 
 ## Verifying it
@@ -411,6 +424,7 @@ are not available for SMS outside India yet." The code's own status is reported 
 
 ## What is not in this yet
 
-Bulk and transactional SMS, your own message text per request (in India or abroad), more than
-one template per project, scheduled sends, delivery webhooks, delivery reports outside India,
-and regional-language templates.
+More than one template per project, scheduled sends, delivery webhooks, delivery reports outside
+India, and regional-language templates.
+
+Your own text, to one number or many, is [Custom SMS](/cpaas/sms/custom).

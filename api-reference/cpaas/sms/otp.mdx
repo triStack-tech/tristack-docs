@@ -10,6 +10,13 @@ DLT-approved template; a number in another country receives Tristack's fixed tex
 
 Requires the `relay-sms:send` scope.
 
+<Note>
+  SMS codes now live under [OTP](/cpaas/otp/index), and the code setup is on the project's
+  **OTP** tab in the dashboard. This endpoint, its verify call and its status call keep working
+  exactly as before: nothing changes in an integration. To send your own text instead of a code,
+  see [Send a custom SMS](/api-reference/cpaas/sms/custom).
+</Note>
+
 ## Request
 
 <ParamField body="to" type="string" required>
@@ -122,17 +129,17 @@ silently would mean being charged for a message different from the one you asked
 | 400 | `code_too_long_for_template` | At this code length the message would need more SMS than with 6 digits, on your template or on the text sent abroad. `error` names the longest length that fits | Ask for that length or fewer, or set a shorter code length on the project. [Why](/platform/projects-and-keys#a-code-must-fit-the-sms-template). Nothing was charged |
 | 400 | `sms_country_unavailable` | The number is in a country Tristack cannot send to yet, because it needs a sender registration | Reach the person another way. [The list](/cpaas/sms/countries#countries-not-available-yet) |
 | 400 | `unsupported_field` | The body carried a field this endpoint does not accept | Remove it. The message is named in `error` |
-| 400 | `no_sender_identity` | Neither your own header nor a Tristack header is available here | Register your own on the project's SMS tab, or contact support |
-| 400 | `app_name_required` | The project has no approved app name and none waiting for review, and every code under Tristack's header (and abroad) must name the business it is for | Set the app name and a link on the project's SMS tab. [How](/cpaas/sms/index#setting-your-app-name). Nothing was charged |
-| 400 | `template_variable_mismatch` | Your registered template's placeholders do not match what is being filled in | Re-copy the approved text on the project's SMS tab |
+| 400 | `no_sender_identity` | Neither your own header nor a Tristack header is available here | Register your own on the project's OTP tab, or contact support |
+| 400 | `app_name_required` | The project has no approved app name and none waiting for review, and every code under Tristack's header (and abroad) must name the business it is for | Set the app name and a link on the project's OTP tab. [How](/cpaas/sms/index#setting-your-app-name). Nothing was charged |
+| 400 | `template_variable_mismatch` | Your registered template's placeholders do not match what is being filled in | Re-copy the approved text on the project's OTP tab |
 | 400 | `template_variable_too_long` | A value exceeds DLT's 30-character ceiling | Shorten it |
-| 400 | `template_variable_empty` | A placeholder has no value | Fill it on the project's SMS tab |
+| 400 | `template_variable_empty` | A placeholder has no value | Fill it on the project's OTP tab |
 | 400 | `template_variable_invalid` | A value carries a `|`, a line break, stray spacing, or would produce a doubled space | Fix the value |
-| 400 | `template_missing` | No approved template text is configured for this send | Paste it on the project's SMS tab |
+| 400 | `template_missing` | No approved template text is configured for this send | Paste it on the project's OTP tab |
 | 402 | `insufficient_balance` | The wallet cannot cover the send. `requiredPaise` is included | Top up. Nothing was sent |
 | 403 | `relay_sms_disabled` | Not switched on for this project | Turn it on. No new key needed |
-| 403 | `international_sms_disabled` | A number outside India, and the project's International SMS switch is off | Turn on International SMS on the project's SMS tab in the dashboard. No new key needed |
-| 403 | `app_name_pending` | The project's app name is waiting for review, and this number is not one of the account's verified test numbers | Wait for the approval, or [verify a domain that matches the name](/cpaas/sms/index#instant-approval-through-your-domain) to have it approved at once. Test meanwhile with the account's test numbers, set on the SMS tab. [How](/cpaas/sms/index#setting-your-app-name). Nothing was charged |
+| 403 | `international_sms_disabled` | A number outside India, and the project's International SMS switch is off | Turn on International SMS on the project's OTP tab in the dashboard. No new key needed |
+| 403 | `app_name_pending` | The project's app name is waiting for review, and this number is not one of the account's verified test numbers | Wait for the approval, or [verify a domain that matches the name](/cpaas/sms/index#instant-approval-through-your-domain) to have it approved at once. Test meanwhile with the account's test numbers, set on the OTP tab. [How](/cpaas/sms/index#setting-your-app-name). Nothing was charged |
 | 403 | `insufficient_scope` | The key was not granted this capability | Create a key with the scope named in `requiredScope`. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
 | 429 | `rate_limited` | Too many sends from this project. Honour `Retry-After` | Back off |
 | 429 | `recipient_rate_limited` | This number is over its hourly or daily cap | Wait, or offer another route |

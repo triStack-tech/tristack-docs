@@ -66,12 +66,18 @@ own switch, and they are unrelated to each other.
 | Voice | `POST /v1/cpaas/voice` and the other `/v1/cpaas/voice` routes | `403 relay_voice_disabled` |
 | Email | `/v1/cpaas/email` and its domain, template and suppression routes | `403 relay_email_disabled` |
 | WhatsApp | `/v1/cpaas/whatsapp/otp` and `/otp/verify` | `403 relay_whatsapp_disabled` |
-| SMS | `/v1/cpaas/sms/otp`, `/otp/verify`, `/otp/{id}` and `/countries` | `403 relay_sms_disabled` |
+| SMS codes | `/v1/cpaas/sms/otp`, `/otp/verify`, `/otp/{id}` and `/countries` | `403 relay_sms_disabled` |
+| Custom SMS | `POST /v1/cpaas/sms/custom` and `GET /v1/cpaas/sms/custom/{id}` | `403 relay_sms_custom_disabled` |
 
-SMS has one more switch of its own, **International SMS**, on the project's SMS tab. It is off
-when a project is created and decides only whether SMS may go to numbers outside India: a
-number abroad on a project with it off answers `403 international_sms_disabled`, and Indian
-numbers are never affected. See
+The SMS codes switch is on the project's **OTP** tab, and it also decides whether OTP may send
+codes by SMS. The custom SMS switch is on the project's **SMS** tab. The two are unrelated: a
+project can send codes, its own text, both or neither. Custom SMS also needs the account's
+identity check verified. See [Custom SMS](/cpaas/sms/custom).
+
+SMS codes have one more switch of their own, **International SMS**, on the project's OTP tab.
+It is off when a project is created and decides only whether a code may go to a number outside
+India: a number abroad on a project with it off answers `403 international_sms_disabled`, and
+Indian numbers are never affected. See
 [Numbers in India and abroad](/cpaas/sms/index#numbers-in-india-and-abroad).
 
 A switch takes effect on the next request. Existing keys keep working, and you never need to
@@ -90,8 +96,8 @@ mint a new one after flipping one.
   whether this project has already paid.
 </Warning>
 
-The project record also carries SMS and OTP switches. They are stored so a preference set
-today survives, and nothing reads them yet: no endpoint is gated on either.
+The project record also carries an OTP switch. It is stored so a preference set today
+survives, and nothing reads it yet: no endpoint is gated on it.
 
 ## One-time code length
 
@@ -319,7 +325,8 @@ project can do, and the scope decides which part of that this key may reach.
 | `relay-whatsapp:verify` | Verify a code |
 | `relay-sms:send` | Send a code by SMS, which spends the wallet |
 | `relay-sms:verify` | Verify a code |
-| `relay-sms:read` | Read what became of a message, including delivery, and the list of countries with their prices |
+| `relay-sms:read` | Read what became of a code's message, including delivery, and the list of countries with their prices |
+| `relay-sms:custom` | Send your own SMS text, which spends the wallet, and read its status |
 | `wallet:read` | Read the balance |
 | `wallet:topup` | Open top-up windows |
 
