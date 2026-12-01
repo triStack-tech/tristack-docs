@@ -62,6 +62,7 @@
             "icon": "tower-broadcast",
             "pages": [
               "cpaas/index",
+              "cpaas/otp/index",
               {
                 "group": "Voice",
                 "icon": "phone",
