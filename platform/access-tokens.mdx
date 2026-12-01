@@ -191,7 +191,7 @@ dashboard's bare `401` with no body, which is why the CLI checks for the `tsa_` 
 | `token_ip_blocked` | 403 | The token is locked to certain IP addresses and this request came from outside them. Nothing was done. The body has the request's `ip` and `country` | If it was you, add the address on the Profile page. If not, revoke the token |
 | `rate_limited` | 429 | Over 300 requests in a minute across your tokens, or over 30 failed tokens in a minute from one IP address | Wait `Retry-After` seconds, then retry |
 | `too_many_tokens` | 409 | You already have 10 live tokens | Revoke one, then create again |
-| `email_unverified` | 403 | Creating a token from an account whose email address is not verified | Verify it from the link in the email, or resend the link from the dashboard |
+| `email_unverified` | 403 | Any call, while the account owner's email address is not verified | Open the link in the verification email, or ask for a new one on the sign-in page. The token works again as soon as the address is verified |
 | `invalid_name` | 400 | The name is empty or longer than 64 characters | Send 1 to 64 characters |
 | `invalid_scope` | 400 | `scope` is not `read` or `full` | Send one of the two |
 | `invalid_expiry` | 400 | `expiresInDays` is not 7, 30, 90, 365 or `null` | Send one of those |

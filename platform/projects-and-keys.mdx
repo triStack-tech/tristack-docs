@@ -470,7 +470,8 @@ curl -X POST https://api.tristack.tech/api/v1/account/login \
   -d '{ "email": "you@example.com", "password": "your-password" }'
 ```
 
-The `token` in the response is the JWT the calls below expect, and it is valid for 24 hours.
+The `token` in the response is the JWT the calls below expect, and it is valid for 24 hours. An
+address that is not verified yet gets `403 email_unverified` instead of a token.
 Signing in, registering and the password and verification routes under `/api/v1/account` are
 rate limited to 10 requests per minute per caller IP; the signed-in routes are not.
 [Rate limits →](/platform/errors#rate-limits)
