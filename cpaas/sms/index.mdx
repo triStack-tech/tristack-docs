@@ -202,6 +202,9 @@ through a short identity check.
 Over the limit, a send answers `429 kyc_daily_limit` with a `Retry-After` header saying when the
 next code can go. Nothing is charged.
 
+[Custom SMS](/cpaas/sms/custom) needs the same check verified before its first send, with no
+30 days of grace: until then it answers `403 kyc_required`.
+
 ## Sending a code
 
 ```bash
@@ -421,6 +424,7 @@ are not available for SMS outside India yet." The code's own status is reported 
 
 ## What is not in this yet
 
-Bulk and transactional SMS, your own message text per request (in India or abroad), more than
-one template per project, scheduled sends, delivery webhooks, delivery reports outside India,
-and regional-language templates.
+More than one template per project, scheduled sends, delivery webhooks, delivery reports outside
+India, and regional-language templates.
+
+Your own text, to one number or many, is [Custom SMS](/cpaas/sms/custom).

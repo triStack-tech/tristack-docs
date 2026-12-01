@@ -1,0 +1,270 @@
+---
+title: "Custom SMS"
+description: "Send your own text by SMS, to one number or up to 100 in one request. Rs 12 per SMS part per recipient in India, held up front and charged only for the recipients the network accepts."
+icon: "pen-to-square"
+---
+
+Custom SMS sends **your own text** by SMS. One call, `POST /v1/cpaas/sms/custom`, sends one
+message to one number or to up to 100, and `GET /v1/cpaas/sms/custom/{id}` tells you what
+became of it, recipient by recipient.
+
+The older paths under `/v1/relay/sms/custom` work exactly like `/v1/cpaas/sms/custom`. See
+[Tristack CPaaS](/cpaas/index).
+
+<Tip>
+  **Sending a one-time code? Use [OTP](/cpaas/otp/index) instead.** A code by SMS costs
+  40 paise in India, and Tristack makes the code, sends it in an approved template and checks
+  what the person types. Custom SMS is for everything else you write yourself: an order update,
+  a reminder, a notice.
+</Tip>
+
+## Before the first send
+
+<Steps>
+
+<Step title="Get your account's identity check verified">
+  Only an account whose identity check (KYC) is verified may send custom SMS. Do it once, on
+  the dashboard's **Profile** page, under Verification. See
+  [Identity check (KYC)](/cpaas/sms/index#identity-check-kyc). Until it is verified, a send
+  answers `403 kyc_required`.
+</Step>
+
+<Step title="Turn custom SMS on for the project">
+  Open the project in the dashboard, go to **CPaaS**, then the **SMS** tab, and switch custom
+  SMS on. It is off for every project until you turn it on, and a key on a project with it off
+  is refused with `403 relay_sms_custom_disabled`. The switch applies to the next request, with
+  no new key.
+</Step>
+
+<Step title="Use a key that may send">
+  A key created without scopes may send once the switch is on. A key with a scope list needs
+  `relay-sms:custom`, which lets it send your own text and read its status. Without it the key
+  is refused with `403 insufficient_scope`. See
+  [What a key may do](/platform/projects-and-keys#what-a-key-may-do).
+</Step>
+
+<Step title="Verify the domains your links point to">
+  A message may link only to a domain your account has verified. If your text has no links,
+  skip this. See [Links](#links).
+</Step>
+
+</Steps>
+
+## Sending a message
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/sms/custom \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "to": "+91 xxxxxxxxxx", "message": "Your order 1042 has shipped.", "reference": "order-1042" }'
+```
+
+```json 200 OK
+{
+  "id": "smsc_5f0c2d6a9b1e4c7d8a3f2b10",
+  "status": "sent",
+  "reference": "order-1042",
+  "parts": 1,
+  "encoding": "gsm7",
+  "characters": 28,
+  "costPaise": 1200,
+  "heldPaise": 0,
+  "createdAt": "2026-12-01T10:15:00Z",
+  "recipients": [
+    {
+      "to": "+91 98•••••210",
+      "country": "IN",
+      "status": "sent",
+      "pricePaise": 1200,
+      "error": null,
+      "deliveredAt": null
+    }
+  ]
+}
+```
+
+Keep the `id`. It is how you read the message back later, and it is the reference the wallet
+ledger records the charge against. `reference` is yours: up to 100 characters, echoed back
+on every read, so you can tie a message to your own order or ticket.
+
+To send the same text to several numbers, pass an array:
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/sms/custom \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "to": ["+91 xxxxxxxxxx", "+91 yyyyyyyyyy"], "message": "The clinic is closed on Friday." }'
+```
+
+Every recipient gets the same text and is charged for it separately. Any field other than
+`to`, `message` and `reference` is refused with `400 unsupported_field`, rather than ignored.
+
+## Recipients
+
+- **Up to 100 per request.** Duplicates are removed first, so a number listed twice is sent and
+  charged once, and the limit counts what is left. More than 100 answers
+  `400 too_many_recipients`.
+- **Indian numbers** can be written as 10 bare digits (`9876543210`) or with `+91`.
+- **Every other country** needs its country code, starting `+`.
+- **One unreachable number refuses the whole request.** `400 invalid_phone_number` carries
+  `index`, the position in `to` of the number that failed, so you can fix it and send again.
+  Nothing was sent.
+- **Recipients come back masked** (`+91 98•••••210`), in the order you gave them, after
+  duplicates are removed.
+
+### Numbers abroad
+
+A number outside India is sent only to a country Tristack can reach with no sender
+registration: one listed as available, and not as needing registration, on
+[SMS prices by country](/cpaas/sms/countries) and in
+[`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries). Any other country answers
+`400 sms_country_unavailable`.
+
+<Warning>
+  While Tristack is not sending SMS outside India, a request with a number abroad answers
+  `503 international_sms_unavailable`, and nothing is sent or charged. Indian numbers are not
+  affected.
+</Warning>
+
+## Message length and parts
+
+An SMS carries a limited number of characters. A longer text goes out as several **parts**
+that the phone joins back into one message, and **every part is charged**. The response tells
+you what your text came to: `encoding`, `characters` (as the network counts them) and `parts`.
+
+| Your text | `encoding` | One part holds | Each part of a longer text holds |
+| --- | --- | --- | --- |
+| Only characters of the standard SMS alphabet (GSM-7): English letters, digits and common punctuation | `gsm7` | 160 characters | 153 characters |
+| Any character outside it: Hindi or another script, curly quotes, most emoji | `ucs2` | 70 characters | 67 characters |
+
+- A few characters of the standard alphabet count as **two**: `^`, `{`, `}`, `\`, `[`, `~`,
+  `]`, `|`, `€` and the form feed.
+- **One character outside the alphabet changes the whole message** to `ucs2`. A single emoji
+  in a 100-character English text turns one part into two.
+- In `ucs2`, a character outside the Basic Multilingual Plane, such as most emoji, counts as
+  **two**.
+- **At most 6 parts**: 918 characters in `gsm7`, 402 in `ucs2`. A longer text is refused with
+  `400 message_too_long`. An empty one is refused with `400 message_required`.
+
+| Text | Parts | Price per Indian recipient |
+| --- | :---: | --- |
+| 160 characters, English only | 1 | Rs 12 |
+| 161 characters, English only | 2 | Rs 24 |
+| 70 characters with one Hindi word | 1 | Rs 12 |
+| 71 characters with one Hindi word | 2 | Rs 24 |
+| 918 characters, English only | 6 | Rs 72 |
+
+## What a message costs
+
+- **India: Rs 12 per SMS part, per recipient** (1200 paise).
+- **Abroad: the country's price per message, per SMS part, per recipient.** It is the same
+  price a one-time code to that country costs, listed on
+  [SMS prices by country](/cpaas/sms/countries) and in
+  [`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries) as `pricePaise`. It moves
+  with the rupee.
+
+A two-part message to 50 Indian numbers is 2 × 50 × Rs 12 = Rs 1,200. See
+[SMS pricing](/cpaas/sms/pricing#custom-sms).
+
+### How the money moves
+
+1. **The full price is held when you send.** Every recipient, every part. A wallet that cannot
+   cover it answers `402 insufficient_balance` with `requiredPaise`, and nothing is sent.
+2. **Each recipient is charged once the network accepts it for delivery.**
+3. **A recipient refused before sending is released** and costs nothing.
+4. **A queued recipient stays held** until it is accepted (and charged) or given up (and
+   released).
+
+`costPaise` on the response is what has been charged so far, and `heldPaise` what is still
+held for queued recipients. Once nothing is queued, `heldPaise` is `0` and `costPaise` is the
+final cost.
+
+**A message accepted and then not delivered is charged.** The network was paid to try. The
+recipient reads `failed`, with the reason in `error`.
+
+**An answer other than `200` means nothing was sent and nothing was charged.** That includes
+the case where the network refuses the whole send: rather than a `200` with nothing in it, you
+get the network's refusal as a `502`, or `503 relay_sms_unavailable`.
+
+## Queued messages
+
+Sometimes the network asks for an Indian batch to be sent again later. Its recipients then read
+`queued`, the message reads `queued`, and their price stays held. Tristack offers the batch
+again every few minutes, **for up to 24 hours**. A recipient accepted in that time is charged
+as usual. After 24 hours it is marked `not_sent`, **not sent and not charged**, and its hold is
+released.
+
+You do nothing to make this happen. Read the message with
+[`GET /v1/cpaas/sms/custom/{id}`](/api-reference/cpaas/sms/custom-status) to follow it.
+
+## What became of a message
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/sms/custom/smsc_5f0c2d6a9b1e4c7d8a3f2b10 \
+  -H "Authorization: Bearer $TRISTACK_API_KEY"
+```
+
+It answers the same object the send did, as it stands now. The message's `status`:
+
+| `status` | Means |
+| --- | --- |
+| `queued` | Some recipients are still waiting to go out. See [Queued messages](#queued-messages) |
+| `sent` | Every recipient was accepted for delivery |
+| `partly_sent` | Some recipients were accepted, and the rest were not sent |
+| `not_sent` | No recipient was sent. Nothing was charged |
+
+Each recipient's `status`:
+
+| `status` | Means | Charged |
+| --- | --- | --- |
+| `queued` | Waiting to go out. Its price is still held | Not yet |
+| `sent` | Accepted for delivery, no report yet | Yes |
+| `delivered` | Reported delivered. `deliveredAt` says when | Yes |
+| `failed` | Accepted, then not delivered. `error` says why | Yes |
+| `not_sent` | Refused before sending, or given up after 24 hours in the queue. `error` says why | No |
+
+## Links
+
+Any link in the text must point to a **domain your account has verified**. That covers
+addresses starting `http://`, `https://` or `www.`, and bare domains such as
+`example.com/track`. A subdomain of a verified domain is allowed: with `acmebooks.com`
+verified, `https://track.acmebooks.com/1042` is fine.
+
+A link to any other domain is refused with `400 link_not_allowed`, and `domain` in the
+response names it.
+
+Domains are verified once for the whole account, with one TXT record. See
+[Instant approval through your domain](/cpaas/sms/index#instant-approval-through-your-domain)
+for how. A domain verified for [Email](/cpaas/email/domains) counts too.
+
+This stops a message sent from your account from carrying a link to somebody else's site,
+which is the usual way SMS fraud reaches people.
+
+## What is refused
+
+Some text is refused outright, whoever sends it: a message that impersonates a bank or the
+government, asks the recipient to update their identity or KYC details, or baits them with a
+lottery, a prize or a loan offer. It answers `400 message_blocked`, and nothing is charged. The
+check ignores letter case.
+
+If Tristack pauses custom SMS for your account, every send answers `403 custom_sms_paused`.
+[Write to support](/platform/support) to find out why.
+
+## Limits
+
+| Limit | Value | Over it |
+| --- | --- | --- |
+| Recipients in one request | 100, after removing duplicates | `400 too_many_recipients` |
+| Recipients in India, per account | 1,000 a day | `429 custom_sms_daily_limit` |
+| Recipients abroad, per account | 100 a day | `429 custom_sms_daily_limit` |
+| Parts per message | 6 | `400 message_too_long` |
+
+A day is the calendar day in India, midnight to midnight IST, across every project in the
+account. A request that would take the account past either daily limit is refused whole, and
+`Retry-After` says how long until midnight in India, when both limits start again.
+
+## Errors
+
+Every refusal is `{ "error": "...", "code": "..." }`, and every one is free.
+[Send a custom SMS](/api-reference/cpaas/sms/custom#errors) lists every code with what to do
+about it.

@@ -1,0 +1,228 @@
+---
+title: "Send a custom SMS"
+api: "POST https://api.tristack.tech/v1/cpaas/sms/custom"
+description: "Sends your own text by SMS to one number or up to 100, in India or abroad, and returns the message with each recipient's status and what it cost."
+---
+
+Sends one message, your own text, to every number in `to`. The full price is held when you
+send; each recipient is charged once the network accepts it, and released if it is refused
+before sending. See [Custom SMS](/cpaas/sms/custom) for the switch, the limits and how the
+money moves.
+
+Requires the `relay-sms:custom` scope (a key created without scopes has it), the project's
+custom SMS switch on, and an account whose identity check (KYC) is verified. The older path
+`/v1/relay/sms/custom` works the same.
+
+## Request
+
+<ParamField body="to" type="string | string[]" required>
+  One mobile number, or an array of up to **100**. Duplicates are removed first, so a number
+  listed twice is sent and charged once, and the limit counts what is left.
+
+  An Indian number can be written as 10 bare digits (`9876543210`) or with `+91`. Any other
+  country needs its country code, starting `+`. A number abroad goes only to a country that is
+  available and needs no sender registration in
+  [`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries).
+
+  One number that cannot be reached refuses the whole request with `invalid_phone_number`,
+  and `index` in the response is its position in `to`.
+</ParamField>
+
+<ParamField body="message" type="string" required>
+  The text. Up to **6 SMS parts**: 918 characters if every character is in
+  the standard SMS alphabet (GSM-7), otherwise 402. One part holds 160 GSM-7 characters, or 153
+  each when the text needs more than one; in Unicode, 70, or 67 each. Each of `^`, `{`, `}`,
+  `\`, `[`, `~`, `]`, `|`, `€` and the form feed counts as two GSM-7 characters, and a
+  character outside the Basic Multilingual Plane, such as most emoji, counts as two in Unicode.
+  See [Message length and parts](/cpaas/sms/custom#message-length-and-parts).
+
+  Any link must be on a domain your account has verified, or a subdomain of one. See
+  [Links](/cpaas/sms/custom#links).
+</ParamField>
+
+<ParamField body="reference" type="string">
+  Your own label for the message, up to 100 characters, such as an order number. Echoed back
+  on the send and on every read.
+</ParamField>
+
+Any other field is **refused**, by name, with `unsupported_field`, rather than ignored.
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/sms/custom \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "to": "+91 xxxxxxxxxx", "message": "Your order 1042 has shipped.", "reference": "order-1042" }'
+```
+
+## Response
+
+<ResponseField name="id" type="string">
+  `smsc_` plus 24 hex characters. Pass it to
+  [`GET /v1/cpaas/sms/custom/{id}`](/api-reference/cpaas/sms/custom-status). It is also the
+  reference the wallet ledger records the charge against.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  The message as a whole:
+
+  - `queued`: some recipients are still waiting to go out. The network asked for the batch to
+    be sent later, and Tristack tries again every few minutes for up to 24 hours.
+  - `sent`: every recipient was accepted for delivery.
+  - `partly_sent`: some recipients were accepted, and the rest were not sent.
+  - `not_sent`: no recipient was sent, and nothing was charged.
+</ResponseField>
+
+<ResponseField name="reference" type="string | null">
+  Your `reference`, or `null` if you sent none.
+</ResponseField>
+
+<ResponseField name="parts" type="number">
+  How many SMS parts the text needs. Every recipient is charged for each one.
+</ResponseField>
+
+<ResponseField name="encoding" type="string">
+  `gsm7` when every character is in the standard SMS alphabet, otherwise `ucs2` (Unicode).
+</ResponseField>
+
+<ResponseField name="characters" type="number">
+  The length of the text as the network counts it, with the characters that count as two
+  counted twice.
+</ResponseField>
+
+<ResponseField name="costPaise" type="number">
+  What has been charged so far: the recipients the network accepted.
+</ResponseField>
+
+<ResponseField name="heldPaise" type="number">
+  What is still held for recipients that are queued. `0` once nothing is queued, and
+  `costPaise` is then the final cost.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string">
+  When the message was sent to Tristack, in UTC.
+</ResponseField>
+
+<ResponseField name="recipients" type="array">
+  One entry per number, in the order you gave them, after duplicates are removed.
+
+  <Expandable title="recipient">
+    <ResponseField name="to" type="string">
+      The number, masked: `+91 98•••••210`.
+    </ResponseField>
+    <ResponseField name="country" type="string">
+      The country, as a two-letter ISO code: `IN` for India, or the country abroad, such as
+      `DE`.
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      - `queued`: waiting to go out. Its price is still held.
+      - `sent`: accepted for delivery, no report yet. Charged.
+      - `delivered`: reported delivered. Charged.
+      - `failed`: accepted, then not delivered. **Still charged**: the network was paid to try.
+      - `not_sent`: refused before sending, or given up after 24 hours in the queue. Not
+        charged, and its hold is released.
+    </ResponseField>
+    <ResponseField name="pricePaise" type="number">
+      This recipient's price: the parts times the price per part for its country, Rs 12 (1200
+      paise) a part in India.
+    </ResponseField>
+    <ResponseField name="error" type="string | null">
+      Why it was not sent or not delivered, in plain words. `null` otherwise.
+    </ResponseField>
+    <ResponseField name="deliveredAt" type="string | null">
+      When delivery was reported, in UTC, or `null`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json 200 OK
+{
+  "id": "smsc_5f0c2d6a9b1e4c7d8a3f2b10",
+  "status": "sent",
+  "reference": "order-1042",
+  "parts": 1,
+  "encoding": "gsm7",
+  "characters": 28,
+  "costPaise": 1200,
+  "heldPaise": 0,
+  "createdAt": "2026-12-01T10:15:00Z",
+  "recipients": [
+    {
+      "to": "+91 98•••••210",
+      "country": "IN",
+      "status": "sent",
+      "pricePaise": 1200,
+      "error": null,
+      "deliveredAt": null
+    }
+  ]
+}
+```
+
+```json 200 OK, two numbers waiting in the queue
+{
+  "id": "smsc_8a1d4e7b0c3f6a9d2e5b8c1f",
+  "status": "queued",
+  "reference": null,
+  "parts": 2,
+  "encoding": "gsm7",
+  "characters": 214,
+  "costPaise": 0,
+  "heldPaise": 4800,
+  "createdAt": "2026-12-01T10:20:00Z",
+  "recipients": [
+    {
+      "to": "+91 98•••••210",
+      "country": "IN",
+      "status": "queued",
+      "pricePaise": 2400,
+      "error": null,
+      "deliveredAt": null
+    },
+    {
+      "to": "+91 91•••••780",
+      "country": "IN",
+      "status": "queued",
+      "pricePaise": 2400,
+      "error": null,
+      "deliveredAt": null
+    }
+  ]
+}
+```
+
+When no recipient at all could be accepted or queued, the answer is an error rather than a
+`200`, and nothing is charged.
+
+## Errors
+
+| Status | `code` | Means | What to do |
+| --- | --- | --- | --- |
+| 400 | `unsupported_field` | The body carried a field other than `to`, `message` and `reference` | Remove it. The field is named in `error` |
+| 400 | `recipients_required` | `to` is missing or empty | Send at least one number |
+| 400 | `too_many_recipients` | More than 100 numbers, after duplicates are removed | Split the list over several requests |
+| 400 | `invalid_phone_number` | A number in `to` cannot be reached, for example a typo. `index` is its position in `to` | Fix or drop that number and send again. Nothing was sent |
+| 400 | `sms_country_unavailable` | A number is in a country Tristack does not send custom SMS to | Drop it, or reach the person another way. [Countries](/cpaas/sms/countries) |
+| 400 | `message_required` | `message` is missing or empty | Send the text |
+| 400 | `message_too_long` | The text needs more than 6 SMS parts | Shorten it. [Parts](/cpaas/sms/custom#message-length-and-parts) |
+| 400 | `link_not_allowed` | The text links to a domain your account has not verified. `domain` names it | Verify the domain, or remove the link. [Links](/cpaas/sms/custom#links) |
+| 400 | `message_blocked` | The text reads as impersonation or bait: a bank or the government, an identity or KYC update, a lottery, a prize or a loan offer | Reword it. [What is refused](/cpaas/sms/custom#what-is-refused) |
+| 400 | `invalid_reference` | `reference` is over 100 characters | Shorten it |
+| 401 | `invalid_api_key` | The key is missing, unknown or revoked | Check the header and the key |
+| 402 | `insufficient_balance` | The wallet cannot cover the full price of every recipient. `requiredPaise` is what it needs | Top up, or send to fewer numbers. Nothing was sent |
+| 403 | `insufficient_scope` | The key has a scope list without `relay-sms:custom`. `requiredScope` names it | Create a key with `relay-sms:custom`. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
+| 403 | `relay_sms_custom_disabled` | Custom SMS is not switched on for this project | Turn it on, on the project's SMS tab in the dashboard. No new key needed |
+| 403 | `kyc_required` | The account's identity check (KYC) is not verified | Complete it on the dashboard's Profile page. [How](/cpaas/sms/index#identity-check-kyc) |
+| 403 | `custom_sms_paused` | Tristack has paused custom SMS for this account | [Contact support](/platform/support) |
+| 429 | `custom_sms_daily_limit` | The account would pass 1,000 recipients in India, or 100 abroad, today. `Retry-After` says how long until midnight in India | Wait for the next day, or send to fewer numbers. [Limits](/cpaas/sms/custom#limits) |
+| 502 | `dlt_content_rejected` | The network refused the content of the whole send | Usually a link or an unexpected character. Reword it |
+| 502 | `provider_rate_limited` | The network refused the whole send as too many too quickly | Back off and retry |
+| 502 | `invalid_phone_number` | The network refused the numbers in the send | Check the numbers, then send again |
+| 502 | `provider_error` | The network did not accept the send, for a reason not in this table | Retry, then contact support |
+| 503 | `relay_sms_unavailable` | SMS is off, or unable to send, on this deployment | Contact support |
+| 503 | `international_sms_unavailable` | Tristack is not sending SMS outside India right now, and a number is abroad | Send the Indian numbers on their own, and reach the others another way |
+| 503 | `service_paused` | Tristack has paused custom SMS for a while, for maintenance | Try again later |
+
+<Note>
+  **Every error is free.** Any answer other than `200` means nothing was sent and nothing was
+  charged. A `402` is the only one that is about your wallet.
+</Note>

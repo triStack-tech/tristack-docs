@@ -1,0 +1,72 @@
+---
+title: "Check a custom SMS"
+api: "GET https://api.tristack.tech/v1/cpaas/sms/custom/{id}"
+description: "What became of one custom SMS: the message's status, each recipient's, what has been charged and what is still held."
+---
+
+Answers the same object as [the send](/api-reference/cpaas/sms/custom), as it stands now:
+queued recipients that went out since, deliveries reported since, and the money as it has
+moved. Reading it costs nothing.
+
+Requires the `relay-sms:custom` scope (a key created without scopes has it), and the
+project's custom SMS switch on. The older path `/v1/relay/sms/custom/{id}` works the same.
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/sms/custom/smsc_5f0c2d6a9b1e4c7d8a3f2b10 \
+  -H "Authorization: Bearer $TRISTACK_API_KEY"
+```
+
+## Path
+
+<ParamField path="id" type="string" required>
+  The `id` the send returned: `smsc_` plus 24 hex characters.
+</ParamField>
+
+## Response
+
+The same fields as [the send's response](/api-reference/cpaas/sms/custom#response). What
+changes over time:
+
+- **`status`** moves from `queued` to `sent`, `partly_sent` or `not_sent` as queued recipients
+  are accepted or given up after 24 hours.
+- **Each recipient's `status`** moves from `queued` to `sent` or `not_sent`, and from `sent` to
+  `delivered` or `failed` as the network reports. `deliveredAt` is filled in on delivery, and
+  `error` says why on `failed` or `not_sent`.
+- **`costPaise`** grows as queued recipients are accepted, and **`heldPaise`** falls to `0` once
+  nothing is queued.
+
+```json 200 OK, delivered
+{
+  "id": "smsc_5f0c2d6a9b1e4c7d8a3f2b10",
+  "status": "sent",
+  "reference": "order-1042",
+  "parts": 1,
+  "encoding": "gsm7",
+  "characters": 28,
+  "costPaise": 1200,
+  "heldPaise": 0,
+  "createdAt": "2026-12-01T10:15:00Z",
+  "recipients": [
+    {
+      "to": "+91 98•••••210",
+      "country": "IN",
+      "status": "delivered",
+      "pricePaise": 1200,
+      "error": null,
+      "deliveredAt": "2026-12-01T10:15:09Z"
+    }
+  ]
+}
+```
+
+A recipient that reads `failed` was accepted and is charged. One that reads `not_sent` is not
+charged. See [How the money moves](/cpaas/sms/custom#how-the-money-moves).
+
+## Errors
+
+| Status | `code` | Means | What to do |
+| --- | --- | --- | --- |
+| 401 | `invalid_api_key` | The key is missing, unknown or revoked | Check the header and the key |
+| 403 | `insufficient_scope` | The key has a scope list without `relay-sms:custom` | Create a key with `relay-sms:custom` |
+| 403 | `relay_sms_custom_disabled` | Custom SMS is not switched on for this project | Turn it on, on the project's SMS tab in the dashboard |
+| 404 | `custom_sms_not_found` | No custom SMS with that id **for this project** | Check the id. Another project's id reads the same as one that never existed |

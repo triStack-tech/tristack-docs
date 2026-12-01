@@ -1,11 +1,14 @@
 ---
 title: "SMS pricing"
-description: "What a one-time code by SMS costs in India and in every other country, what is free, and what is never charged twice."
+description: "What a one-time code by SMS and a custom SMS cost in India and in every other country, what is free, and what is never charged twice."
 icon: "indian-rupee-sign"
 ---
 
-**40 paise per message to an Indian number.** Every other country has a price of its own,
-listed on [SMS prices by country](/cpaas/sms/countries).
+**SMS codes: 40 paise per message to an Indian number.** Every other country has a price of its
+own, listed on [SMS prices by country](/cpaas/sms/countries).
+
+**Custom SMS: Rs 12 per SMS part, per recipient, to an Indian number**, and each country's own
+price per part abroad. See [Custom SMS](#custom-sms).
 
 <Warning>
   **From 1 December 2026:** a message on your own DLT template is charged **per SMS segment**,
@@ -17,7 +20,7 @@ listed on [SMS prices by country](/cpaas/sms/countries).
 Charged from the same wallet as Manifold AI and the other CPaaS channels, with no subscription, no minimum and no
 per-project fee.
 
-## India
+## SMS codes in India
 
 **40 paise per message sent.** One flat rate, whether the message goes out under your own
 header or under Tristack's.
@@ -26,7 +29,7 @@ From 1 December 2026, a message on your own DLT template is charged **40 paise p
 so a template long enough to need two segments costs 80 paise. Tristack's templates fit one
 segment, so a code under Tristack's header stays 40 paise.
 
-## Outside India
+## SMS codes outside India
 
 A price per message for each country, charged once the message is accepted for delivery.
 Sending abroad needs the project's **International SMS** switch on; see
@@ -93,8 +96,9 @@ message there. A message abroad is charged once it is accepted, as in India.
 ## Unlike WhatsApp, there is no second bill
 
 The WhatsApp channel charges 20 paise and Meta bills you separately for WhatsApp messages. SMS
-does not work that way: 40 paise in India, or the country's price abroad, is the whole cost of
-the message, and no operator or aggregator will invoice you for anything.
+does not work that way: 40 paise for a code in India, Rs 12 a part for a custom SMS, or the
+country's price abroad, is the whole cost of the message, and no operator or aggregator will
+invoice you for anything.
 
 If you bring your own DLT registration, your operator may charge you for the registration
 itself. That is between you and them and does not reach your Tristack wallet.
@@ -106,3 +110,28 @@ own header and traffic on Tristack's are told apart. A message abroad has no hea
 item names the country instead, as in `Abroad (DE)`. The Indian rate is also published at
 `GET /api/v1/usage/rates`, and the prices abroad at `GET /v1/cpaas/sms/countries`, so nothing
 has to hardcode them.
+
+## Custom SMS
+
+Your own text, sent with [`POST /v1/cpaas/sms/custom`](/api-reference/cpaas/sms/custom). It is
+priced **per SMS part, per recipient**: a text that needs two parts, sent to ten numbers, is
+charged for twenty parts.
+
+| Where | Price per SMS part, per recipient |
+| --- | --- |
+| India | **Rs 12** (1200 paise) |
+| Abroad | The country's price per message, on [SMS prices by country](/cpaas/sms/countries) and as `pricePaise` in [`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries). It moves with the rupee |
+
+One part holds 160 characters of the standard SMS alphabet, or 153 each when the text needs
+more; one character outside it, such as a Hindi letter or an emoji, makes it 70, or 67 each. A
+message has at most 6 parts. See
+[Message length and parts](/cpaas/sms/custom#message-length-and-parts).
+
+**How it is charged.** The full price, every recipient and every part, is held when you send. A
+recipient is charged once the network accepts it, and released if it is refused before sending.
+A recipient the network asks to retry later stays held while Tristack tries again, for up to 24
+hours; if it is still not accepted then, it is not sent and not charged.
+
+**Charged even when it does not arrive:** a recipient accepted and then not delivered. It reads
+`failed`, with the reason. **Not charged:** a recipient that reads `not_sent`, and any request
+answered with an error. See [How the money moves](/cpaas/sms/custom#how-the-money-moves).

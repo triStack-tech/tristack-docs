@@ -103,6 +103,7 @@
                 "group": "SMS",
                 "icon": "message-sms",
                 "pages": [
+                  "cpaas/sms/custom",
                   "cpaas/sms/index",
                   "cpaas/sms/dlt-setup",
                   "cpaas/sms/pricing",
@@ -174,6 +175,8 @@
               {
                 "group": "SMS",
                 "pages": [
+                  "api-reference/cpaas/sms/custom",
+                  "api-reference/cpaas/sms/custom-status",
                   "api-reference/cpaas/sms/otp",
                   "api-reference/cpaas/sms/verify",
                   "api-reference/cpaas/sms/status",
