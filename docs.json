@@ -51,6 +51,11 @@
               "manifold/models",
               "manifold/streaming",
               "manifold/tools",
+              "manifold/prompt-caching",
+              "manifold/thinking",
+              "manifold/references",
+              "manifold/limits",
+              "manifold/count-tokens",
               "manifold/openai-compatible",
               "manifold/embeddings",
               "manifold/images",
@@ -118,6 +123,7 @@
             "pages": [
               "platform/projects-and-keys",
               "platform/wallet",
+              "platform/spending-caps",
               "platform/billing-profile",
               "platform/embedded-topup",
               "platform/auto-topup",
@@ -138,7 +144,9 @@
             "group": "Manifold AI",
             "pages": [
               "api-reference/manifold/messages",
+              "api-reference/manifold/count-tokens",
               "api-reference/manifold/models",
+              "api-reference/manifold/limits",
               "api-reference/manifold/embeddings",
               "api-reference/manifold/images"
             ]

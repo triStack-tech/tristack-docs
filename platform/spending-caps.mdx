@@ -1,0 +1,54 @@
+---
+title: "Spending caps"
+description: "Cap how much one project may spend on one product from the wallet each day: per product, in rupees, reset at midnight India time. Off by default."
+sidebarTitle: "Spending caps"
+icon: "gauge"
+---
+
+Every project spends from the one account wallet. A spending cap limits how much one project
+may spend on one product in a day, so a runaway loop in one integration cannot empty the wallet
+the others depend on. With no cap, the default, a project may use the whole wallet.
+
+Set caps in the dashboard: **Projects**, the project, **Settings**, **Spending caps**. Each
+product has its own daily cap in rupees:
+
+| Product | Covers |
+|---|---|
+| Manifold | Messages, the OpenAI-compatible route, embeddings and images |
+| OTP and Verify | Verification codes on every channel |
+| SMS codes | One-time codes by SMS |
+| Custom SMS | Your own text by SMS |
+| Email | Single sends and batches |
+| Voice | Calls and speech |
+| WhatsApp | One-time codes by WhatsApp |
+
+## How it is counted
+
+- The day is India's: it resets at **midnight IST**.
+- Today's spend is what the project was charged for the product today, plus what its requests
+  still in flight have reserved. A request's reservation is its estimate (for Manifold, the
+  whole `max_tokens` at the output price), settled down to the real cost when it finishes.
+- A request whose reservation would take today's spend over the cap is refused before anything
+  runs, with nothing charged:
+
+```json
+{
+  "error": "This project has reached its daily Manifold spending cap of Rs 500.00: Rs 498.20 is spent or reserved today, and this request needs up to Rs 3.10. Nothing was charged. The cap resets at midnight India time; a signed-in person can raise or clear it in the project's settings.",
+  "code": "product_daily_cap_reached",
+  "product": "manifold",
+  "capPaise": 50000,
+  "spentTodayPaise": 49820,
+  "requiredPaise": 310,
+  "resetsAt": "2026-12-02T18:30:00Z"
+}
+```
+
+Status `402`, like `insufficient_balance`. Retrying before the reset produces the same answer.
+
+Fixed fees (switching Voice on, renting and renewing a number) are not counted and never
+refused by a cap.
+
+## Who can change a cap
+
+Only a person signed in to the dashboard. An API key cannot read or change caps, and an access
+token can read them but not change them (`403 session_required`). A cap is at least Rs 1.

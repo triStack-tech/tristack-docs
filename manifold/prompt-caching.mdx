@@ -1,0 +1,101 @@
+---
+title: "Prompt caching"
+description: "Mark the stable start of a prompt with cache_control and later calls read it back at a fraction of the input price: placement, the four-point limit, lifetimes, the minimum size, usage fields and what each part costs."
+sidebarTitle: "Prompt caching"
+icon: "database"
+---
+
+A long, stable start of a prompt (instructions, a document, tool definitions) can be cached, so
+later calls that begin the same way read it back instead of paying for it again. Mark where the
+cached part ends with `cache_control`, exactly as in the messages request shape this endpoint
+follows.
+
+Prompt caching works on the models whose `capabilities.promptCaching` is `true` in
+[`GET /v1/manifold/models`](/api-reference/manifold/models): today the `opus-*`, `sonnet-*`
+and `haiku-*` families. On any other model, `cache_control` is checked and then ignored: the
+call runs uncached and nothing extra is charged, so one request shape works across models.
+
+## Mark a cache point
+
+```json
+{
+  "model": "sonnet-4-6",
+  "max_tokens": 1024,
+  "system": [
+    {
+      "type": "text",
+      "text": "You are a careful reviewer. <long instructions and reference text>",
+      "cache_control": { "type": "ephemeral" }
+    }
+  ],
+  "messages": [{ "role": "user", "content": "Review section 3." }]
+}
+```
+
+- `{"type": "ephemeral"}` keeps the entry for **five minutes**; `{"type": "ephemeral", "ttl": "1h"}`
+  keeps it for **one hour**. Each read starts the lifetime again.
+- `cache_control` goes on a block in `system` (an array of text blocks), on a block in
+  `messages[].content` (text, image, tool_use, tool_result), or on a tool in `tools`. The cache
+  point sits right after the marked block: everything up to and including it is the cached part.
+- A top-level `"cache_control": {"type": "ephemeral"}` places one cache point on the last block
+  of the last message. It is the simplest choice for a growing conversation.
+
+## Rules
+
+| Rule | Refusal |
+|---|---|
+| At most **4** cache points per request, the top-level one included | `400 too_many_cache_points` |
+| In prompt order (tools, then system, then messages), every one-hour point comes before every five-minute point | `400 invalid_cache_ttl_order` |
+| `type` is `ephemeral`; `ttl` is `5m` or `1h` | `400 invalid_cache_control` |
+| Not on a block inside a `tool_result`: put it on the `tool_result` itself | `400 invalid_cache_control` |
+| A top-level `cache_control` and one on the last block must have the same `ttl` | `400 invalid_cache_control` |
+
+Every refusal happens before the wallet hold, so it costs nothing.
+
+## The minimum size
+
+A model caches a prefix only when it is at least `capabilities.cacheMinTokens` tokens long, up
+to the cache point: 512 on Opus 5.5, Sonnet 5.5 and Haiku 5.5, 1,024 on Sonnet 4.6, 4,096 on
+Opus 4.6 and Haiku 4.5. A shorter prefix is not an error: the call runs uncached and
+`cache_creation_input_tokens` is `0`.
+
+## Reading the usage
+
+```json
+"usage": {
+  "input_tokens": 42,
+  "output_tokens": 310,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 6100,
+  "cache_creation": { "ephemeral_5m_input_tokens": 6100, "ephemeral_1h_input_tokens": 0 }
+}
+```
+
+`input_tokens` counts only the input that was neither read from nor written to the cache. The
+three add up to the prompt. On the next call with the same prefix inside the lifetime,
+`cache_read_input_tokens` carries those 6,100 tokens instead. If reads stay at `0`, something in
+the prefix is changing between calls: a timestamp, a per-request id, tools in a different order.
+
+The streamed `message_delta` carries the same fields.
+
+## What it costs
+
+| Part | Charged at |
+|---|---|
+| Input neither read nor written | the model's input price |
+| Read from the cache | the model's cache-read price, a small fraction of input |
+| Written for five minutes | 1.25 times the model's input price |
+| Written for one hour | twice the model's input price |
+
+A five-minute entry pays for itself on the second call; a one-hour entry on the third. Use one
+hour only when calls sharing the prefix are more than five minutes apart.
+
+While a request with cache points is in flight, its wallet hold prices the prompt at the
+one-hour write rate, so the first call that writes the whole prefix is covered; the charge is
+settled to the real usage. The wallet line names the cache tokens, for example
+"Manifold: sonnet-4-6, 42 tokens in and 310 out, 6100 read from the prompt cache and 0 written
+to it".
+
+<Note>
+  The OpenAI-compatible route (`/v1/chat/completions`) sends no cache points.
+</Note>

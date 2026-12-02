@@ -1,0 +1,39 @@
+---
+title: "Counting tokens"
+description: "POST /v1/manifold/messages/count_tokens: how many input tokens a request would be billed for, images and tools included, before you run it. Free, and rate limited per project."
+sidebarTitle: "Counting tokens"
+icon: "calculator"
+---
+
+Before an expensive job, ask how many input tokens it would be billed for. Send the same body
+you would send to `POST /v1/manifold/messages`:
+
+```bash
+curl https://api.tristack.tech/v1/manifold/messages/count_tokens \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "sonnet-4-6",
+    "system": "You are a careful reviewer.",
+    "messages": [{ "role": "user", "content": "Review the attached pages." }]
+  }'
+```
+
+```json
+{ "input_tokens": 1834 }
+```
+
+- Images and tool definitions are counted, as they are billed.
+- `max_tokens` and `stream` are not needed and do not change the count.
+- **It is free.** Nothing is held or charged, and no usage row is written.
+- It runs the same checks as a call: a key with `manifold:invoke`, Manifold switched on, the
+  request's shape, the [request limits](/manifold/limits), the model and the project's
+  allowlist, and the model's own rules.
+- It is limited to **60 counts a minute per project**; over that, `429 rate_limited` with a
+  `Retry-After` header.
+
+## Which models
+
+Only models whose `capabilities.countTokens` is `true` in `GET /v1/manifold/models` can be
+counted (today `sonnet-4-6`). Every other model answers `400 count_tokens_unsupported`; for
+those, the `usage` of a real call is the count.

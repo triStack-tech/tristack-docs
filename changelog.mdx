@@ -12,6 +12,35 @@ live.
   recognise.
 </Info>
 
+<Update label="2026-12-02" description="Prompt caching, request references, limits, token counting and spending caps">
+
+  **Prompt caching** on the `opus-*`, `sonnet-*` and `haiku-*` models: `cache_control` on system
+  blocks, content blocks and tools, or at the top level, for five minutes or one hour. Usage now
+  reports `cache_read_input_tokens`, `cache_creation_input_tokens` and the split by lifetime.
+  [Prompt caching](/manifold/prompt-caching)
+
+  **Request references:** `metadata.user_id` (or `user` on the OpenAI-compatible route) is stored
+  with the request, echoed in `X-Tristack-Reference`, listed in usage and named on the wallet
+  charge. [Request references](/manifold/references)
+
+  **Request limits**, checked before any charge and published on `GET /v1/manifold/limits`: 20
+  images per request, 3,750,000 bytes and 8,000 pixels per image, a 30,000,000-byte body.
+  [Request limits](/manifold/limits)
+
+  **Counting tokens** before a job, free: `POST /v1/manifold/messages/count_tokens`.
+  [Counting tokens](/manifold/count-tokens)
+
+  **Thinking and effort:** `thinking` and `output_config.effort` are checked per model; on the
+  newest models `temperature` and `top_p` are dropped (named in `X-Tristack-Ignored-Fields`) and a
+  forced `tool_choice` is refused. `GET /v1/manifold/models` adds `family`, `version`,
+  `latestInFamily` and `capabilities`. [Thinking and effort](/manifold/thinking)
+
+  **Spending caps:** a daily cap per project and product, refused with
+  `402 product_daily_cap_reached`. **Low balance alert:** an opt-in email when the wallet drops
+  below a threshold you set. [Spending caps](/platform/spending-caps)
+
+</Update>
+
 <Update label="2026-12-01" description="Custom SMS, and OTP as the home for one-time codes">
 
   **Custom SMS: send your own text by SMS.** `POST /v1/cpaas/sms/custom` sends one message to

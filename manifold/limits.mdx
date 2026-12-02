@@ -1,0 +1,33 @@
+---
+title: "Request limits"
+description: "How many images a Manifold request may carry, how large each may be, the body size limit, and how to split a large job such as a long paper sent as page images."
+sidebarTitle: "Request limits"
+icon: "ruler"
+---
+
+Manifold checks every request against these limits **before** the wallet hold, so a request
+over one costs nothing and the answer names the limit. Read them from
+[`GET /v1/manifold/limits`](/api-reference/manifold/limits) rather than hard-coding them.
+
+| Limit | Value | Refusal |
+|---|---|---|
+| Images per request (images inside tool results included) | 20 | `400 too_many_images` |
+| One image, decoded | 3,750,000 bytes | `413 image_too_large` |
+| Image width and height, each | 8,000 pixels | `400 image_dimensions_too_large` |
+| Image format | PNG, JPEG, GIF or WebP, readable | `400 invalid_image` |
+| The whole request body | 30,000,000 bytes | `413 request_too_large` |
+| Cache points | 4 | `400 too_many_cache_points` |
+| Tools | 128 | `400 invalid_request` |
+
+The image size is read from the image's header, so a picture that is small in bytes but very
+large in pixels is still refused. Documents (PDF blocks) are not accepted on Manifold.
+
+## Splitting a large job
+
+A 25 to 40 page paper sent as one image per page is too many images for one request. Send it as
+two requests of at most 20 pages each, and give each the same instructions; with
+[prompt caching](/manifold/prompt-caching) on the instructions, the second request reads them
+back instead of paying for them again. Merge the two answers in your own code.
+
+Each request may also carry a [reference](/manifold/references) such as `paper-118:part-1`, so the
+wallet lines and the usage list show which part each charge was for.
