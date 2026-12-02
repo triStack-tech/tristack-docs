@@ -1,0 +1,31 @@
+---
+title: "Count tokens"
+description: "POST /v1/manifold/messages/count_tokens: the input tokens a messages request would be billed for, images and tools included. Free, and rate limited per project."
+---
+
+<Info>
+  `POST https://api.tristack.tech/v1/manifold/messages/count_tokens` · Auth: `Authorization: Bearer tsk_live_…`
+  or `X-Api-Key: tsk_live_…` · Scope `manifold:invoke` · Body: the same as
+  [Create a message](/api-reference/manifold/messages), snake_case.
+</Info>
+
+```bash
+curl https://api.tristack.tech/v1/manifold/messages/count_tokens \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "model": "sonnet-4-6", "messages": [{ "role": "user", "content": "Hello" }] }'
+```
+
+```json 200 OK
+{ "input_tokens": 9 }
+```
+
+Nothing is held, charged or recorded as usage. `max_tokens` and `stream` are not needed.
+
+## Errors
+
+| Status | `code` | What happened |
+|---|---|---|
+| 400 | `count_tokens_unsupported` | The model cannot be counted. `capabilities.countTokens` in [`GET /v1/manifold/models`](/api-reference/manifold/models) says which can |
+| 429 | `rate_limited` | More than 60 counts in a minute for this project. `Retry-After` says when to retry |
+| 400, 403, 413 | as on [Create a message](/api-reference/manifold/messages#errors) | The same admission checks run: key, scope, Manifold switch, request shape, [request limits](/manifold/limits), model, allowlist, the model's own rules |

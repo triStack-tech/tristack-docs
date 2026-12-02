@@ -79,7 +79,22 @@ Two fields ride along on specific failures:
 | `project_archived` | 401, 409 | All | **401, on an API key:** the key's project is archived. Checked before any product gate. Voice jobs already queued on the project stop before their next call: see [failures that are not status codes](#failures-that-are-not-status-codes). **409, on the dashboard API:** a change to an archived project, or to anything filed under it. An archived project is read-only: only restoring it, revoking its keys and stopping a rented number's renewal go through, and a refused change writes and charges nothing | Restore the project (a `PATCH` with only `{ "archived": false }`), or use a key from an active one |
 | `invalid_request` | 400 | All | Shape or limit failure. `error` says which, and `fields` may name them | Fix the payload. Watch the casing: Manifold is `snake_case`, Tristack CPaaS is `camelCase` |
 | `insufficient_balance` | 402 | All | The balance cannot cover the estimated hold. `requiredPaise` is included. Checked before any provider call | Top up, then retry. Nothing was spent |
+| `product_daily_cap_reached` | 402 | All | The project's daily [spending cap](/platform/spending-caps) for this product would be exceeded. `capPaise`, `spentTodayPaise`, `requiredPaise` and `resetsAt` are included. Nothing was charged | Wait for midnight India time, or raise the cap in the project's settings |
 | `manifold_disabled` | 403 | Manifold | Manifold is not switched on for this project | Turn the switch on. It applies to the next request, with no new key |
+| `invalid_reference` | 400 | Manifold | `metadata.user_id` (or `user`) is over 128 characters or not printable ASCII | Shorten it, or keep to ASCII. [Request references](/manifold/references) |
+| `invalid_cache_control` | 400 | Manifold | A malformed `cache_control`, one inside a `tool_result`, or a top-level one whose `ttl` differs from the last block's | [Prompt caching](/manifold/prompt-caching#rules) |
+| `too_many_cache_points` | 400 | Manifold | More than 4 cache points | Remove some. [Prompt caching](/manifold/prompt-caching#rules) |
+| `invalid_cache_ttl_order` | 400 | Manifold | A one-hour cache point after a five-minute one | Put the one-hour points first. [Prompt caching](/manifold/prompt-caching#rules) |
+| `thinking_not_supported` | 400 | Manifold | `thinking` the model does not accept | [Thinking and effort](/manifold/thinking) |
+| `effort_not_supported` | 400 | Manifold | `output_config.effort` the model does not accept | [Thinking and effort](/manifold/thinking) |
+| `tool_choice_not_supported` | 400 | Manifold | A forced `tool_choice` on a model that refuses one, or while thinking is on | Use `auto` and name the tool in your prompt |
+| `too_many_images` | 400 | Manifold | More than 20 images in one request | Split the request. [Request limits](/manifold/limits) |
+| `image_too_large` | 413 | Manifold | An image over 3,750,000 bytes | Resize or compress it |
+| `image_dimensions_too_large` | 400 | Manifold | An image over 8,000 pixels wide or high | Resize it, or split it |
+| `invalid_image` | 400 | Manifold | An image that is not a readable PNG, JPEG, GIF or WebP | Send one of those formats |
+| `request_too_large` | 413 | Manifold | A request body over 30,000,000 bytes | Send fewer or smaller images per request |
+| `count_tokens_unsupported` | 400 | Manifold | Token counting is not available for this model | [Counting tokens](/manifold/count-tokens#which-models) |
+| `rate_limited` | 429 | Manifold | More than 60 token counts a minute for this project | Retry after `Retry-After` seconds |
 | `unsupported_field` | 400 | Manifold, SMS, Custom SMS | The body carried a top-level field this endpoint does not accept. It is refused rather than ignored, so nothing is billed for an answer to a request that was not the one you sent. `error` names the field and suggests a near match | Remove the field, or fix the spelling |
 | `unknown_model` | 400 | Manifold | `model` is neither a known alias nor a catalog model id, or it is one the platform cannot serve. Both answer identically | Copy an alias from `GET /v1/manifold/models`, which lists exactly what this key can call |
 | `model_not_allowed` | 403 | Manifold | The model is real and servable, but this project's allowlist does not carry it. Refused before the hold | Add the alias under the project's model settings, or call one that is on the list |

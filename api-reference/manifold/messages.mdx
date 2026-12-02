@@ -129,10 +129,35 @@ console.log(body.usage, "cost:", body.cost.paise, "paise");
   </Expandable>
 </ParamField>
 
-<ParamField body="system" type="string">
+<ParamField body="system" type="string | object[]">
   A system prompt, sent alongside the conversation rather than as a message in it. Its
   characters count toward the pre-flight estimate, so a long system prompt raises the hold
-  on every request that carries it.
+  on every request that carries it. Either a string, or an array of
+  `{ "type": "text", "text": "...", "cache_control"?: {...} }` blocks, which is how a cache
+  point is placed in it. [Prompt caching](/manifold/prompt-caching)
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  Only `user_id`: your own reference for this request, at most 128 printable ASCII characters.
+  Stored with the usage row, echoed in `X-Tristack-Reference` and named on the wallet charge;
+  never sent to the model. Anything else is `400 invalid_reference`.
+  [Request references](/manifold/references)
+</ParamField>
+
+<ParamField body="cache_control" type="object">
+  `{"type": "ephemeral"}` (five minutes) or `{"type": "ephemeral", "ttl": "1h"}`: one cache point
+  on the last block of the last message. The same object is accepted on `system` blocks, on
+  content blocks and on tools. At most 4 per request. [Prompt caching](/manifold/prompt-caching)
+</ParamField>
+
+<ParamField body="thinking" type="object">
+  `{"type": "adaptive" | "enabled" | "disabled" | "between_tools", "budget_tokens"?, "display"?}`,
+  checked against the model before any hold. [Thinking and effort](/manifold/thinking)
+</ParamField>
+
+<ParamField body="output_config" type="object">
+  Only `effort`: `low`, `medium`, `high`, `xhigh` or `max`, on the models that take it.
+  [Thinking and effort](/manifold/thinking)
 </ParamField>
 
 <ParamField body="max_tokens" type="integer" default="4096">
@@ -661,6 +686,12 @@ Every error is the same JSON envelope, and the status code is the first thing to
 | 400 | `unknown_model` | `model` is not an alias or provider id this platform serves. A model that exists but is switched off platform-wide answers identically, on purpose, so a disabled model is never discoverable through the difference between two errors. | Copy an alias from [`GET /v1/manifold/models`](/api-reference/manifold/models). |
 | 403 | `model_not_allowed` | The model is real and servable, but the project's model allowlist does not carry it. | Add the model to the project's allowlist in the dashboard, or call one that is on it. Checked before the hold, so nothing was reserved. |
 | 402 | `insufficient_balance` | The balance cannot cover the estimate. The body adds `requiredPaise`, which is what this call needed up front, not your balance. | Top up, or lower `max_tokens`: the estimate prices the full ceiling. Checked before the model is called, so nothing was spent. |
+| 402 | `product_daily_cap_reached` | The project's daily Manifold [spending cap](/platform/spending-caps) would be exceeded. The body adds `capPaise`, `spentTodayPaise`, `requiredPaise` and `resetsAt`. | Wait for the reset at midnight India time, or raise the cap in the project's settings. Nothing was charged. |
+| 400 | `invalid_reference` | `metadata.user_id` is over 128 characters or not printable ASCII. | Shorten it, or keep to ASCII. [Request references](/manifold/references) |
+| 400 | `invalid_cache_control`, `too_many_cache_points`, `invalid_cache_ttl_order` | A malformed `cache_control`, more than 4 cache points, or a one-hour point after a five-minute one. | See [prompt caching](/manifold/prompt-caching#rules). |
+| 400 | `thinking_not_supported`, `effort_not_supported`, `tool_choice_not_supported` | `thinking`, `effort` or a forced `tool_choice` the model does not accept. | See [thinking and effort](/manifold/thinking). |
+| 400 | `too_many_images`, `image_dimensions_too_large`, `invalid_image` | More than 20 images, an image over 8,000 pixels in width or height, or one that is not a readable PNG, JPEG, GIF or WebP. | Split the request, or resize. [Request limits](/manifold/limits) |
+| 413 | `image_too_large`, `request_too_large` | An image over 3,750,000 bytes, or a body over 30,000,000 bytes. | Send fewer or smaller images per request. [Request limits](/manifold/limits) |
 | 429 | `provider_throttled` | The model provider is rate limiting. | Retry with exponential backoff. The hold is released. |
 | 400 | `provider_rejected` | The provider refused the request: an out-of-range `temperature` or `top_p`, too many `stop_sequences`, or an image sent to a model that does not read images. `error` carries the provider's own wording. | Fix what `error` names. The hold is released. |
 | 403 | `model_access_denied` | The alias is in the catalog but the backing account is not entitled to that model. This is ours to fix, not yours. | Use another alias and [tell support](mailto:support@tristack.tech). The hold is released. |

@@ -1,0 +1,40 @@
+---
+title: "Request references"
+description: "Attach your own reference to a Manifold request with metadata.user_id (or the OpenAI user field): it is stored, echoed in a header, listed in usage and named on the wallet charge."
+sidebarTitle: "Request references"
+icon: "tag"
+---
+
+Give each Manifold request your own short reference, such as a job id, and match every charge
+back to the work it paid for.
+
+```json
+{
+  "model": "sonnet-4-6",
+  "max_tokens": 1024,
+  "metadata": { "user_id": "paper-118:part-1" },
+  "messages": [{ "role": "user", "content": "Summarise these pages." }]
+}
+```
+
+On the OpenAI-compatible route, send it as `user`.
+
+## Where it appears
+
+- **The response header** `X-Tristack-Reference: paper-118:part-1`, on every answer after the
+  request was validated, refusals included.
+- **The wallet line** for the charge: "Manifold: sonnet-4-6, 1200 tokens in and 300 out, ref
+  paper-118:part-1".
+- **The usage list** (`GET /api/v1/usage/events` and the dashboard's Usage page) as
+  `reference`, and the search box finds it.
+
+It is your identifier, not Tristack's: it is never sent to the model.
+
+## Rules
+
+- At most **128** characters after trimming spaces at either end.
+- Printable ASCII only (space to `~`). No line breaks, no other characters.
+- A blank value means no reference.
+
+Anything else is refused with `400 invalid_reference` before the wallet hold, so it costs
+nothing.

@@ -1,0 +1,29 @@
+---
+title: "Request limits"
+description: "GET /v1/manifold/limits: the per-request limits on images, body size, cache points and token counts, so a client can plan how to split a large job."
+---
+
+<Info>
+  `GET https://api.tristack.tech/v1/manifold/limits` · Auth: `Authorization: Bearer tsk_live_…`
+  or `X-Api-Key: tsk_live_…` · Scope `manifold:read` · Field names are **camelCase**.
+</Info>
+
+```json 200 OK
+{
+  "maxRequestBytes": 30000000,
+  "maxImagesPerRequest": 20,
+  "maxImageBytes": 3750000,
+  "maxImageDimension": 8000,
+  "imageFormats": ["image/png", "image/jpeg", "image/gif", "image/webp"],
+  "documents": false,
+  "maxCachePoints": 4,
+  "maxTools": 128,
+  "maxTokensCap": 65536,
+  "countTokensPerMinute": 60,
+  "referenceMaxLength": 128
+}
+```
+
+Every limit is checked before the wallet hold; what each refusal looks like is on
+[Request limits](/manifold/limits). `documents: false` means PDF and other document blocks are not
+accepted on Manifold.

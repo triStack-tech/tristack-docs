@@ -1,0 +1,67 @@
+---
+title: "Thinking and effort"
+description: "thinking and output_config.effort on POST /v1/manifold/messages: what each model accepts, the fields the newest models drop or refuse, and how to move to the newest model of a family."
+sidebarTitle: "Thinking and effort"
+icon: "lightbulb"
+---
+
+Some models can think before they answer. `thinking` turns it on, off or bounds it, and
+`output_config.effort` sets how much effort the model spends. Both are checked against the model
+before any money moves: a field the model would reject is refused with a `400` that says why,
+or, for sampling parameters, dropped and named in a response header. Nothing the model rejects
+is ever forwarded to it.
+
+```json
+{
+  "model": "opus-5-5",
+  "max_tokens": 16000,
+  "thinking": { "type": "adaptive" },
+  "output_config": { "effort": "high" },
+  "messages": [{ "role": "user", "content": "Plan the migration." }]
+}
+```
+
+## What each model accepts
+
+| Model | `thinking` | `effort` | `temperature`, `top_p` | Forced `tool_choice` |
+|---|---|---|---|---|
+| `opus-5-5` | `adaptive` only; thinking is always on | `low` to `max` (default `medium`) | dropped | refused |
+| `sonnet-5-5` | `adaptive`, or `between_tools` to turn it off (effort `high` or below) | `low` to `max` | dropped | refused |
+| `haiku-5-5` | `adaptive`, or `disabled` (effort `high` or below) | `low` to `max` | dropped | refused |
+| `opus-4-6`, `sonnet-4-6` | `adaptive`, `enabled` with `budget_tokens`, or `disabled`; off when omitted | `low`, `medium`, `high`, `max` | sent (with thinking on, only `temperature: 1` and `top_p` from 0.95) | refused while thinking is on |
+| `haiku-4-5` | `enabled` with `budget_tokens`, or `disabled` | not accepted | sent | refused while thinking is on |
+| Every other model | not accepted | not accepted | sent | sent |
+
+`GET /v1/manifold/models` publishes the same facts per model under `capabilities`: `thinking`
+(the accepted types), `effort`, `samplingParams` and `forcedToolChoice`.
+
+- `budget_tokens` is at least 1,024 and less than `max_tokens`.
+- `display` (`summarized` or `omitted`) is accepted on the 5.5 models.
+- Thinking is billed as output tokens. Thinking blocks are not returned in the response.
+
+## Fields the newest models do not take
+
+- **`temperature` and `top_p`** are dropped on a model that refuses them, and the response
+  carries `X-Tristack-Ignored-Fields: temperature, top_p`. A client that sends them by default
+  keeps working when it moves to the newest model.
+- **A forced `tool_choice`** (`any`, or `tool` with a name) is refused with
+  `400 tool_choice_not_supported`. Use `auto` and name the tool in your prompt.
+- **JSON mode** (`response_format`) keeps working: on these models it is served with `auto`, and
+  `response_format.enforcement` in the answer says whether the model complied (`constrained`) or
+  answered in prose (`best_effort`).
+
+## Moving to the newest model of a family
+
+Each model in `GET /v1/manifold/models` carries `family` (`opus`, `sonnet`, `haiku`, ...),
+`version` (`5.5`, `4.6`) and `latestInFamily`. To always use the newest Sonnet your key can
+call, pick the model with `"family": "sonnet"` and `"latestInFamily": true`. A model the
+platform cannot serve is never listed, so the list itself says what is available.
+
+## Errors
+
+| `code` | Status | When |
+|---|:---:|---|
+| `thinking_not_supported` | 400 | `thinking` the model does not accept, for example `{"type": "disabled"}` on `opus-5-5` |
+| `effort_not_supported` | 400 | `output_config.effort` on a model without effort, or `xhigh` where it is not offered |
+| `tool_choice_not_supported` | 400 | A forced `tool_choice` on a model that refuses one, or while thinking is on |
+| `invalid_request` | 400 | A `budget_tokens` under 1,024 or not under `max_tokens`, or `temperature` with thinking on a 4.x model |

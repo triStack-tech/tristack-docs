@@ -243,3 +243,31 @@ and sending an image to a text-only model answers `400 provider_rejected`. The
 | 403 | `insufficient_scope` | The key was not granted this capability | Create a key with the scope named in `requiredScope`. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
 
 Listing models costs nothing and touches no wallet.
+
+## Family, version and capabilities
+
+Each model also carries:
+
+| Field | Meaning |
+|---|---|
+| `family` | The family the model is a generation of: `opus`, `sonnet`, `haiku`, `nova-lite`, ... |
+| `version` | Its generation within the family, such as `5.5` or `4.6`. Compare number by number. Empty when the alias carries none |
+| `latestInFamily` | `true` on the newest model of its family among the models this key can call |
+| `capabilities` | Text models only (`null` otherwise): `promptCaching`, `cacheMinTokens`, `countTokens`, `thinking` (the accepted thinking types), `effort` (the accepted effort levels), `samplingParams` (`false` when `temperature` and `top_p` are dropped) and `forcedToolChoice` (`false` when a forced `tool_choice` is refused) |
+
+```json
+{
+  "alias": "sonnet-5-5",
+  "family": "sonnet",
+  "version": "5.5",
+  "latestInFamily": true,
+  "capabilities": {
+    "promptCaching": true, "cacheMinTokens": 512, "countTokens": false,
+    "thinking": ["adaptive", "between_tools"], "effort": ["low", "medium", "high", "xhigh", "max"],
+    "samplingParams": false, "forcedToolChoice": false
+  }
+}
+```
+
+To move to the newest model of a family by itself, a client picks the model with that `family`
+and `latestInFamily: true`. [Thinking and effort](/manifold/thinking#moving-to-the-newest-model-of-a-family)

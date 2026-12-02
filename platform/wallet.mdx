@@ -177,6 +177,17 @@ stand: nothing is added on top of them at settlement.
   next call can still refuse it if `max_tokens` is large.
 </Tip>
 
+## Low balance alert
+
+Opt in on the **Wallet** page: set a threshold in rupees, and when a charge takes the wallet
+balance below it, the account owner gets one email: "Your Tristack wallet is below the alert you
+set at Rs X. Projects stop when it reaches zero." No other email follows until the balance has
+been back above the threshold. It is off by default, and an account that has not set one is
+never emailed. Setting a threshold that is already above the balance sends nothing until the next
+drop. Only a person signed in to the dashboard can set or turn it off.
+
+To limit what one project may spend instead, use [spending caps](/platform/spending-caps).
+
 ## Reading the ledger
 
 The ledger is append-only, newest first. Nothing in it is ever edited: a correction is
