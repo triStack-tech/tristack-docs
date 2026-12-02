@@ -32,7 +32,7 @@ SNIPPETS = ROOT / "snippets"
 # prefix ("Nova Micro"), so a name carries nothing that can be relied on as a grouping key.
 # Every alias in the catalog must appear here or the run fails.
 FAMILIES: list[tuple[str, tuple[str, ...]]] = [
-    ("Opus, Sonnet and Haiku", ("opus-4-6", "sonnet-4-6", "haiku-4-5")),
+    ("Opus, Sonnet and Haiku", ("opus-5-5", "sonnet-5-5", "haiku-5-5", "opus-4-6", "sonnet-4-6", "haiku-4-5")),
     ("Nova", ("nova-micro", "nova-lite", "nova-pro", "nova-2-lite")),
     ("DeepSeek", ("deepseek-v3-2", "deepseek-r1")),
     ("Gemma 3", ("gemma-3-4b", "gemma-3-12b", "gemma-3-27b")),
@@ -78,6 +78,9 @@ PENDING_ALIASES: set[str] = set()
 # it is tracked here and asserted against the catalog on every run. Delete this list in
 # favour of the API the day the catalog response carries a vision flag of its own.
 VISION_ALIASES = {
+    "opus-5-5",
+    "sonnet-5-5",
+    "haiku-5-5",
     "opus-4-6",
     "sonnet-4-6",
     "haiku-4-5",

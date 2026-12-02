@@ -12,6 +12,20 @@ live.
   recognise.
 </Info>
 
+<Update label="2026-12-02" description="Opus 5.5, Sonnet 5.5 and Haiku 5.5">
+
+  Three new Claude models in the Manifold catalog: `opus-5-5`, `sonnet-5-5` and `haiku-5-5`.
+  All three accept images and are served by a worldwide route (see
+  [where each model runs](/manifold/models)). Prices are in the [model table](/manifold/models).
+
+  - **Thinking is on by default** on these models and is billed as output tokens. Opus 5.5
+    cannot switch it off; lower the effort instead.
+  - **No sampling parameters:** `temperature` and `top_p` are rejected on these models. Leave
+    them out.
+  - **Haiku 5.5** is priced at one rate for every prompt length.
+
+</Update>
+
 <Update label="2026-12-01" description="Custom SMS, and OTP as the home for one-time codes">
 
   **Custom SMS: send your own text by SMS.** `POST /v1/cpaas/sms/custom` sends one message to
