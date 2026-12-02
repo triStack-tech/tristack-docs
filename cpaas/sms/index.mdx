@@ -102,8 +102,8 @@ business it claims to be before any code carries it to the public.
    bodies, telecoms and large brands are refused on the spot and never reach review.
 2. **Test with your own numbers meanwhile.** Until the name is approved, codes go only to the
    account's test numbers: up to three Indian mobiles, added on the same tab and confirmed
-   with a code we send them. From 1 December 2026 each of those codes is charged at the SMS
-   OTP rate, 40 paise. Those codes already carry the name waiting for review. Any other number
+   with a code we send them. Each of those codes is charged at the SMS code rate, 40 paise.
+   Those codes already carry the name waiting for review. Any other number
    answers `403 app_name_pending`.
 3. **Once approved, it goes to everyone.** Every code from the project carries the name from
    then on. A rejected name shows its reason on the tab; enter a different one to try again.
@@ -237,7 +237,7 @@ country's price and no DLT header:
 {
   "id": "sms_4b8e07d2f16a93c5e0b2d781",
   "expiresAt": "2026-11-06T09:10:18Z",
-  "costPaise": 1550,
+  "costPaise": 1600,
   "header": null,
   "reused": false,
   "country": "DE",
@@ -302,7 +302,8 @@ waiting:
 `to` takes a mobile number in any country, and its country code decides the route.
 
 **`+91` goes through an Indian operator under DLT, as it always has.** Your own header if the
-project has one, otherwise Tristack's, at 40 paise. The International SMS switch has no effect
+project has one, at 40 paise per SMS segment of your template, otherwise Tristack's, at 40
+paise a message. The International SMS switch has no effect
 on Indian numbers. `+91 98765 43210`, `91-9876543210`, `09876543210` and `9876543210` are all
 read as the same number.
 
@@ -399,7 +400,7 @@ that is worth stopping early rather than explaining afterwards. A refusal answer
 
 Numbers abroad count towards all of these, and have one more ceiling of their own: **300
 messages outside India per project in any 24 hours**. A message to the dearest country costs
-about two hundred times an Indian one, so a run of pumped codes is stopped while it is still
+more than two hundred times an Indian one, so a run of pumped codes is stopped while it is still
 small. Going over it also answers `429 project_volume_capped`.
 
 An account past its 30 days without a verified identity check has one more ceiling: 200 codes

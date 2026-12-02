@@ -29,6 +29,23 @@ Every one of them follows the project's
 [one-time code length](/platform/projects-and-keys#one-time-code-length), 6 digits unless you
 choose 4 to 10, and every code by SMS goes out under the same setup, whichever call sent it.
 
+## What a code costs
+
+Each delivery of a code is charged on the channel it goes out on, from the same wallet as every
+other product:
+
+| Channel | Price per delivery |
+| --- | --- |
+| SMS, to an Indian number | 40 paise |
+| SMS, to a number abroad | The country's price, on [SMS prices by country](/cpaas/sms/countries) |
+| WhatsApp | 20 paise |
+| Voice call (at most 30 seconds) | 40 paise |
+| Email | 3 paise |
+
+Sending the same code again with `POST /v1/cpaas/otp/{id}/send` is a new delivery, and is
+charged on the channel it uses. A code by SMS on your own DLT template, sent with
+`POST /v1/cpaas/sms/otp`, is charged per SMS segment: see [SMS pricing](/cpaas/sms/pricing).
+
 ## The SMS code setup is on the OTP tab
 
 Everything that decides how a code by SMS goes out is on the project's **OTP** tab, under

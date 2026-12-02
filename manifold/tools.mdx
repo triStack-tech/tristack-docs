@@ -21,7 +21,7 @@ yours to drive.
 
 ```json
 {
-  "model": "sonnet-5",
+  "model": "sonnet-4-6",
   "max_tokens": 1024,
   "messages": [{ "role": "user", "content": "What is the weather in Pune?" }],
   "tools": [
@@ -43,14 +43,14 @@ The model answers with a `tool_use` block and `stop_reason: "tool_use"`:
 ```json
 {
   "id": "mfr_9f7922159e6dab6a72166e1f",
-  "model": "sonnet-5",
+  "model": "sonnet-4-6",
   "role": "assistant",
   "content": [
     { "type": "tool_use", "id": "tu_01", "name": "get_weather", "input": { "city": "Pune" } }
   ],
   "stop_reason": "tool_use",
   "usage": { "input_tokens": 62, "output_tokens": 31 },
-  "cost": { "paise": 2 }
+  "cost": { "paise": 10 }
 }
 ```
 
@@ -67,7 +67,7 @@ Replay the whole conversation, including the assistant turn you just received, a
 
 ```json
 {
-  "model": "sonnet-5",
+  "model": "sonnet-4-6",
   "max_tokens": 1024,
   "tools": [{ "name": "get_weather", "description": "...", "input_schema": { "type": "object" } }],
   "messages": [

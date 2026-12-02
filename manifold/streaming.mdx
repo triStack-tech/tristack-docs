@@ -294,11 +294,10 @@ A stream breaks in one of two places, and they look nothing alike on the wire.
     data: {"error":"The model provider failed mid-stream.","code":"provider_error"}
     ```
 
-    You are left holding partial text and no usage figures. Until 30 November 2026 the hold is
-    released in full. **From 1 December 2026 the fragment that arrived is charged**, at the same
-    estimate as a stream you hang up on: input characters and delivered output characters divided
-    by four, capped at `max_tokens`, because the provider bills the output it generated before
-    failing.
+    You are left holding partial text and no usage figures. **The fragment that arrived is
+    charged**, at the same estimate as a stream you hang up on: input characters and delivered
+    output characters divided by four, capped at `max_tokens`, because that output was generated
+    before the failure.
 
     The HTTP status is still `200`, because it was sent before anything went wrong. Status
     codes cannot be revised mid-body, which is exactly why the rule above matters: judge a
@@ -324,8 +323,9 @@ The second row is the one to understand.
   usage figures, the call is priced with the same estimate the hold used: your entire input
   at 4 characters per token, plus the output that reached you, also at 4 characters per
   token and capped at your `max_tokens`. It is recorded in usage as a failure with the code
-  `client_aborted`, and it is the only failure that ever carries a real cost. It can never
-  exceed the hold: both halves are capped at the figures the hold was priced on.
+  `client_aborted`. It and a stream that fails mid-way after text reached you are the only
+  failures that ever carry a real cost. Neither can exceed the hold: both halves are capped at
+  the figures the hold was priced on.
 
   Without it, hanging up one delta before the end would be repeatable free inference.
 </Warning>

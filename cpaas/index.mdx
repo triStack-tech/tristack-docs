@@ -36,8 +36,9 @@ endpoint, its own request shape and its own price.
     **Available.** Transactional email from a domain you verify. Billed per recipient.
   </Card>
   <Card title="WhatsApp" icon="message-circle" href="/cpaas/whatsapp/index">
-    **Available.** One-time codes over WhatsApp, sent through your own Meta number. Billed per
-    code sent, and Meta bills you separately for WhatsApp messages.
+    **Available.** One-time codes over WhatsApp, sent from Tristack's number or your own Meta
+    number. Billed per code sent; from your own number, Meta also bills you separately for
+    WhatsApp messages.
   </Card>
   <Card title="SMS" icon="comment-sms" href="/cpaas/sms/custom">
     **Early access.** Your own text by SMS, to up to 100 numbers in one request, billed per SMS
@@ -69,9 +70,9 @@ another, and passing it across is something your code does deliberately.
 and the seconds it is answered for, an email per recipient, a WhatsApp or SMS code per code
 sent, and a custom SMS per part per recipient. There is no shared unit, and a rupee buys a different amount of each.
 
-**WhatsApp has a second bill that the others do not.** You hold the Meta relationship, so
-Meta bills you separately for WhatsApp messages, on top of what Tristack charges. Voice, Email
-and SMS have one bill: ours.
+**WhatsApp from your own number has a second bill that the others do not.** You then hold the
+Meta relationship, so Meta bills you separately for WhatsApp messages, on top of what Tristack
+charges. Codes from Tristack's WhatsApp number, Voice, Email and SMS have one bill: ours.
 
 **Request shapes differ.** They all use `camelCase` on the wire, unlike Manifold's
 `snake_case`, but the fields themselves have nothing in common: Voice takes phone numbers and a

@@ -40,17 +40,17 @@ came from, so the order you send is the order you can rely on.
 is not in a footnote.**
 
 Every request has a **minimum charge of 1 paise**. Embeddings are cheap enough that one paise
-buys roughly four thousand tokens on `titan-embed-2`, so the minimum only ever binds on small
+buys roughly 2,800 tokens on `titan-embed-2`, so the minimum only ever binds on small
 requests. Send your chunks in batches and it never binds at all.
 
 Embedding ten thousand chunks of about two hundred tokens each:
 
 | How you send it | Requests | You pay |
 |---|---:|---:|
-| Batched, 96 chunks per request | 105 | about **Rs 5** |
+| Batched, 96 chunks per request | 105 | about **Rs 7.30** |
 | One chunk per request | 10,000 | **Rs 100** |
 
-Identical work, identical tokens, twenty times the cost. The `input` array exists for this.
+Identical work, identical tokens, nearly fourteen times the cost. The `input` array exists for this.
 
 ## Models
 

@@ -1,33 +1,29 @@
 ---
 title: "SMS pricing"
-description: "What a one-time code by SMS and a custom SMS cost in India and in every other country, what is free, and what is never charged twice."
+description: "What a one-time code by SMS and a custom SMS cost in India and in every other country, what is not charged, and what is never charged twice."
 icon: "indian-rupee-sign"
 ---
 
-**SMS codes: 40 paise per message to an Indian number.** Every other country has a price of its
-own, listed on [SMS prices by country](/cpaas/sms/countries).
+**SMS codes: 40 paise per message to an Indian number**, or 40 paise per SMS segment on your
+own DLT template. Every other country has a price of its own, listed on
+[SMS prices by country](/cpaas/sms/countries).
 
 **Custom SMS: Rs 12 per SMS part, per recipient, to an Indian number**, and each country's own
 price per part abroad. See [Custom SMS](#custom-sms).
-
-<Warning>
-  **From 1 December 2026:** a message on your own DLT template is charged **per SMS segment**,
-  40 paise each; every country outside India is **about 7% dearer**; and the codes that confirm
-  the account's SMS test numbers are charged at the SMS OTP rate, 40 paise each. See
-  [What changes on 1 December 2026](#what-changes-on-1-december-2026).
-</Warning>
 
 Charged from the same wallet as Manifold AI and the other CPaaS channels, with no subscription, no minimum and no
 per-project fee.
 
 ## SMS codes in India
 
-**40 paise per message sent.** One flat rate, whether the message goes out under your own
-header or under Tristack's.
+**40 paise per message sent** under Tristack's header. Tristack's templates fit one SMS
+segment, so a code under Tristack's header is always 40 paise.
 
-From 1 December 2026, a message on your own DLT template is charged **40 paise per SMS segment**,
-so a template long enough to need two segments costs 80 paise. Tristack's templates fit one
-segment, so a code under Tristack's header stays 40 paise.
+A message on **your own DLT template** is charged **40 paise per SMS segment**, so a template
+long enough to need two segments costs 80 paise, and one that needs three costs Rs 1.20.
+
+A code that confirms one of the account's **SMS test numbers** is charged at the same rate,
+40 paise.
 
 ## SMS codes outside India
 
@@ -51,19 +47,6 @@ fixed for each request, and `costPaise` on the response is what that message cos
 The live list at today's rate is in the dashboard, on the project's **OTP** tab under
 **CPaaS**, and at [`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries). Read
 the endpoint rather than hardcoding a price.
-
-## What changes on 1 December 2026
-
-| What | Until 30 November 2026 | From 1 December 2026 |
-| --- | --- | --- |
-| A code under Tristack's header, to an Indian number | 40 paise | 40 paise, unchanged |
-| A code on your own DLT template | 40 paise a message | 40 paise per SMS segment |
-| A code to a number outside India | That country's price | About 7% more in every country |
-| A code that confirms an SMS test number | Not charged | The SMS OTP rate, 40 paise |
-
-The dashboard, [`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries) and
-`GET /api/v1/usage/rates` switch to the new prices at midnight in India on 1 December 2026, and
-`GET /api/v1/pricing/changes` lists every price that changes, now and after.
 
 ## What is not charged
 
@@ -95,9 +78,10 @@ message there. A message abroad is charged once it is accepted, as in India.
 
 ## Unlike WhatsApp, there is no second bill
 
-The WhatsApp channel charges 20 paise and Meta bills you separately for WhatsApp messages. SMS
-does not work that way: 40 paise for a code in India, Rs 12 a part for a custom SMS, or the
-country's price abroad, is the whole cost of the message, and no operator or aggregator will
+The WhatsApp channel charges 20 paise and, when a code goes out from your own WhatsApp
+Business number, Meta bills you separately for that message. SMS does not work that way: 40
+paise for a code in India (per segment on your own template), Rs 12 a part for a custom SMS, or
+the country's price abroad, is the whole cost of the message, and no operator or aggregator will
 invoice you for anything.
 
 If you bring your own DLT registration, your operator may charge you for the registration
