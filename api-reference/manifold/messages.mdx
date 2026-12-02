@@ -599,10 +599,10 @@ with requests.post(
 
 <AccordionGroup>
   <Accordion title="The model fails part way through" icon="triangle-exclamation">
-    You get an `error` event instead of `message_delta` and `message_stop`. Until 30 November
-    2026 the whole hold is released. From 1 December 2026 the text that already reached you is
-    charged, at the same estimate as a stream you hang up on, because the provider bills the
-    output it generated before failing.
+    You get an `error` event instead of `message_delta` and `message_stop`. The text that
+    already reached you is charged, at the same estimate as a stream you hang up on, because
+    that output was generated before the failure. If no text had arrived, the whole hold is
+    released.
   </Accordion>
 
   <Accordion title="You hang up part way through" icon="plug-circle-xmark">
@@ -695,12 +695,12 @@ Every error is the same JSON envelope, and the status code is the first thing to
 | 429 | `provider_throttled` | The model provider is rate limiting. | Retry with exponential backoff. The hold is released. |
 | 400 | `provider_rejected` | The provider refused the request: an out-of-range `temperature` or `top_p`, too many `stop_sequences`, or an image sent to a model that does not read images. `error` carries the provider's own wording. | Fix what `error` names. The hold is released. |
 | 403 | `model_access_denied` | The alias is in the catalog but the backing account is not entitled to that model. This is ours to fix, not yours. | Use another alias and [tell support](mailto:support@tristack.tech). The hold is released. |
-| 502 | `provider_error` | Any other provider failure, including a stream that ended without reporting usage. | Retry. The hold is released, so the failed attempt cost nothing. |
+| 502 | `provider_error` | Any other provider failure, including a stream that ended without reporting usage. | Retry. The hold is released, so the failed attempt cost nothing, unless a stream had already delivered text: that text is charged, as described above. |
 
 <Note>
-  Everything in that table is free. A rejected or failed request never debits the wallet: the
-  hold is either never placed or released in full. The single exception is a client abort
-  mid-stream, described above.
+  Nothing in that table is charged. A rejected or failed request never debits the wallet: the
+  hold is either never placed or released in full. The exceptions are a stream that fails, or
+  that you abort, after text has reached you, described above: that text is charged.
 </Note>
 
 <Tip>

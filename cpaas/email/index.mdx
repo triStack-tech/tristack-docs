@@ -29,7 +29,7 @@ curl https://api.tristack.tech/v1/cpaas/email \
 {
   "id": "rle_9f2c1a7b4e6d08a35c1b90fe",
   "messageId": "010901a03e85875a-98c66005-e0a6-4276-af3e-51fb65d8cfc3-000000",
-  "costPaise": 2,
+  "costPaise": 3,
   "recipients": 1
 }
 ```
@@ -49,8 +49,9 @@ in your HTML resolves to it.
 
 <Warning>
   The 10 MB ceiling applies to the message **once encoded**, and base64 adds about a third, so
-  a 9 MB file does not fit. Keep the files on one message under about 7 MB. Attachments are not
-  billed: the charge is per recipient whatever the message weighs.
+  a 9 MB file does not fit. Keep the files on one message under about 7 MB. Attachments above
+  the first 100 KB add 2 paise per started MB, per recipient: see
+  [Email pricing](/cpaas/email/pricing#attachments).
 </Warning>
 
 Executable types (`.exe`, `.scr`, `.bat`, `.cmd`, `.com`, `.pif`, `.js`, `.vbs`, `.jar`) are

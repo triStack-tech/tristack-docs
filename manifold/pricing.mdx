@@ -12,24 +12,16 @@ nothing is charged by the request: you pay for the tokens a call actually used, 
 model's own rate, and the response tells you what that came to. Image generation is the one
 surface priced differently, per image: see [Images](#images).
 
-<Warning>
-  **From 1 December 2026 the per-model prices go up**, for text, embedding and image models. Every
-  model's price now and from that day is listed at `GET /api/v1/pricing/changes`, which needs no
-  key, and on the dashboard's **Price changes** page. From the same day, cached input tokens are
-  charged, and so is the output a stream delivered before the provider failed. The prices on this
-  page and at [`GET /v1/manifold/models`](/manifold/models) are today's, and the endpoint switches
-  at midnight in India that day.
-</Warning>
-
 ## The short version
 
 - One **prepaid wallet per account**, shared by every project and by Tristack CPaaS.
 - Everything is an **integer in paise**. Rs 1 is `100`. No rupee floats anywhere.
 - Before a call, an **estimate is held**. After it, the **real usage is settled** and the
   rest of the hold comes back.
-- A failed call costs **nothing**, with one exception: a stream you abort part-way, and from
-  1 December 2026 also a stream the provider cuts off part-way. Both are charged for the output
-  that reached you.
+- A failed call costs **nothing**, with one exception: a stream that stops part-way, because
+  you aborted it or the provider cut it off, is charged for the output that reached you.
+- Input read from or written to the [prompt cache](/manifold/prompt-caching) is charged at the
+  model's cache prices.
 - `cost.paise` on every response is the settled amount, not the estimate.
 - An **image** is priced per image, not per token, and charged only when one comes back.
 
@@ -103,8 +95,8 @@ guessing means charging people wrong, so Manifold reserves money instead of taki
 
 ## A worked example
 
-One call to `nova-pro`. Suppose the catalog lists it at **8.4 paise per 1000 input tokens**
-and **33.59 paise per 1000 output tokens**; read the current figures from
+One call to `nova-pro`. Suppose the catalog lists it at **13.91 paise per 1000 input tokens**
+and **55.65 paise per 1000 output tokens**; read the current figures from
 [`GET /v1/manifold/models`](/manifold/models), because they change. The request carries a
 620-character system prompt and a 7,380-character user message, and sets `max_tokens: 2048`.
 
@@ -115,12 +107,12 @@ and **33.59 paise per 1000 output tokens**; read the current figures from
 | Billable characters | 620 + 7,380 | 8,000 |
 | Estimated input tokens | `ceil(8000 / 4)` | 2,000 |
 | Estimated output tokens | from `max_tokens` | 2,048 |
-| Input part | `2000 * 8.4 / 1000` | 16.80 paise |
-| Output part | `2048 * 33.59 / 1000` | 68.79 paise |
-| Total | `16.80 + 68.79` | 85.59 paise |
-| Rounded up | `ceil` | **86 paise held** |
+| Input part | `2000 * 13.91 / 1000` | 27.82 paise |
+| Output part | `2048 * 55.65 / 1000` | 113.97 paise |
+| Total | `27.82 + 113.97` | 141.79 paise |
+| Rounded up | `ceil` | **142 paise held** |
 
-86 paise leave the available balance. Nothing has been spent yet.
+142 paise leave the available balance. Nothing has been spent yet.
 
 ### The response
 
@@ -132,7 +124,7 @@ and **33.59 paise per 1000 output tokens**; read the current figures from
   "content": [{ "type": "text", "text": "..." }],
   "stop_reason": "end_turn",
   "usage": { "input_tokens": 1984, "output_tokens": 512 },
-  "cost": { "paise": 34 }
+  "cost": { "paise": 57 }
 }
 ```
 
@@ -144,10 +136,10 @@ reserved and 512 were written, because `max_tokens` was a ceiling the model neve
 
 | Step | Arithmetic | Value |
 |---|---|---|
-| Input part | `1984 * 8.4 / 1000` | 16.67 paise |
-| Output part | `512 * 33.59 / 1000` | 17.20 paise |
-| Total | `16.67 + 17.20` | 33.86 paise |
-| Rounded up | `ceil` | **34 paise charged** |
+| Input part | `1984 * 13.91 / 1000` | 27.60 paise |
+| Output part | `512 * 55.65 / 1000` | 28.49 paise |
+| Total | `27.60 + 28.49` | 56.09 paise |
+| Rounded up | `ceil` | **57 paise charged** |
 
 ### In the ledger
 
@@ -155,16 +147,16 @@ Three lines, all carrying `mfr_4b8e17c0a9d2f6135ec70b44` as their reference:
 
 | Type | Paise | Meaning |
 |---|---:|---|
-| `Hold` | 86 | The estimate, reserved before the call. |
-| `HoldRelease` | 86 | The whole hold coming back, not the unused part. |
-| `Debit` | 34 | The settled cost, taken from the returned money. |
+| `Hold` | 142 | The estimate, reserved before the call. |
+| `HoldRelease` | 142 | The whole hold coming back, not the unused part. |
+| `Debit` | 57 | The settled cost, taken from the returned money. |
 
-The call cost 34 paise and the other 52 are back in the balance. **Read the `Debit` line for
+The call cost 57 paise and the other 85 are back in the balance. **Read the `Debit` line for
 what a call cost**: the release line is always the full hold, so subtracting one from the
 other tells you nothing.
 
 <Tip>
-  The 54 paise gap is why a tight `max_tokens` is worth setting. It does not change the price
+  The 85 paise gap is why a tight `max_tokens` is worth setting. It does not change the price
   of the tokens you use, but it stops the wallet reserving money for an answer you were never
   going to receive, which is what refuses the tenth concurrent request on a thin balance.
 </Tip>
@@ -193,16 +185,15 @@ amount actually taken. On a funded wallet the two always agree.
 | `provider_throttled`, `provider_rejected`, `model_access_denied`, `provider_error` | 0. The hold is released in full. |
 | `model_busy`, from an image model whose one-a-minute slot is taken | 0. Refused before the hold. |
 | `content_filtered`, an image prompt or image the safety filter blocked | 0. The hold is released in full. |
-| A stream that fails mid-way with an `error` event | Until 30 November 2026: 0, the hold is released in full. From 1 December 2026: the output that reached you, billed as for an abort below. |
+| A stream that fails mid-way with an `error` event | The output that reached you, billed as for an abort below. 0 if no output had arrived, with the hold released in full. |
 | You aborted before any output arrived | 0. The hold is released in full. |
 | You aborted after part of a stream arrived | Your whole input at 4 characters per token, plus the output that reached you, also at 4 characters per token and capped at `max_tokens`. |
 | Success | The real token cost. |
 
 Output that reached you is billed, so hanging up one delta before the end does not buy
-repeatable inference. From 1 December 2026 the same goes for a stream the provider cuts off: the
-model generated that output and the provider bills it, so the text that reached you is charged
-at the same estimate as an abort. [The detail is on the streaming
-page](/manifold/streaming#what-an-abort-costs).
+repeatable inference. The same goes for a stream the provider cuts off: the model generated
+that output, so the text that reached you is charged at the same estimate as an abort.
+[The detail is on the streaming page](/manifold/streaming#what-an-abort-costs).
 
 A failure before any output, such as `429 provider_throttled` or `502 provider_error`, releases
 the hold in full, so a retry does not pay twice. Retry those with backoff, and retry

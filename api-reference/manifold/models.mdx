@@ -24,8 +24,8 @@ curl https://api.tristack.tech/v1/manifold/models \
       "alias": "nova-lite",
       "displayName": "Nova Lite",
       "kind": "text",
-      "paisePer1KTokensIn": 0.63,
-      "paisePer1KTokensOut": 2.52,
+      "paisePer1KTokensIn": 1.05,
+      "paisePer1KTokensOut": 4.2,
       "paisePerImage": 0, "paisePerVideoSecond": 0,
       "paisePerAudioSecond": 0, "paisePerRequest": 0,
       "modalities": { "input": ["text", "image"], "output": ["text"] },
@@ -36,8 +36,8 @@ curl https://api.tristack.tech/v1/manifold/models \
       "alias": "mistral-large-3",
       "displayName": "Mistral Large 3 675B",
       "kind": "text",
-      "paisePer1KTokensIn": 5.25,
-      "paisePer1KTokensOut": 15.74,
+      "paisePer1KTokensIn": 8.73,
+      "paisePer1KTokensOut": 26.05,
       "paisePerImage": 0, "paisePerVideoSecond": 0,
       "paisePerAudioSecond": 0, "paisePerRequest": 0,
       "modalities": { "input": ["text", "image"], "output": ["text"] },
@@ -48,7 +48,7 @@ curl https://api.tristack.tech/v1/manifold/models \
       "alias": "titan-embed-2",
       "displayName": "Titan Embed 2",
       "kind": "embedding",
-      "paisePer1KTokensIn": 0.25,
+      "paisePer1KTokensIn": 0.36,
       "paisePer1KTokensOut": 0,
       "paisePerImage": 0, "paisePerVideoSecond": 0,
       "paisePerAudioSecond": 0, "paisePerRequest": 0,
@@ -62,7 +62,7 @@ curl https://api.tristack.tech/v1/manifold/models \
       "kind": "image",
       "paisePer1KTokensIn": 0,
       "paisePer1KTokensOut": 0,
-      "paisePerImage": 419.716, "paisePerVideoSecond": 0,
+      "paisePerImage": 592, "paisePerVideoSecond": 0,
       "paisePerAudioSecond": 0, "paisePerRequest": 0,
       "modalities": { "input": ["text"], "output": ["image"] },
       "dimensions": 0,
@@ -177,12 +177,12 @@ Reading one row end to end, for `nova-lite`:
 
 <Steps>
   <Step title="Read the rate">
-    `paisePer1KTokensIn` is `0.63` and `paisePer1KTokensOut` is `2.52`, both per 1000 tokens.
+    `paisePer1KTokensIn` is `1.05` and `paisePer1KTokensOut` is `4.2`, both per 1000 tokens.
   </Step>
 
   <Step title="Price a real call">
-    1000 input tokens and 500 output tokens costs `0.63 + (2.52 / 2) = 1.89` paise, and money
-    moves in whole paise, so the bill is **2 paise**. Rounding is always up, and a call is
+    1000 input tokens and 500 output tokens costs `1.05 + (4.2 / 2) = 3.15` paise, and money
+    moves in whole paise, so the bill is **4 paise**. Rounding is always up, and a call is
     never free.
   </Step>
 </Steps>
@@ -193,7 +193,7 @@ Reading one row end to end, for `nova-lite`:
 </Note>
 
 An image model has no token rates. One request makes one image and costs `paisePerImage`
-rounded up to a whole paise: at the `419.716` above, **420 paise**. That figure is only the
+rounded up to a whole paise: at the `592` above, **592 paise**. That figure is only the
 example's; read the live one. [Images](/manifold/images#what-an-image-costs).
 
 The rounding happens once, at the end, on the total. Rates are held at full precision until

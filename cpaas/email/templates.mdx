@@ -127,7 +127,7 @@ The answer reports every message, in the order you sent them:
   "accepted": 2,
   "failed": 0,
   "recipients": 2,
-  "costPaise": 3,
+  "costPaise": 5,
   "messages": [
     { "index": 0, "id": "rle_0f4b…-001", "messageId": "0100…", "recipients": 1, "status": "sent" },
     { "index": 1, "id": "rle_0f4b…-002", "messageId": "0101…", "recipients": 1, "status": "sent" }
@@ -165,7 +165,7 @@ convenience, not a discount, and `costPaise` on the response is what was charged
 
 The rounding happens once on the batch total rather than once per message, so a batch is never
 more expensive than the same messages sent one at a time. Three single-recipient messages cost
-5 paise as a batch and 6 paise as three separate sends.
+8 paise as a batch (7.5, rounded up) and 9 paise as three separate sends.
 
 Only the messages that were **accepted** are billed. The ones that failed are not.
 

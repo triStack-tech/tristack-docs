@@ -62,7 +62,8 @@ silently would mean being charged for a message different from the one you asked
 </ResponseField>
 
 <ResponseField name="costPaise" type="number">
-  What this call cost: `40` for an Indian number, the country's price for a number abroad
+  What this call cost: `40` for an Indian number (`40` per SMS segment on your own DLT
+  template, so `80` for a two-segment template), the country's price for a number abroad
   ([prices by country](/cpaas/sms/countries)). **Zero** when `reused` is true.
 </ResponseField>
 
@@ -112,7 +113,7 @@ silently would mean being charged for a message different from the one you asked
 {
   "id": "sms_4b8e07d2f16a93c5e0b2d781",
   "expiresAt": "2026-11-06T09:10:18Z",
-  "costPaise": 1550,
+  "costPaise": 1600,
   "header": null,
   "reused": false,
   "country": "DE",

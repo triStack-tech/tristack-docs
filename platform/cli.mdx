@@ -274,9 +274,9 @@ tristack models set --project "My app" nova-lite haiku-4-5
 | `sms templates list --project <p>` | List the templates and which one the project uses |
 | `sms templates use --project <p> <template id>` | Choose the template the project's codes use |
 | `sms test-numbers list` | List the test numbers (shared by every project, at most 3) |
-| `sms test-numbers add <phone>` | Add an Indian mobile number; it is sent a 6-digit code to confirm |
+| `sms test-numbers add <phone>` | Add an Indian mobile number; it is sent a 6-digit code to confirm, charged at the SMS code rate (40 paise) |
 | `sms test-numbers confirm <id\|phone> <code>` | Confirm a test number with the code it received |
-| `sms test-numbers resend <id\|phone>` | Send a test number a new code |
+| `sms test-numbers resend <id\|phone>` | Send a test number a new code, charged at the SMS code rate (40 paise) |
 | `sms test-numbers remove <id\|phone>` | Remove a test number |
 | `sms international show --project <p>` | Show the International SMS switch and the price per message by country |
 | `sms international on` / `off --project <p>` | Allow or stop sending abroad |
