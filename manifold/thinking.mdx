@@ -43,7 +43,52 @@ is ever forwarded to it.
 
 - `budget_tokens` is at least 1,024 and less than `max_tokens`.
 - `display` (`summarized` or `omitted`) is accepted on the 5.5 models.
-- Thinking is billed as output tokens. Thinking blocks are not returned in the response.
+- Thinking is billed as output tokens, at the model's output price.
+
+## Thinking blocks and tool loops
+
+When your request turns thinking on itself (`"thinking": {"type": "adaptive"}`, or `enabled`
+with `budget_tokens`) and asks for no `response_format`, the answer carries the model's thinking.
+`content` holds every block in the order the model wrote it, with text blocks kept apart:
+
+```json
+"content": [
+  { "type": "thinking", "thinking": "The user wants recent papers...", "signature": "EqQBCkgIAR..." },
+  { "type": "text", "text": "Let me search for those." },
+  { "type": "tool_use", "id": "toolu_01", "name": "search", "input": { "q": "GaN HEMT" } }
+]
+```
+
+A `redacted_thinking` block (`{ "type": "redacted_thinking", "data": "..." }`) is thinking the
+provider encrypted. With `"display": "omitted"` the `thinking` text is empty and the signature is
+still there.
+
+**In a tool loop, send that assistant turn back unchanged**, thinking blocks and signatures
+included, followed by your user turn with the `tool_result`. Models that check thinking refuse a
+turn whose thinking was dropped or edited, so do not trim, reorder or merge the blocks:
+
+```json
+"messages": [
+  { "role": "user", "content": "Find recent GaN HEMT papers." },
+  { "role": "assistant", "content": [ /* the content array above, exactly as it came */ ] },
+  { "role": "user", "content": [
+    { "type": "tool_result", "tool_use_id": "toolu_01", "content": "3 papers found: ..." }
+  ] }
+]
+```
+
+- Thinking blocks are accepted in assistant messages only. A thinking block without its
+  signature, a thinking block in a user message or inside a `tool_result`, `cache_control` on a
+  thinking block, or redacted `data` that is not base64 is `400 invalid_request`, before any
+  money moves.
+- If the conversation moves to a model that does not think, its thinking blocks are left out of
+  what that model is sent, so the move works.
+- Every other request is answered as before: one `text` block first, then any `tool_use` blocks,
+  and no thinking, even on a model that thinks by itself (`opus-5-5` without a `thinking`
+  field). To keep thinking across a tool loop, send `thinking` explicitly.
+- The [OpenAI-compatible route](/manifold/openai-compatible) never returns thinking.
+- Streamed, thinking blocks arrive as `content_block_start`, `thinking_delta` and
+  `signature_delta` events at their own index; see [Streaming](/manifold/streaming).
 
 ## Fields the newest models do not take
 

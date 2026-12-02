@@ -86,9 +86,41 @@ Four things that save an afternoon of debugging:
   `message_delta` is a failed stream, whether or not you saw an `error` event.
 - **Deltas split anywhere.** `delta.text` can end mid-word. Concatenate in arrival order and
   never assume a chunk is a token, a word or a sentence.
-- **`index` identifies the content block.** Replies carry one text block today, so it is
-  always `0`. Key your accumulator on it anyway and a future block type will not corrupt
-  your output.
+- **`index` identifies the content block.** A plain reply carries one text block, so it is
+  `0`. Key your accumulator on it anyway: with tools or thinking there are more blocks.
+
+### With thinking blocks
+
+When your request turns thinking on itself (`thinking.type` `adaptive` or `enabled`), the stream
+opens and closes every block at its own index, as Anthropic's does, so you can rebuild the
+assistant turn and send it back unchanged:
+
+```text
+event: content_block_start
+data: {"index":0,"content_block":{"type":"thinking","thinking":"","signature":""}}
+
+event: content_block_delta
+data: {"index":0,"delta":{"type":"thinking_delta","thinking":"The user wants..."}}
+
+event: content_block_delta
+data: {"index":0,"delta":{"type":"signature_delta","signature":"EqQBCkgIAR..."}}
+
+event: content_block_stop
+data: {"index":0}
+
+event: content_block_start
+data: {"index":1,"content_block":{"type":"text","text":""}}
+
+event: content_block_delta
+data: {"index":1,"delta":{"type":"text_delta","text":"Let me search."}}
+
+event: content_block_stop
+data: {"index":1}
+```
+
+A `redacted_thinking` block arrives whole in its `content_block_start`, followed by its
+`content_block_stop`. Tool calls stream as before. Text is then at its own index, not always
+`0`. Streams of requests that do not turn thinking on are unchanged.
 
 `message_start.id` is the same `mfr_...` request id a non-streamed call returns, and the one
 that appears in your wallet ledger.

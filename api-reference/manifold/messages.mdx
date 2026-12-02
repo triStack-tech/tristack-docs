@@ -289,7 +289,10 @@ A block is text, an image, or one of the two tool blocks. `{ "role": "user", "co
 and `{ "role": "user", "content": [{ "type": "text", "text": "hello" }] }` are the same request.
 
 <ParamField body="type" type="string" required>
-  `text`, `image`, `tool_use` or `tool_result`. Anything else is `400 invalid_request`.
+  `text`, `image`, `tool_use`, `tool_result`, or, in an assistant message only, the model's
+  own `thinking` and `redacted_thinking` blocks sent back unchanged
+  ([Thinking blocks and tool loops](/manifold/thinking#thinking-blocks-and-tool-loops)). Anything
+  else is `400 invalid_request`.
 
   The two tool blocks exist so a conversation can continue after a tool call: you send back
   the assistant turn containing the model's `tool_use`, then a user turn containing your
@@ -415,6 +418,11 @@ and `{ "role": "user", "content": [{ "type": "text", "text": "hello" }] }` are t
   comes first, in the order the model produced it. A `tool_use` block carries `id`, `name` and
   the `input` object the model chose; send the `id` back as `tool_use_id` on your
   `tool_result`.
+
+  When the request turns thinking on itself (`thinking.type` `adaptive` or `enabled`, no
+  `response_format`), the array holds every block in the model's order, `thinking` and
+  `redacted_thinking` included, with text blocks kept apart. Send the turn back unchanged in a
+  tool loop. [Thinking blocks and tool loops](/manifold/thinking#thinking-blocks-and-tool-loops)
 
   <Expandable title="block">
     <ResponseField name="type" type="string">
