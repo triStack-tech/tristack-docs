@@ -13,7 +13,7 @@ is ever forwarded to it.
 
 ```json
 {
-  "model": "opus-5-5",
+  "model": "opus-4-6",
   "max_tokens": 16000,
   "thinking": { "type": "adaptive" },
   "output_config": { "effort": "high" },
@@ -22,6 +22,12 @@ is ever forwarded to it.
 ```
 
 ## What each model accepts
+
+<Note>
+  `opus-5-5`, `sonnet-5-5` and `haiku-5-5` are not available yet: they are not in the
+  [catalog](/manifold/models) and a request naming them is refused. Their rows below show what
+  they will accept once they are.
+</Note>
 
 | Model | `thinking` | `effort` | `temperature`, `top_p` | Forced `tool_choice` |
 |---|---|---|---|---|
