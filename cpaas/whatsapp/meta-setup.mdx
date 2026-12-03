@@ -1,25 +1,21 @@
 ---
 title: "Setting up with Meta"
-description: "Optional: sending from your own WhatsApp Business number. The four values Tristack needs, where each one lives in Meta's own tools, and the order to do it in."
+description: "Connecting your own WhatsApp Business number: the five values Tristack needs, exactly where Meta shows each one, the order to do it in, and the mistake that makes each one fail."
 icon: "gear"
 ---
 
-<Info>
-  **This is optional.** Without it, your codes go out from Tristack's WhatsApp number, to Indian
-  numbers, with Tristack shown as the sender, and nothing from Meta is needed. Set up your own
-  number to send under your own business name, to any country Meta reaches, with no daily
-  limit from Tristack. See [Which number sends the code](/cpaas/whatsapp/index#which-number-sends-the-code).
-</Info>
+Codes go out from your own WhatsApp Business number, under your business name: Meta requires
+every business to send its verification codes from its own number. Everything on this page
+happens in **Meta's** tools, not ours. You end with five values to paste into the project's
+WhatsApp tab:
 
-Everything on this page happens in **Meta's** tools, not ours. You end with four values to
-paste into the project's WhatsApp tab:
-
-| Value | Where it comes from |
-| --- | --- |
-| Phone number ID | WhatsApp Manager, beside the number |
-| WhatsApp Business Account ID | WhatsApp Manager, account overview |
-| Access token | Business Settings, system user |
-| Template name and language | The template you got approved |
+| Value | What it looks like | Where Meta shows it | Not to be confused with |
+| --- | --- | --- | --- |
+| Phone number ID | 15 or 16 digits | Your app on [developers.facebook.com](https://developers.facebook.com/apps/), **WhatsApp → API Setup**, under the From number. Also WhatsApp Manager → Phone numbers | The phone number itself, and the **App ID** at the top of the app |
+| WhatsApp Business Account ID | 15 or 16 digits | The same API Setup page, just below the Phone number ID. Also WhatsApp Manager's account picker | The App ID, and the Business portfolio ID |
+| Access token | A long string starting `EAA` | Business Settings → System users → **Generate new token** (step 6) | The 24-hour temporary token on the API Setup page |
+| Template name | Lower case with underscores, such as `otp_login` | WhatsApp Manager → Message Templates (step 5) | A template in a different WhatsApp account from the number |
+| Template language | Such as `en` | The same template's row | `en_US`, which is a different language code |
 
 <Warning>
   **Business verification takes days, not minutes.** Meta reviews documents. Start step 1
@@ -49,18 +45,36 @@ common thing to get stuck on here.
 
 Meta verifies it by SMS or voice call, so you need to be able to receive on it once.
 
-Once it is added, WhatsApp Manager shows:
+Use a real number you control. Virtual numbers are often refused by Meta.
 
-- The **phone number ID**, a long number beside the phone number itself. **This is what
-  Tristack needs, not the phone number.**
-- The **WhatsApp Business Account ID**, on the account overview.
+Once it is added, your app's **WhatsApp → API Setup** page shows both ids under the From
+number:
+
+- The **Phone number ID**: a long number. **This is what Tristack needs, not the phone
+  number.**
+- The **WhatsApp Business Account ID**, just below it: the account that holds the number.
+
+The **App ID** at the top of the same app is neither of them. Pasting it in either field is the
+most common mix-up, and every send then fails.
 
 <Tip>
   Both are numeric. If what you have starts with a `+` or looks like a phone number, it is the
   wrong value: Tristack refuses it rather than letting you find out on your first send.
 </Tip>
 
-## 3. An approved authentication template
+## 3. The display name
+
+In WhatsApp Manager → Phone numbers, check the number's display name. Recipients see it as the
+sender of every code, so it should be your business or product name. Meta reviews it, and a
+name that does not match your business is declined.
+
+## 4. A payment method
+
+In WhatsApp Manager → **Payment settings**, add a payment method to the WhatsApp account. Meta
+bills you directly for the messages your number sends. Without a payment method Meta accepts
+each code and then fails it, and your users get nothing.
+
+## 5. An approved authentication template
 
 In WhatsApp Manager, open
 [Message Templates](https://business.facebook.com/wa/manage/message-templates/) and create one:
@@ -72,8 +86,11 @@ In WhatsApp Manager, open
   </Step>
 
   <Step title="One body parameter">
-    Meta supplies the wording for authentication templates; you choose the options. Take the
-    default body, which carries a single `{{1}}` placeholder. Tristack fills it with the code.
+    Meta supplies the wording for authentication templates; you choose the options. The text is
+    fixed: "**123456** is your verification code.", with an optional security line and an
+    expiry line. It cannot carry your business name: your display name shows as the sender
+    instead. Take the default body, which carries a single `{{1}}` placeholder. Tristack fills
+    it with the code.
 
     A template with two placeholders, or none, will be rejected at send time with
     `whatsapp_template_not_approved`.
@@ -88,12 +105,17 @@ In WhatsApp Manager, open
     For example `otp_login` and `en`. Both are case sensitive, and a language of `en` is not
     the same as `en_US`. Copy them rather than typing them.
   </Step>
+
+  <Step title="In the same account as the number">
+    Templates belong to one WhatsApp Business Account. A template in another account, even one
+    of yours, is not found when your number sends.
+  </Step>
 </Steps>
 
 Approval is usually minutes for authentication templates, occasionally hours. The status shows
 in Message Templates, and only **Approved** works.
 
-## 4. A system user access token
+## 6. A system user access token
 
 <Warning>
   Use a **system user** token. The temporary token shown on the API setup page expires in 24
@@ -107,14 +129,16 @@ in Message Templates, and only **Approved** works.
   </Step>
 
   <Step title="Give it the WhatsApp account">
-    **Add assets** → **WhatsApp accounts** → pick yours → enable **Full control**.
+    **Assign assets** → **WhatsApp accounts** → pick the account that holds your number →
+    enable **Full control**. Under **Apps**, give it your app too.
 
     Without this the token authenticates but every send is refused, because the token has no
     access to the number it is trying to send from.
   </Step>
 
   <Step title="Generate the token">
-    **Generate new token**, pick your app, and tick **`whatsapp_business_messaging`**. Tick
+    **Generate new token**, pick your app, and tick **`whatsapp_business_messaging`**. A token
+    without it is accepted by the dashboard, but every send is refused. Tick
     **`whatsapp_business_management`** too if you want the same token to manage templates
     later; Tristack does not need it and never uses it.
 
@@ -127,12 +151,13 @@ in Message Templates, and only **Approved** works.
   </Step>
 </Steps>
 
-## 5. Paste them into Tristack
+## 7. Paste them into Tristack
 
 Open your project in the [dashboard](https://tristack.tech/projects), go to **CPaaS**, then
-the **WhatsApp** tab, fill in the four values and save. Turn the channel on with its switch.
+the **WhatsApp** tab, fill in the five values and save. Turn the channel on with its switch.
 
-Then send one code to your own number. If it arrives, you are done.
+Then use **Test a code**, on the same tab: it sends a real code to your own phone, from your
+number, and checks the code you type back. If it arrives, you are done.
 
 ## When something is refused
 
@@ -140,8 +165,8 @@ Every failure names which of these steps to go back to:
 
 | `code` | Go back to |
 | --- | --- |
-| `whatsapp_token_invalid` | Step 4. Expired, revoked, or the system user has no access to the number. Also step 2 if the number is still in onboarding. |
-| `whatsapp_template_not_approved` | Step 3. Wrong name, wrong language, not approved yet, or a parameter count that does not match. |
+| `whatsapp_token_invalid` | Step 6. Expired, revoked, missing `whatsapp_business_messaging`, or the system user has no access to the number. Also step 2 if the number is still in onboarding. |
+| `whatsapp_template_not_approved` | Step 5. Wrong name, wrong language, not approved yet, in another WhatsApp account, or a parameter count that does not match. |
 | `whatsapp_recipient_unreachable` | Nothing here. That number is not on WhatsApp, or will not accept messages from this business. |
 | `whatsapp_throttled` | Nothing here. Meta is rate-limiting the number. Retry with backoff. |
 

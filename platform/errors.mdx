@@ -184,8 +184,8 @@ Two fields ride along on specific failures:
 | `template_variable_invalid` | 400 | SMS | A value carries a `\|`, a line break, stray spacing, or would produce a doubled space | Fix the value |
 | `recipient_rate_limited` | 429 | SMS, WhatsApp | This number is over its hourly or daily cap | Wait, or offer the person another route |
 | `project_volume_capped` | 429 | SMS | The project is over its hourly or daily message ceiling, or over its 300 messages outside India in 24 hours | Ask support for it to be raised |
-| `daily_send_limit` | 429 | WhatsApp, Email | The verified account's own daily limit: on WhatsApp, 500 codes from Tristack's number in the last 24 hours. Nothing was charged | Connect your own WhatsApp number, or contact support |
-| `kyc_daily_limit` | 429 | SMS, WhatsApp | The account is past its 30 days without a verified identity check, and has sent 200 codes under Tristack's header or abroad in the last 24 hours. `Retry-After` says when the next one can go. On WhatsApp: 20 codes from Tristack's number in the last 24 hours before the check is verified | Complete the identity check on the dashboard's Profile page. [How](/cpaas/sms/index#identity-check-kyc). Nothing was charged |
+| `daily_send_limit` | 429 | Email | The verified account's own daily sending limit. Nothing was charged | Wait, or contact support |
+| `kyc_daily_limit` | 429 | SMS | The account is past its 30 days without a verified identity check, and has sent 200 codes under Tristack's header or abroad in the last 24 hours. `Retry-After` says when the next one can go | Complete the identity check on the dashboard's Profile page. [How](/cpaas/sms/index#identity-check-kyc). Nothing was charged |
 | `dlt_sender_not_approved` | 502 | SMS | The operator refused the sender header | Check spelling, letter case and the telemarketer binding. [DLT setup](/cpaas/sms/dlt-setup) |
 | `dlt_template_not_approved` | 502 | SMS | The operator refused the content template | The text must match your registration exactly |
 | `dlt_blacklisted` | 502 | SMS | The header or template is blacklisted on DLT | Settle it with your operator |
@@ -211,9 +211,8 @@ Two fields ride along on specific failures:
 | `custom_sms_daily_limit` | 429 | Custom SMS | The account would pass 1,000 recipients in India, or 100 abroad, on this calendar day in India. `Retry-After` says how long until midnight in India. Nothing was charged | Wait for the next day, or send to fewer numbers. [Limits](/cpaas/sms/custom#limits) |
 | `custom_sms_not_found` | 404 | Custom SMS | No custom SMS with that id for this project. Another project's id answers identically | Check the id came from this project's send |
 | `relay_whatsapp_disabled` | 403 | WhatsApp | WhatsApp is not switched on for this project | Turn it on. No new key needed |
-| `relay_whatsapp_unavailable` | 503 | WhatsApp | WhatsApp is off here, or Tristack's WhatsApp number cannot send right now. Nothing was charged | Try again later, or connect your own number |
-| `whatsapp_not_configured` | 400 | WhatsApp | The project has no WhatsApp credentials, and Tristack's number is not available | Add them on the project's WhatsApp tab |
-| `whatsapp_tristack_india_only` | 400 | WhatsApp, OTP | The code would go out from Tristack's WhatsApp number, which sends to Indian numbers only. Refused before anything is charged | Send to a +91 number, or connect your own WhatsApp number |
+| `relay_whatsapp_unavailable` | 503 | WhatsApp | WhatsApp is off here. Nothing was charged | Try again later |
+| `whatsapp_not_configured` | 400 | WhatsApp | The project has no WhatsApp credentials stored | Add them on the project's WhatsApp tab. [Setting up with Meta](/cpaas/whatsapp/meta-setup) |
 | `whatsapp_sender_restricted` | 502 | WhatsApp | Meta has restricted your own WhatsApp number or its business account | Check it in WhatsApp Manager |
 | `credential_unreadable` | 409 | WhatsApp | The stored access token could not be decrypted | Enter it again on the project's WhatsApp tab |
 | `whatsapp_token_invalid` | 502 | WhatsApp | Meta refused the token, or the number is not ready | Paste a new token, or finish registering the number. [Meta setup](/cpaas/whatsapp/meta-setup) |

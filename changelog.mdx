@@ -12,6 +12,24 @@ live.
   recognise.
 </Info>
 
+<Update label="2026-12-03" description="WhatsApp codes from your own number, and a test code on each channel tab">
+
+  **WhatsApp codes go out only from your own WhatsApp Business number.** Meta requires every
+  business to send its verification codes from its own WhatsApp number, so a project sends
+  WhatsApp codes once its own number is connected on the project's WhatsApp tab, and answers
+  `400 whatsapp_not_configured` until then. Your users see your business name as the sender.
+  [Your own WhatsApp number](/cpaas/whatsapp/index#your-own-whatsapp-number)
+
+  **Every value explained.** The setup guide and the WhatsApp tab say what each of the five
+  values is, exactly where Meta shows it, and the mistake that makes it fail, with the display
+  name and payment method steps added. [Setting up with Meta](/cpaas/whatsapp/meta-setup)
+
+  **Test a code on the WhatsApp, Email and Voice tabs.** Each sends a real code by that channel
+  to your own phone or inbox and checks the code you type back, as Try it does on the OTP tab.
+  Charged at the usual rate.
+
+</Update>
+
 <Update label="2026-12-02" description="Prompt caching, request references, limits, token counting and spending caps">
 
   **Prompt caching** on the `opus-*`, `sonnet-*` and `haiku-*` models: `cache_control` on system
@@ -114,7 +132,7 @@ live.
   - **New codes:** `whatsapp_sender_restricted` (your own number restricted by Meta), and
     `recipient_rate_limited` now also answers WhatsApp limiting messages to one recipient.
 
-  See [WhatsApp](/cpaas/whatsapp/index#which-number-sends-the-code).
+  See [WhatsApp](/cpaas/whatsapp/index).
 
 </Update>
 
