@@ -1,14 +1,13 @@
 ---
 title: "Send an OTP"
 api: "POST https://api.tristack.tech/v1/cpaas/whatsapp/otp"
-description: "Generates a one-time code, sends it from your own WhatsApp number or Tristack's, and returns the id you verify against."
+description: "Generates a one-time code, sends it from your own WhatsApp Business number, and returns the id you verify against."
 ---
 
 Generates the code, sends it, and stores it hashed. It goes out from your own WhatsApp Business
-number, as your approved authentication template, when the project has its credentials stored;
-otherwise from Tristack's WhatsApp number, to Indian numbers only, with Tristack shown as the
-sender. See [Which number sends the code](/cpaas/whatsapp/index#which-number-sends-the-code).
-The code is **never returned**: the `id` is your only handle on it.
+number, as your approved authentication template, under your business name. See
+[Your own WhatsApp number](/cpaas/whatsapp/index#your-own-whatsapp-number). The code is **never
+returned**: the `id` is your only handle on it.
 
 ## Request
 
@@ -17,8 +16,7 @@ The code is **never returned**: the `id` is your only handle on it.
   a leading `00` is read as `+`, so `+91 98765 43210`, `+91-98765-43210` and `00919876543210`
   are all the same number.
 
-  Between 8 and 15 digits after the country code. Any country from your own number; from
-  Tristack's number, Indian numbers (+91) only.
+  Between 8 and 15 digits after the country code, in any country Meta reaches.
 </ParamField>
 
 <ParamField body="codeLength" type="integer">
@@ -78,23 +76,20 @@ The code is **never returned**: the `id` is your only handle on it.
 | --- | --- | --- | --- |
 | 400 | `invalid_phone_number` | `to` is not an international number | Fix the number |
 | 400 | `invalid_code_length` | `codeLength` is not a whole number from 4 to 10 | Send 4 to 10, or leave it out to use the project's code length. Nothing was charged |
-| 400 | `whatsapp_not_configured` | The project has no WhatsApp credentials, and Tristack's number is not available | Add them on the project's WhatsApp tab |
-| 400 | `whatsapp_tristack_india_only` | The code would go out from Tristack's number, which sends to Indian numbers only | Send to a +91 number, or connect your own number to reach other countries. Nothing was charged |
+| 400 | `whatsapp_not_configured` | The project has no WhatsApp credentials stored | Add them on the project's WhatsApp tab. [Setting up with Meta](/cpaas/whatsapp/meta-setup) |
 | 402 | `insufficient_balance` | The wallet cannot cover the send. `requiredPaise` is included | Top up. Nothing was sent |
 | 403 | `relay_whatsapp_disabled` | Not switched on for this project | Turn it on. No new key needed |
 | 403 | `insufficient_scope` | The key was not granted this capability | Create a key with the scope named in `requiredScope`. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
 | 409 | `credential_unreadable` | The stored token could not be decrypted | Re-enter it in the dashboard |
 | 429 | `rate_limited` | Too many sends from this project. Honour `Retry-After` | Back off |
 | 429 | `recipient_rate_limited` | This number is over its hourly or daily cap | Wait, or let them try another route |
-| 429 | `kyc_daily_limit` | 20 codes from Tristack's number in the last 24 hours, the limit until the account's identity check (KYC) is verified | Complete KYC on the dashboard's Profile page, or connect your own number. Nothing was charged |
-| 429 | `daily_send_limit` | 500 codes from Tristack's number in the last 24 hours, the verified account's limit | Connect your own number, or contact support. Nothing was charged |
 | 502 | `whatsapp_token_invalid` | Meta refused the token, or the number is not ready | Paste a new token, or finish registering the number |
 | 502 | `whatsapp_template_not_approved` | The template name, language or parameter count does not match an approved template | Check it in WhatsApp Manager |
 | 502 | `whatsapp_recipient_unreachable` | Not on WhatsApp, or not accepting messages from this business | Nothing to retry |
 | 502 | `whatsapp_throttled` | Meta is throttling the sending number | Retry with backoff |
 | 502 | `whatsapp_sender_restricted` | Meta has restricted your own number or its business account | Check its status and quality rating in WhatsApp Manager |
 | 502 | `recipient_rate_limited` | WhatsApp is limiting messages to this recipient | Wait a few minutes before another code |
-| 503 | `relay_whatsapp_unavailable` | WhatsApp is off here, or Tristack's number cannot send right now | Try again later, or connect your own number. Nothing was charged |
+| 503 | `relay_whatsapp_unavailable` | WhatsApp is off here | Try again later. Nothing was charged |
 
 <Note>
   **Every `502` is free.** A message WhatsApp would not take is nobody's to pay for, so the

@@ -1,19 +1,18 @@
 ---
 title: "Pricing"
-description: "A flat fee per code sent, from the same wallet as Manifold AI and the other CPaaS channels. From your own number, Meta also bills you separately for WhatsApp messages."
+description: "A flat fee per code sent, from the same wallet as Manifold AI and the other CPaaS channels. Meta also bills you separately for WhatsApp messages from your number."
 icon: "indian-rupee-sign"
 ---
 
-## One bill, or two
+<Tip>
+  **Bulk requirement?** Volume gets a discount. [Contact us for a quotation](https://tristack.tech/company#contact).
+</Tip>
 
-Which depends on the number that sends the code (see
-[Which number sends the code](/cpaas/whatsapp/index#which-number-sends-the-code)).
+## Two bills
 
-**From Tristack's WhatsApp number: one bill.** Tristack's price per code is all you pay, from
-your Tristack wallet. Meta does not bill you.
-
-**From your own number: two bills.** This is then the only CPaaS channel where somebody else
-also charges you, so it is worth separating clearly.
+Codes go out from your own WhatsApp Business number (see
+[Your own WhatsApp number](/cpaas/whatsapp/index#your-own-whatsapp-number)), so this is the only
+CPaaS channel where somebody else also charges you. It is worth separating clearly.
 
 | Who charges | For what | Where it lands |
 | --- | --- | --- |
@@ -25,8 +24,7 @@ Meta invoice and never add to it.
 
 ## What Tristack charges
 
-**20 paise per code sent**, from either number. A flat fee, whatever the destination country
-(Tristack's number sends to Indian numbers only).
+**20 paise per code sent.** A flat fee, whatever the destination country.
 
 Charged on the **send**, never on the verify. The send is what we did work for; checking a code is free and unlimited within the attempt cap, so a
 person fumbling their code four times costs you nothing extra.
@@ -40,11 +38,9 @@ The balance is held before anything reaches WhatsApp. If it cannot be covered yo
   `costPaise: 0`, because nothing was sent, by us or by Meta. Asking for a different
   [code length](/platform/projects-and-keys#one-time-code-length) is a new code, and is
   charged.
-- **A send WhatsApp refused.** An unapproved template, an unreachable number, a token that
-  no longer works, or Tristack's number being unable to send: the hold is released whole and
-  you pay nothing. This applies to every `502` and `503` from this endpoint.
-- **A send over the daily limit on Tristack's number**, or to a number outside India from it.
-  Refused before anything is held.
+- **A send WhatsApp refused.** An unapproved template, an unreachable number or a token that
+  no longer works: the hold is released whole and you pay nothing. This applies to every `502`
+  and `503` from this endpoint.
 - **Verification, always.** However many attempts, up to the cap.
 - **A send refused by a rate limit.** Nothing is held, so nothing has to come back.
 

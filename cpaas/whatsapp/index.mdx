@@ -1,6 +1,6 @@
 ---
 title: "WhatsApp"
-description: "One-time codes over WhatsApp, from Tristack's WhatsApp number with no Meta setup, or from your own number. You call two endpoints; Tristack generates the code, sends it and verifies it."
+description: "One-time codes over WhatsApp, from your own WhatsApp Business number, under your business name. You call two endpoints; Tristack generates the code, sends it and verifies it."
 icon: "whatsapp"
 ---
 
@@ -13,52 +13,48 @@ The API still says `relay` in its fields, scopes and error codes, from the chann
 name. Those are unchanged, and so are the older paths under `/v1/relay/whatsapp`, which work
 exactly like `/v1/cpaas/whatsapp`. See [Tristack CPaaS](/cpaas/index).
 
-## Which number sends the code
+## Your own WhatsApp number
 
-There are two ways, and you can start with the first and move to the second at any time.
+Codes go out from the WhatsApp Business number you connect, under your business name, to any
+country Meta reaches. Meta requires every business to send its verification codes from its own
+WhatsApp number, so connecting yours is the first step.
 
-| | Tristack's WhatsApp number | Your own WhatsApp Business number |
-| --- | --- | --- |
-| Setup | None. Switch WhatsApp on for the project and send | Meta business verification, a number, an approved template, a token |
-| The recipient sees | **Tristack** as the sender | Your business name |
-| Numbers it reaches | Indian numbers (+91) only | Any country Meta reaches |
-| Daily limit | 20 codes a day across your projects until your account's identity check (KYC) is verified, 500 after | None from Tristack beyond the per-number caps below |
-| Who bills you | Tristack only | Tristack, and Meta separately for the messages |
-| Delivery status on the Usage page | Delivered or Failed, as WhatsApp reports it | Delivered once the code is verified |
+| | |
+| --- | --- |
+| Setup | Meta business verification, a number, an approved Authentication template, a system user token |
+| The recipient sees | Your business name, as Meta approved it |
+| Numbers it reaches | Any country Meta reaches |
+| Who bills you | Tristack per code, and Meta separately for the messages |
+| Delivery status on the Usage page | Delivered once the code is verified |
 
-**Your own number always wins.** Once its credentials are saved on the project's WhatsApp tab,
-every code goes out from it; remove them and codes go out from Tristack's number again. The API
-calls, the price per code and every rule on this page are the same either way.
-
-Tristack's number uses an approved authentication template that tells the recipient the code
-expires in 10 minutes, so a code sent from it never lives longer than that.
+Meta fixes the text of every code message: "**123456** is your verification code.", with an
+optional "For your security, do not share this code." and "This code expires in 10 minutes."
+Your business name shows as the sender; the message itself cannot carry it.
 
 <Note>
-  With your own number, Meta's charge for WhatsApp messages is separate from, and additional
-  to, what Tristack charges. See [Pricing](/cpaas/whatsapp/pricing).
+  Meta's charge for WhatsApp messages is separate from, and additional to, what Tristack
+  charges. See [Pricing](/cpaas/whatsapp/pricing).
 </Note>
 
 ## What you need before the first call
 
-**With Tristack's number:** an API key with WhatsApp switched on for the project. Nothing from
-Meta.
+Five values, all from Meta's own tools: a **phone number ID**, a **WhatsApp Business Account
+ID**, an **access token**, and the **name and language of an approved Authentication template**.
+Getting them means business verification, a registered number, a payment method, an approved
+template and a system user token, in that order. Business verification alone takes days, so
+start it first.
 
-**With your own number:** four values, all from Meta's own tools: a **phone number ID**, a
-**WhatsApp Business Account ID**, an **access token**, and the **name and language of an
-approved authentication template**. Getting them means business verification, a registered
-number, an approved template and a system user token, in that order. Business verification
-alone takes days, so start it first.
-
-<Card title="Using your own number: setting up with Meta, step by step" icon="settings" href="/cpaas/whatsapp/meta-setup">
-  Every screen, every link, and which failure sends you back to which step.
+<Card title="Setting up with Meta, step by step" icon="settings" href="/cpaas/whatsapp/meta-setup">
+  Every value, exactly where Meta shows it, and the mistake that makes each one fail.
 </Card>
 
-Then open the project's **WhatsApp** tab, under **CPaaS**, in the dashboard and paste the four
-values in under **Use your own number**.
+Then open the project's **WhatsApp** tab, under **CPaaS**, in the dashboard, paste the values in
+and save. **Test a code**, on the same tab, sends a real code to your own phone so you see it
+arrive from your number before your users do.
 
 ## What happens to your access token
 
-This applies only when you use your own number. It is encrypted before it is stored, with a key that is not in the database, and it is bound
+It is encrypted before it is stored, with a key that is not in the database, and it is bound
 to your project so a copy of the row is useless anywhere else.
 
 **It is write-only.** Nothing reads it back to you, in whole or in part. There is no reveal
@@ -93,9 +89,7 @@ itself is never returned to you, because a caller who could read it back could v
 the recipient, which is the whole property this exists to provide.
 
 `to` is an international number. Spaces, hyphens and brackets are fine, and a leading `00` is
-read as a `+`, so `+91 98765 43210` and `00919876543210` are the same number. From Tristack's
-number it must be an Indian number: any other answers `400 whatsapp_tristack_india_only`
-before anything is charged.
+read as a `+`, so `+91 98765 43210` and `00919876543210` are the same number.
 
 A code has 6 digits unless the project chooses 4 to 10 on its **OTP** tab under **CPaaS**, one
 setting for WhatsApp, SMS and OTP codes alike. See
@@ -107,9 +101,7 @@ templates, which take codes of up to 15 characters.
 Every send that is charged is a line on the dashboard's **Usage** page and in
 `GET /api/v1/usage/events`, as product `relay_whatsapp`: its `id`, the project, the cost, the
 number it went to, masked (`+91 98•••••321`, or `null` for a send made before 23 Nov 2026), and
-its delivery: `pending`, `delivered` or `failed`. A code from Tristack's number turns
-`delivered` or `failed` as soon as WhatsApp reports it, with WhatsApp's reason on a failure; a
-code from your own number turns `delivered` once it is verified.
+its delivery: `pending`, `delivered` or `failed`. A code turns `delivered` once it is verified.
 Find every code sent to one number with `recipient`. See
 [Where a one-time code went](/platform/wallet#where-a-one-time-code-went).
 
@@ -142,9 +134,8 @@ checking.
 
 ## The rules that protect you
 
-These are not configuration. They apply to every project and to both numbers, and they exist
-because the failure they prevent is paid for by **you**: on your Tristack wallet, and with your
-own number on your Meta bill too.
+These are not configuration. They apply to every project, and they exist because the failure
+they prevent is paid for by **you**: on your Tristack wallet, and on your Meta bill too.
 
 <AccordionGroup>
   <Accordion title="Five wrong guesses kill the code, they do not merely fail" icon="shield">
@@ -189,12 +180,6 @@ own number on your Meta bill too.
     whatever the code.
   </Accordion>
 
-  <Accordion title="A daily limit on Tristack's number" icon="calendar">
-    Codes from Tristack's number are limited per account: 20 in any 24 hours, every project
-    together, until the account's identity check (KYC) is verified on the dashboard's Profile
-    page, and 500 after. Over it, a send answers `429 kyc_daily_limit` (or `daily_send_limit`
-    once verified) before anything is charged. Codes from your own number are never counted.
-  </Accordion>
 </AccordionGroup>
 
 ## What this slice does not do
@@ -203,7 +188,7 @@ Not oversights, and each is a deliberate line:
 
 - **No conversations, bots or flows.** One-time codes only.
 - **No non-OTP messaging.** Marketing and utility templates are not sent through this.
-- **No template creation.** With your own number, yours to submit and yours to own.
+- **No template creation.** Yours to submit and yours to own.
 - **No media, no inbound messages, no webhooks to you.** Delivery states are on the Usage page
   and in `GET /api/v1/usage/events`.
 - **No SMS fallback.** Nothing is retried over SMS. When WhatsApp refuses the number at send
