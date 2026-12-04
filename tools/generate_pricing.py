@@ -540,7 +540,7 @@ def write_images(target, models: list[dict]) -> None:
             ),
             "",
             "What one image is charged, in whole paise, from a capture of "
-            "`GET /v1/manifold/models`. Prices move with the rupee, so that endpoint, "
+            "`GET /v1/manifold/models`. Prices can change, so that endpoint, "
             "not this table, is the authority.",
             "",
         ]

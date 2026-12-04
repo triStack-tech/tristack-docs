@@ -456,8 +456,7 @@ live.
   - **One switch per project, International SMS**, on the project's SMS tab in the dashboard.
     It is off by default, because codes to numbers abroad are the usual target of SMS pumping.
     Indian numbers do not need it.
-  - **Priced per country**, from the provider's price for that country in US dollars at the
-    day's exchange rate, so prices abroad move with the rupee. The list is on
+  - **Priced per country**, and prices abroad can change from day to day. The list is on
     [SMS prices by country](/cpaas/sms/countries), and live at the new
     [`GET /v1/relay/sms/countries`](/api-reference/cpaas/sms/countries) (scope
     `relay-sms:read`).
@@ -729,7 +728,7 @@ live.
 
   **Catalog**
 
-  - 54 aliases across 19 families, converted at 90.0 INR per USD.
+  - 54 aliases across 19 families.
   - Five aliases are switched off on this deployment: `opus-5`, `opus-4-8`, `sonnet-5`,
     `sonnet-4-6` and `haiku-4-5`. Account-level access is still being finalised, so
     `GET /v1/manifold/models` does not list them and a call answers `400 unknown_model`,

@@ -119,8 +119,8 @@ paying more for every image.
 
 Each model is billed **per generated image** from the wallet. The current price is
 `paisePerImage` on [`GET /v1/manifold/models`](/api-reference/manifold/models), and one image
-costs that figure rounded up to a whole paise. Prices are set in rupees from the exchange rate,
-so they move: read them from the endpoint rather than copying them into your code. How the
+costs that figure rounded up to a whole paise. Prices can change, so read
+them from the endpoint rather than copying them into your code. How the
 charge works is on [Pricing](/manifold/pricing#images).
 
 <ImageCatalog />

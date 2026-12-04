@@ -36,13 +36,12 @@ A price per message for each country, charged once the message is accepted for d
 Sending abroad needs the project's **International SMS** switch on; see
 [Sending to other countries](/cpaas/sms/index#sending-to-other-countries).
 
-How a country's price is set: each country is priced in US dollars, because that is how
-SMS abroad is charged, and converted to rupees at the day's exchange rate, rounded up to the
-next 50 paise. No country costs less than Rs 2.00 a message.
+No country costs less than Rs 2.00 a message.
 
-**It moves with the rupee.** The exchange rate is read daily, and it is the same rate Manifold
-AI bills at, so a price abroad can change by a little from one day to the next. The rate is
-fixed for each request, and `costPaise` on the response is what that message cost.
+**Prices abroad can change from day to day.** The dashboard and
+[`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries) always show the current
+price. The price is fixed when you send, and `costPaise` on the response is what that message
+cost.
 
 <Card title="SMS prices by country" icon="globe" href="/cpaas/sms/countries">
   Every country Tristack can send to, with its price per message, and the countries it cannot
@@ -109,7 +108,7 @@ charged for twenty parts.
 | Where | Price per SMS part, per recipient |
 | --- | --- |
 | India | **Rs 12** (1200 paise) |
-| Abroad | The country's price per message, on [SMS prices by country](/cpaas/sms/countries) and as `pricePaise` in [`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries). It moves with the rupee |
+| Abroad | The country's price per message, on [SMS prices by country](/cpaas/sms/countries) and as `pricePaise` in [`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries). It can change from day to day |
 
 One part holds 160 characters of the standard SMS alphabet, or 153 each when the text needs
 more; one character outside it, such as a Hindi letter or an emoji, makes it 70, or 67 each. A
