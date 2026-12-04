@@ -199,6 +199,23 @@ Every rule is checked when you save, so nothing here can be discovered later by 
 | Refill amount more than the threshold | `400 amount_below_threshold` |
 | Refill amount no larger than the daily cap | `400 amount_above_daily_cap` |
 | Refill amount no larger than the ceiling on the saved payment method | `400 amount_above_mandate_limit` |
+| Refill amount at least your account's minimum top-up, when it has its own | `400 below_minimum_topup` |
+
+### When your account has its own minimum top-up
+
+An account can have its own minimum top-up agreed with Tristack, larger than Rs 100
+([The minimum top-up](/platform/wallet#the-minimum-top-up)). The refill amount is a top-up
+like any other, so it must be at least that minimum: setting up a payment method, saving the
+amounts and switching automatic top-ups back on are all refused below it with
+`400 below_minimum_topup`, whose sentence says the smallest refill amount to set.
+
+If a minimum is set while your refill amount is below it, automatic top-ups **pause**: no
+charge is made, neither your amount nor a larger one, and a notice already sent is cancelled
+without counting as a failed charge. Nothing is switched off. The Wallet page says so, and the
+account owner gets a notification and an email saying what to do. Raise the refill amount and
+choose **Save amounts**, and refills resume by themselves (a suspended arrangement still needs
+**Switch on**). If the minimum is above the ceiling on your saved payment method, remove that
+method, save the new amounts, and set automatic top-ups up again.
 
 ### About the daily cap
 
@@ -289,6 +306,6 @@ were.
 Your own backend can see where an account stands without anyone opening the dashboard.
 `GET /v1/wallet` returns `autoTopUpState` and `autoTopUpThresholdPaise` next to the balance,
 both in paise, and its `lowBalance` flag is measured against your threshold whenever an
-arrangement is armed (`Active` or `AwaitingMandate`) and against the Rs 100 minimum top-up
-otherwise, so every integration means the same thing by "low".
+arrangement is armed (`Active` or `AwaitingMandate`) and against the account's minimum top-up
+(`minTopUpPaise`: Rs 100, or the account's own minimum) otherwise, so every integration means the same thing by "low".
 [Top up from your own app →](/platform/embedded-topup)

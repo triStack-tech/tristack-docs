@@ -206,6 +206,10 @@ curl -X POST https://api.tristack.tech/v1/wallet/topup-sessions \
   A preset amount in **paise**, so Rs 500 is `50000` and the Rs 100 minimum is `10000`.
   Preset it and the payer cannot change it. Omit it and they choose on the window.
 
+  It must be at least the account's minimum top-up, which is Rs 100 unless the account has its
+  own minimum agreed with Tristack. Read `minTopUpPaise` from [`GET /v1/wallet`](#the-balance-is-tristacks-to-know)
+  rather than hard-coding `10000`.
+
   Presetting it also **opens the payment form straight away**: there is nothing left on the
   window for the payer to decide, so it does not ask for another click. Leave it out and the
   window offers the amount picker instead.
@@ -255,7 +259,7 @@ exists. When the mint is refused, nothing was created and nothing was charged:
 | `403` | `account_owner_unverified` | The account owner's email is not verified yet |
 | `400` | `invalid_return_url` | Redirect mode with no `returnUrl`, or one that is not on `origin` |
 | `invalid_brand_logo` | `brandLogoUrl` was not an `https` URL | Serve the logo over `https`. A payment screen is the worst place for a mixed-content warning |
-| `400` | `below_minimum_topup` | A preset `amountPaise` under `10000` (Rs 100) |
+| `400` | `below_minimum_topup` | A preset `amountPaise` under the account's minimum top-up, `minTopUpPaise` (Rs 100 unless the account has its own). `error` names the minimum and the body carries `minTopUpPaise` |
 | `503` | `razorpay_disabled` | Payments are not configured on this deployment |
 
 ### 2. Open the window from the click
@@ -411,11 +415,32 @@ curl https://api.tristack.tech/v1/wallet \
   integer in paise, in both directions.
 </ResponseField>
 
+<ResponseField name="minTopUpPaise" type="integer">
+  The smallest top-up this account may make, in paise, GST included: `10000` (Rs 100), or the
+  account's own minimum top-up when it has one agreed with Tristack. Preset `amountPaise` at or
+  above it, or leave it out and the window enforces it for you.
+  [The minimum top-up →](/platform/wallet#the-minimum-top-up)
+</ResponseField>
+
 <ResponseField name="lowBalance" type="boolean">
   Measured against the account's auto top-up threshold when one is armed, and against
   `minTopUpPaise` otherwise, so every integration means the same thing by "low" instead of
-  each inventing a number.
+  each inventing a number. On an account with its own minimum top-up, that is the account's
+  minimum, not Rs 100.
 </ResponseField>
+
+### When the account has its own minimum top-up
+
+The window holds the payer to the same minimum. The hosted page reads it from the session
+(`minTopUpPaise`, and `accountMinimum` with the same `paidPaise`, `beforeGstPaise` and
+`endsAt` as on the [wallet](/platform/wallet#the-minimum-top-up), or `null`), so the amount
+picker starts at the minimum, offers no quick amount below it, names it ("Your account's
+minimum top-up is ₹3,300 + GST (₹3,894)") and keeps the Pay button disabled below it.
+
+The order is checked again when the payer pays. A window minted with a preset amount that a
+minimum set afterwards puts below the floor cannot be paid: it shows the minimum and asks the
+payer to get a new payment window from your app. The permit is not spent by that refusal, but
+the fix is still a fresh session with an amount at or above `minTopUpPaise`.
 
 <ResponseField name="autoTopUpState" type="string">
   `Disabled`, `AwaitingMandate`, `Active` or `Suspended`. Auto top-up itself is a dashboard
