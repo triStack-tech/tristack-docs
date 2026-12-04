@@ -12,6 +12,30 @@ live.
   recognise.
 </Info>
 
+<Update label="2026-12-04" description="Minimum top-up per account, WhatsApp sender, prices with GST">
+
+  **The minimum top-up can be your account's own.** It is Rs 100 unless your account has its own
+  minimum agreed with Tristack, so read `minTopUpPaise` rather than hard-coding `10000`.
+  `GET /api/v1/wallet` adds `accountMinimum` (`paidPaise`, `beforeGstPaise`, `endsAt`, or `null`),
+  and `GET /v1/wallet` reports the account's own figure in `minTopUpPaise`. A smaller top-up
+  answers `400 below_minimum_topup`, whose `error` names the minimum ("Your account's minimum
+  top-up is ₹3,300 + GST (₹3,894).") and whose body now carries `minTopUpPaise`. It applies on
+  the dashboard, to a top-up window minted with a preset `amountPaise` and again when the payer
+  pays, and to the automatic top-up amount, which pauses while it is below the minimum. With no
+  automatic top-up armed, `lowBalance` is measured against the account's `minTopUpPaise`.
+  [The minimum top-up](/platform/wallet#the-minimum-top-up)
+
+  **WhatsApp codes come only from your own WhatsApp Business number**, connected on the
+  project's WhatsApp tab with an approved authentication template. Meta does not allow one
+  business to send another business's verification codes. [Your own WhatsApp number](/cpaas/whatsapp/index#your-own-whatsapp-number)
+
+  **Prices include 18% GST**, and the SMS, OTP and WhatsApp pages show the figure before GST
+  beside each price, such as ₹0.40 (₹0.339 + GST). No price changed. Sending large volumes of
+  SMS? Ask for a bulk quotation from the support chat in your dashboard or at
+  hello@tristack.tech.
+
+</Update>
+
 <Update label="2026-12-03" description="WhatsApp codes from your own number, and a test code on each channel tab">
 
   **WhatsApp codes go out only from your own WhatsApp Business number.** Meta requires every
