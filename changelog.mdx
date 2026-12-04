@@ -19,7 +19,7 @@ live.
   `GET /api/v1/wallet` adds `accountMinimum` (`paidPaise`, `beforeGstPaise`, `endsAt`, or `null`),
   and `GET /v1/wallet` reports the account's own figure in `minTopUpPaise`. A smaller top-up
   answers `400 below_minimum_topup`, whose `error` names the minimum ("Your account's minimum
-  top-up is ₹3,300 + GST (₹3,894).") and whose body now carries `minTopUpPaise`. It applies on
+  top-up is ₹5,000 + GST (₹5,900).") and whose body now carries `minTopUpPaise`. It applies on
   the dashboard, to a top-up window minted with a preset `amountPaise` and again when the payer
   pays, and to the automatic top-up amount, which pauses while it is below the minimum. With no
   automatic top-up armed, `lowBalance` is measured against the account's `minTopUpPaise`.
