@@ -36,15 +36,22 @@ other product:
 
 | Channel | Price per delivery |
 | --- | --- |
-| SMS, to an Indian number | 40 paise |
+| SMS, to an Indian number | ₹0.40 (₹0.339 + GST) |
 | SMS, to a number abroad | The country's price, on [SMS prices by country](/cpaas/sms/countries) |
-| WhatsApp | 20 paise |
-| Voice call (at most 30 seconds) | 40 paise |
-| Email | 3 paise |
+| WhatsApp | ₹0.20 (₹0.169 + GST) |
+| Voice call (at most 30 seconds) | ₹0.40 (₹0.339 + GST) |
+| Email | ₹0.03 (₹0.025 + GST) |
+
+Every price includes 18% GST.
 
 Sending the same code again with `POST /v1/cpaas/otp/{id}/send` is a new delivery, and is
 charged on the channel it uses. A code by SMS on your own DLT template, sent with
 `POST /v1/cpaas/sms/otp`, is charged per SMS segment: see [SMS pricing](/cpaas/sms/pricing).
+
+<Tip>
+  **Sending large volumes of SMS?** Write to us from the support chat in your Tristack dashboard
+  or at hello@tristack.tech for a bulk quotation.
+</Tip>
 
 ## The SMS code setup is on the OTP tab
 
