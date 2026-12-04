@@ -1,0 +1,203 @@
+---
+title: "Start a verification"
+api: "POST https://api.tristack.tech/v1/cpaas/otp"
+description: "Makes a one-time code and sends it on the channel you choose: SMS, WhatsApp, a voice call or email. Returns the id you check the code against."
+---
+
+Makes the code, sends it on one channel, and stores it hashed. The code is **never returned**:
+the `id` is your only handle on it. Check what the person types with
+[`/{id}/check`](/api-reference/cpaas/otp/check), and if the code does not arrive, send the same
+code again, on the same channel or another, with [`/{id}/send`](/api-reference/cpaas/otp/send).
+
+Requires the `verify:send` scope. Checking a code needs `verify:check`, which is separate on
+purpose: a front end that checks codes needs that one and not the one that spends money.
+
+The same endpoint also answers at `POST /v1/relay/otp` and `POST /v1/verify`, the paths it first
+shipped under. They behave identically.
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/otp \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "channel": "sms", "phone": "+91 xxxxxxxxxx" }'
+```
+
+## Request
+
+<ParamField body="channel" type="string" required>
+  One of `sms`, `whatsapp`, `voice` or `email`. Letter case and surrounding spaces are ignored.
+  Anything else is refused with `400 unknown_channel`, before anything is charged.
+
+  One channel per request. There is no "send to all": every delivery is charged, and a person
+  who gets a text, a call and an email at once reads it as a fault. To fall back to another
+  channel, call [`/{id}/send`](/api-reference/cpaas/otp/send).
+
+  Each channel must be switched on for the project and set up. See
+  [Which channels a project can use](/cpaas/otp/index#which-channels-a-project-can-use), or ask
+  [`GET /v1/cpaas/otp/channels`](/api-reference/cpaas/otp/channels).
+</ParamField>
+
+<ParamField body="phone" type="string">
+  The person's mobile number. Required for `sms`, `whatsapp` and `voice`.
+
+  - **`sms`**: a mobile in India or in another country. An Indian number can be written any
+    common way (`+91 98765 43210`, `09876543210`, `9876543210`); any other country needs its
+    country code, starting `+` or `00`. A number abroad also needs the project's International
+    SMS switch. See [Numbers in India and abroad](/cpaas/otp/sms#numbers-in-india-and-abroad).
+  - **`whatsapp`**: a number in international format, in any country WhatsApp reaches.
+  - **`voice`**: an Indian mobile only.
+
+  Landlines, and premium-rate, toll-free and shared-cost numbers, are refused with
+  `400 invalid_recipient` before anything is charged.
+</ParamField>
+
+<ParamField body="email" type="string">
+  The person's email address. Required for `email`. Stored lower-cased.
+</ParamField>
+
+<ParamField body="codeLength" type="integer">
+  How many digits the code has, from 4 to 10. Leave it out to use the project's code length,
+  which is 6 unless the project chose another. See
+  [One-time code length](/platform/projects-and-keys#one-time-code-length).
+
+  Anything that is not a whole number from 4 to 10 (a fraction, or a string such as `"8"`) is
+  refused with `400 invalid_code_length`, and nothing is charged. On `sms`, a length at which the
+  message would need more SMS than with 6 digits is refused with
+  `400 code_too_long_for_template`, also before anything is charged.
+
+  Only here. The code keeps this length for every later send.
+</ParamField>
+
+<Tip>
+  **Send both `phone` and `email` when you have both**, even though only `channel` is sent on.
+  `/{id}/send` delivers only to a recipient the verification already holds, so a fallback from
+  email to SMS needs the phone number given here, at the start.
+</Tip>
+
+Any other field is **refused**, by name, with `400 unsupported_field`, rather than ignored. A
+misspelled field that bound silently would mean being charged for a send different from the one
+you asked for.
+
+## Response
+
+<ResponseField name="id" type="string">
+  `ver_` plus 24 hex characters. Pass it to [`/{id}/check`](/api-reference/cpaas/otp/check) and
+  [`/{id}/send`](/api-reference/cpaas/otp/send). It is also the reference the wallet ledger
+  records the charge against.
+</ResponseField>
+
+<ResponseField name="channel" type="string">
+  The channel this delivery went out on: `sms`, `whatsapp`, `voice` or `email`.
+</ResponseField>
+
+<ResponseField name="expiresAt" type="string">
+  When the code stops being valid, in UTC: ten minutes after the start. Checking after it
+  answers `409 code_expired`.
+</ResponseField>
+
+<ResponseField name="costPaise" type="number">
+  What this delivery cost, in paise, GST included. See
+  [What a code costs](/cpaas/otp/index#what-a-code-costs) for each channel's price, and
+  [SMS prices by country](/cpaas/sms/countries) for an SMS abroad. **Zero** when `reused` is
+  true.
+</ResponseField>
+
+<ResponseField name="reused" type="boolean">
+  True when this repeats a start that is still on its way, so the live verification was
+  returned and **nothing was sent or charged**. That is the same recipient, the same channel and
+  the same code length, within a minute of the live code's last delivery on that channel, and
+  that delivery has not failed. The `id` is the live verification's own.
+
+  False when a new code went out. A start that differs in channel or length, or comes after the
+  minute, makes a new code, and the earlier one for that recipient stops being valid.
+</ResponseField>
+
+<ResponseField name="codeLength" type="number">
+  How many digits the code has: `codeLength` from the request, else the project's code length,
+  else 6.
+</ResponseField>
+
+```json 200 OK
+{
+  "id": "ver_6e1f0a9c3b72d4e58a0c91f2",
+  "channel": "sms",
+  "expiresAt": "2026-12-04T09:10:18.4821930Z",
+  "costPaise": 40,
+  "reused": false,
+  "codeLength": 6
+}
+```
+
+```json 200 OK, the same start again within a minute
+{
+  "id": "ver_6e1f0a9c3b72d4e58a0c91f2",
+  "channel": "sms",
+  "expiresAt": "2026-12-04T09:10:18.4821930Z",
+  "costPaise": 0,
+  "reused": true,
+  "codeLength": 6
+}
+```
+
+## Errors
+
+Every error is `{ "error": "<sentence>", "code": "<snake_case>" }`. The sentence says what to do,
+and the code is what to branch on.
+
+| Status | `code` | Means | What to do |
+| --- | --- | --- | --- |
+| 400 | `unknown_channel` | `channel` is missing or not one of the four | Send `sms`, `whatsapp`, `voice` or `email` |
+| 400 | `unsupported_field` | The body carried a field this endpoint does not accept. `error` names it | Remove it |
+| 400 | `invalid_code_length` | `codeLength` is not a whole number from 4 to 10 | Send 4 to 10, or leave it out. Nothing was charged |
+| 400 | `missing_identifier` | The channel's identifier is missing: `phone` for `sms`, `whatsapp` and `voice`, `email` for `email` | Send it |
+| 400 | `invalid_recipient` | Not a number or address this channel can reach: a typo, a landline, a premium-rate number, or a number outside India for `voice` | Fix it, or use another channel |
+| 400 | `code_too_long_for_template` | On `sms`: at this length the message would need more SMS than with 6 digits. `error` names the longest length that fits | Ask for that length or fewer. [Why](/platform/projects-and-keys#a-code-must-fit-the-sms-template). Nothing was charged |
+| 402 | `insufficient_balance` | The wallet cannot cover this delivery | Top up. Nothing was sent |
+| 402 | `product_daily_cap_reached` | The project's daily [spending cap](/platform/spending-caps) for OTP would be exceeded | Raise the cap, or wait for the next day. Nothing was sent |
+| 403 | `product_not_enabled` | The channel's switch is off for this project | Turn it on in the dashboard. [Which switch](/cpaas/otp/index#which-channels-a-project-can-use) |
+| 403 | `from_domain_not_verified` | On `email`: the project has no verified sending domain | [Verify a domain](/cpaas/email/domains) on the project's Email tab |
+| 403 | `whatsapp_not_configured` | On `whatsapp`: the project has not connected its own WhatsApp Business number | Connect it. [Your own WhatsApp number](/cpaas/whatsapp/index#your-own-whatsapp-number) |
+| 403 | `credential_unreadable` | On `whatsapp`: the stored access token could not be read | Enter it again on the project's WhatsApp tab |
+| 403 | `international_sms_disabled` | On `sms`: a number outside India, and the project's International SMS switch is off | Turn it on, on the project's OTP tab. Nothing was charged |
+| 403 | `sms_country_unavailable` | On `sms`: a country Tristack cannot send to yet | Reach the person another way. [The list](/cpaas/sms/countries#countries-not-available-yet) |
+| 403 | `relay_voice_unavailable` | On `voice`: voice codes cannot be sent right now. Nothing in your setup changes that. It can also answer `503` at the moment of sending | Use another channel. Nothing was charged |
+| 403 | `insufficient_scope` | The key was not granted `verify:send` | Create a key with it. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
+| 429 | `rate_limited` | This recipient has had 3 codes on this channel in the last hour or 10 today, or the project is over its hourly or daily ceiling, or over its messages outside India for the day. `Retry-After` says when to try again | Wait, or offer another channel |
+| 502 | `provider_refused` and the channel's own codes | The channel refused this send. `code` is the channel's own reason when it has one, such as `app_name_pending`, `kyc_daily_limit`, `dlt_template_not_approved`, `recipient_opted_out`, `whatsapp_recipient_unreachable` or `undeliverable_domain`. See [the channel's refusals](#refusals-from-the-channel) | Act on `error`. Nothing was charged |
+| 503 | `channel_unavailable` | The channel is not running on Tristack right now | Use another channel. Nothing was charged |
+| 503 | `international_sms_unavailable` | On `sms`: Tristack is not sending SMS outside India right now | Reach a number abroad on another channel. Nothing was charged |
+| 503 | `verify_unavailable` and the channel's own codes | The channel could not be reached, on our side. `code` may be the channel's own, such as `relay_sms_unavailable`, `relay_whatsapp_unavailable`, `relay_email_unavailable`, `relay_voice_unavailable`, or `rate_limited` for a brief send-rate limit | Retry shortly. It never means your wallet: that would be a `402`. Nothing was charged |
+| 503 | `service_paused` | Tristack has paused OTP for a while, for maintenance. `Retry-After` is set | Try again later. Nothing was charged |
+
+<Note>
+  **Every `502` and `503` is free.** The wallet hold is released whole when a channel does not
+  accept the send, so a delivery that never went out is nobody's to pay for.
+</Note>
+
+Codes common to every endpoint (`invalid_api_key`, `account_disabled`, `email_unverified`) are
+on [Errors](/platform/errors).
+
+### Refusals from the channel
+
+Some refusals come from the channel itself, at the moment of sending, and answer `502` with the
+channel's own `code`. The common ones:
+
+| Channel | `code` | Means |
+| --- | --- | --- |
+| `sms` | `app_name_required` | The project has no approved app name and none waiting for review. [Setting your app name](/cpaas/otp/sms#setting-your-app-name) |
+| `sms` | `app_name_pending` | The app name is waiting for review, and this number is not one of the account's test numbers |
+| `sms` | `kyc_daily_limit` | The account is past its 30 days without a verified identity check and has sent 200 codes under Tristack's header or abroad in 24 hours. [Identity check](/cpaas/otp/sms#identity-check-kyc) |
+| `sms` | `invalid_phone_number` | The operator could not take the number |
+| `sms` | `dlt_sender_not_approved`, `dlt_template_not_approved`, `dlt_blacklisted`, `dlt_content_rejected` | On your own DLT header: the operator refused the header or template. [Using your own header](/cpaas/sms/dlt-setup) |
+| `sms` | `template_variable_mismatch`, `template_variable_too_long`, `template_variable_empty`, `template_variable_invalid` | Your own DLT template's values do not fit it. Fix them on the project's OTP tab |
+| `sms` | `provider_rate_limited` | Refused as a repeat to the same number too quickly |
+| `sms` | `recipient_opted_out` | The recipient abroad replied STOP to an earlier message |
+| `whatsapp` | `whatsapp_token_invalid` | Meta refused your access token, or the number is not ready |
+| `whatsapp` | `whatsapp_template_not_approved` | The template name, language or parameters do not match an approved template |
+| `whatsapp` | `whatsapp_recipient_unreachable` | The number is not on WhatsApp, or does not accept messages from your business |
+| `whatsapp` | `whatsapp_sender_restricted` | Meta has restricted your number or its business account |
+| `whatsapp` | `whatsapp_throttled`, `recipient_rate_limited` | Meta is limiting sends from your number, or to this person |
+| `whatsapp` | `rate_limited` | Too many WhatsApp sends from this project in the same moment. Retry in a moment |
+| `email` | `undeliverable_domain` | The address's domain cannot receive email, or is reserved for examples (`example.com`) |
+| `email` | `invalid_address` | The address did not parse |
+| any | `provider_error` | Not accepted, for a reason not in this table |

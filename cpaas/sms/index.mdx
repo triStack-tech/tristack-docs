@@ -4,6 +4,12 @@ description: "One-time codes by SMS to mobiles in India and in other countries, 
 icon: "message-sms"
 ---
 
+<Warning>
+  **For integrations made before 4 December 2026.** Accounts created from that date use
+  [`POST /v1/cpaas/otp`](/api-reference/cpaas/otp/start); these endpoints answer
+  `403 legacy_code_api` for them. See [OTP](/cpaas/otp/index).
+</Warning>
+
 SMS codes are one-time codes by SMS, to mobiles in India and in other countries. Two calls.
 `POST /v1/cpaas/sms/otp` sends a code, and `POST /v1/cpaas/sms/otp/verify` checks what the
 person typed. You write no expiry, no attempt cap, no resend throttle and no storage.

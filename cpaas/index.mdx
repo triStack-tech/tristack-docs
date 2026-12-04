@@ -24,8 +24,9 @@ endpoint, its own request shape and its own price.
 
 <CardGroup cols={2}>
   <Card title="OTP" icon="shield-halved" href="/cpaas/otp/index">
-    The one home for one-time codes: by SMS, WhatsApp, a voice call or email. Tristack makes the
-    code, sends it and checks what the person types. Billed per code sent.
+    **Available.** One-time codes by SMS, WhatsApp, a voice call or email, through one API,
+    `POST /v1/cpaas/otp`. Tristack makes the code, sends it and checks what the person types, and
+    the same code can go out again on another channel. Billed per delivery.
   </Card>
   <Card title="Voice" icon="phone" href="/cpaas/voice/index">
     **Available.** Turns a line of text into a phone call and dials a list of Indian mobile
@@ -36,14 +37,14 @@ endpoint, its own request shape and its own price.
     **Available.** Transactional email from a domain you verify. Billed per recipient.
   </Card>
   <Card title="WhatsApp" icon="message-circle" href="/cpaas/whatsapp/index">
-    **Available.** One-time codes over WhatsApp, sent from your own WhatsApp Business number.
+    **Available.** OTP's WhatsApp channel: codes sent from your own WhatsApp Business number.
     Billed per code sent; Meta also bills you separately for WhatsApp messages.
   </Card>
   <Card title="SMS" icon="comment-sms" href="/cpaas/sms/custom">
     **Early access.** Your own text by SMS, to up to 100 numbers in one request, billed per SMS
     part per recipient. One-time codes by SMS, under Tristack's registered header or your own
-    DLT registration, now live under OTP on the same endpoint as before. Ask us to switch SMS on
-    through the [contact form](https://tristack.tech/company#contact).
+    DLT registration, are OTP's SMS channel: see [Codes by SMS](/cpaas/otp/sms). Ask us to
+    switch SMS on through the [contact form](https://tristack.tech/company#contact).
   </Card>
 </CardGroup>
 
@@ -66,8 +67,8 @@ Email will not send a transcript of a call. Text produced by one channel is just
 another, and passing it across is something your code does deliberately.
 
 **Prices are per channel and not comparable.** A voice call is priced by the characters it speaks
-and the seconds it is answered for, an email per recipient, a WhatsApp or SMS code per code
-sent, and a custom SMS per part per recipient. There is no shared unit, and a rupee buys a different amount of each.
+and the seconds it is answered for, an email per recipient, a one-time code per delivery
+at its channel's price, and a custom SMS per part per recipient. There is no shared unit, and a rupee buys a different amount of each.
 
 **WhatsApp has a second bill that the others do not.** You hold the Meta relationship, so Meta
 bills you separately for WhatsApp messages, on top of what Tristack charges. Voice, Email and SMS
@@ -75,9 +76,9 @@ have one bill: ours.
 
 **Request shapes differ.** They all use `camelCase` on the wire, unlike Manifold's
 `snake_case`, but the fields themselves have nothing in common: Voice takes phone numbers and a
-voice alias, Email takes addresses and a verified sending domain, WhatsApp and SMS codes take
-one number and return an id to verify against, and a custom SMS takes up to 100 numbers and your
-own text.
+voice alias, Email takes addresses and a verified sending domain, OTP takes a channel and one
+number or address and returns an id to check the code against, and a custom SMS takes up to 100
+numbers and your own text.
 
 ## Tristack CPaaS and Manifold AI
 

@@ -1,0 +1,89 @@
+---
+title: "List SMS countries"
+api: "GET https://api.tristack.tech/v1/cpaas/otp/sms-countries"
+description: "Every country outside India a code by SMS can go to, with its price per message today, and whether this project has International SMS switched on."
+---
+
+Free. Requires the `verify:read` scope. Also at `GET /v1/relay/otp/sms-countries` and
+`GET /v1/verify/sms-countries`.
+
+Prices abroad can change from day to day, so read them here rather than hardcoding them. India is
+not in the list: a code by SMS to an Indian number is always 40 paise. The International SMS
+switch is turned on in the dashboard, on the project's **OTP** tab, never with an API key.
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/otp/sms-countries \
+  -H "Authorization: Bearer $TRISTACK_API_KEY"
+```
+
+## Response
+
+<ResponseField name="available" type="boolean">
+  Whether Tristack is sending SMS outside India right now. While it is `false`, every number
+  outside India answers `503 international_sms_unavailable` on a start, whatever this project's
+  switch says, and nothing is charged.
+</ResponseField>
+
+<ResponseField name="enabled" type="boolean">
+  This project's International SMS switch. While it is `false`, a code by SMS to a number
+  outside India answers `403 international_sms_disabled`.
+</ResponseField>
+
+<ResponseField name="dailyLimit" type="number">
+  How many messages outside India this project may send in any 24 hours. Past it, a start or a
+  send by SMS to a number abroad answers `429 rate_limited`.
+</ResponseField>
+
+<ResponseField name="countries" type="array">
+  Every country in the catalog.
+
+  <Expandable title="country">
+    <ResponseField name="iso" type="string">
+      The two-letter ISO code.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      The country's name in English.
+    </ResponseField>
+    <ResponseField name="dialCode" type="string">
+      The calling code, without the `+`. Countries that share `1` or `44` carry the digits
+      that tell them apart, as in `1-268` for Antigua and Barbuda.
+    </ResponseField>
+    <ResponseField name="pricePaise" type="number">
+      The price of one code by SMS to this country, in paise, GST included, as it stands today.
+      It is what a delivery there is charged, as `costPaise`.
+    </ResponseField>
+    <ResponseField name="available" type="boolean">
+      Whether a code to this country can be sent now. It is `false` for every country while the
+      top-level `available` is `false`.
+    </ResponseField>
+    <ResponseField name="needsRegistration" type="boolean">
+      The country accepts SMS only from a registered sender or a registered local number. With
+      `available: false`, Tristack has not made that registration yet, and a number there answers
+      `403 sms_country_unavailable`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json 200 OK, trimmed to two countries
+{
+  "available": true,
+  "enabled": true,
+  "dailyLimit": 300,
+  "countries": [
+    { "iso": "DE", "name": "Germany", "dialCode": "49", "pricePaise": 1600,
+      "available": true, "needsRegistration": false },
+    { "iso": "SA", "name": "Saudi Arabia", "dialCode": "966", "pricePaise": 2900,
+      "available": false, "needsRegistration": true }
+  ]
+}
+```
+
+A switch that is off, or sending abroad that is not open, is a field here rather than an error,
+so this call answers `200` either way. The same list is on
+[SMS prices by country](/cpaas/sms/countries), as of the day that page was written.
+
+## Errors
+
+| Status | `code` | Means | What to do |
+| --- | --- | --- | --- |
+| 403 | `insufficient_scope` | The key was not granted `verify:read` | Create a key with it. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |

@@ -1,0 +1,98 @@
+---
+title: "Check a code"
+api: "POST https://api.tristack.tech/v1/cpaas/otp/{id}/check"
+description: "Checks the code the person typed against a verification. Free, and allowed five guesses per code."
+---
+
+Free. Nothing is charged, however many times it is called, until the attempt cap ends the code.
+
+Requires the `verify:check` scope, which is separate from `verify:send` on purpose: a front end
+that checks codes needs this one and not the one that spends money. Also at
+`POST /v1/relay/otp/{id}/check` and `POST /v1/verify/{id}/check`.
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/otp/ver_6e1f0a9c3b72d4e58a0c91f2/check \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "code": "483920" }'
+```
+
+## Request
+
+<ParamField path="id" type="string" required>
+  The `id` the start returned.
+</ParamField>
+
+<ParamField body="code" type="string" required>
+  What the person typed. Spaces around it are removed, so a pasted or autofilled code works.
+  Missing or blank answers `400 invalid_request`.
+</ParamField>
+
+Any other field is refused with `400 unsupported_field`.
+
+## Response
+
+A right code answers `200`:
+
+<ResponseField name="verified" type="boolean">
+  `true`. A code verifies exactly once: it is used up on the spot and cannot be presented again.
+</ResponseField>
+
+<ResponseField name="remainingAttempts" type="number">
+  The guesses that were still left.
+</ResponseField>
+
+```json 200 OK
+{ "verified": true, "remainingAttempts": 4 }
+```
+
+## A wrong code is an error status
+
+Unlike the older single-channel code APIs, which answer every guess with `200`, this one
+answers a wrong guess with `400` and a code that is no longer usable with `409`. Each refusal
+carries `remainingAttempts`, so your screen can say "That code is not right, 3 attempts left"
+without a second call.
+
+```json 400 Bad Request, wrong digits
+{
+  "error": "That code is not right.",
+  "code": "wrong_code",
+  "remainingAttempts": 3
+}
+```
+
+```json 400 Bad Request, too few or too many digits
+{
+  "error": "That is not a 6-digit code.",
+  "code": "wrong_code",
+  "remainingAttempts": 4
+}
+```
+
+A guess with the wrong number of digits cannot be the code, so it uses no attempt: in the second
+example `remainingAttempts` has not moved.
+
+```json 409 Conflict, the fifth wrong guess
+{
+  "error": "Too many wrong attempts. Start a new verification.",
+  "code": "too_many_attempts",
+  "remainingAttempts": 0
+}
+```
+
+| Status | `code` | Means | What to tell the person |
+| --- | --- | --- | --- |
+| 400 | `wrong_code` | Wrong digits, or the wrong number of digits. `remainingAttempts` says how many guesses are left | "That code is not right." |
+| 409 | `too_many_attempts` | Five wrong guesses. The code is dead, and even the right digits will not verify now | Offer to send a new code |
+| 409 | `code_expired` | The code is past its `expiresAt`, ten minutes after the start | Offer to send a new code |
+| 409 | `already_finished` | The code was already verified, or a newer verification for the same person replaced it | Nothing if they are through; otherwise ask for the newest code |
+| 404 | `verification_not_found` | No such id **for this project** | Check the id. Another project's id answers the same as one that never existed |
+| 400 | `invalid_request` | `code` is missing or blank | Send it |
+| 400 | `unsupported_field` | The body carried a field this endpoint does not accept | Remove it |
+| 403 | `insufficient_scope` | The key was not granted `verify:check` | Create a key with it. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
+
+`400` means another value might work: ask for another guess. `409` means nothing sent to this
+verification can work any more: start a new one with [`POST /v1/cpaas/otp`](/api-reference/cpaas/otp/start).
+
+Checking keeps working while a channel or OTP itself is switched off or paused, so a code
+already sent can always be checked.

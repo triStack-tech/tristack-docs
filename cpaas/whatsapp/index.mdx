@@ -1,17 +1,17 @@
 ---
 title: "WhatsApp"
-description: "One-time codes over WhatsApp, from your own WhatsApp Business number, under your business name. You call two endpoints; Tristack generates the code, sends it and verifies it."
+description: "One-time codes over WhatsApp, from your own WhatsApp Business number, under your business name. Sent and checked through the OTP API: Tristack makes the code, sends it and checks it."
 icon: "whatsapp"
 ---
 
-WhatsApp is the Tristack CPaaS channel for one-time codes over WhatsApp. Two calls.
-`POST /v1/cpaas/whatsapp/otp` sends a code to a number, and
-`POST /v1/cpaas/whatsapp/otp/verify` checks what the person typed. You write no expiry, no
-attempt cap, no resend throttle and no storage.
+WhatsApp is one of the channels [OTP](/cpaas/otp/index) sends one-time codes on. A code by
+WhatsApp is `POST /v1/cpaas/otp` with `"channel": "whatsapp"`, and
+`POST /v1/cpaas/otp/{id}/check` checks what the person typed. You write no expiry, no attempt
+cap, no resend throttle and no storage, and if a code does not arrive, the same code can go by
+SMS or a voice call instead.
 
-The API still says `relay` in its fields, scopes and error codes, from the channel's earlier
-name. Those are unchanged, and so are the older paths under `/v1/relay/whatsapp`, which work
-exactly like `/v1/cpaas/whatsapp`. See [Tristack CPaaS](/cpaas/index).
+This page is the WhatsApp side of that: connecting your own number, and what is different about
+codes sent through it.
 
 ## Your own WhatsApp number
 
@@ -48,8 +48,8 @@ start it first.
   Every value, exactly where Meta shows it, and the mistake that makes each one fail.
 </Card>
 
-Then open the project's **WhatsApp** tab, under **CPaaS**, in the dashboard, paste the values in
-and save. **Test a code**, on the same tab, sends a real code to your own phone so you see it
+Then open the project's **WhatsApp** tab, under **CPaaS**, in the dashboard, paste the values in,
+save, and turn the channel on with its switch. **Test a code**, on the same tab, sends a real code to your own phone so you see it
 arrive from your number before your users do.
 
 ## What happens to your access token
@@ -68,69 +68,73 @@ rather than to open a support ticket.
 ## Sending a code
 
 ```bash
-curl https://api.tristack.tech/v1/cpaas/whatsapp/otp \
+curl https://api.tristack.tech/v1/cpaas/otp \
   -H "Authorization: Bearer $TRISTACK_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "to": "+91 xxxxxxxxxx" }'
+  -d '{ "channel": "whatsapp", "phone": "+91 xxxxxxxxxx" }'
 ```
 
 ```json 200 OK
 {
-  "id": "otp_55ee1a65a6374e983b0a6dbd",
-  "expiresAt": "2026-08-27T09:10:18Z",
+  "id": "ver_55ee1a65a6374e983b0a6dbd",
+  "channel": "whatsapp",
+  "expiresAt": "2026-12-04T09:10:18.4821930Z",
   "costPaise": 20,
   "reused": false,
   "codeLength": 6
 }
 ```
 
-Keep the `id`. It is what you verify against, and it is the only handle you get: the code
-itself is never returned to you, because a caller who could read it back could verify without
-the recipient, which is the whole property this exists to provide.
+Keep the `id`. It is what you check against, and it is the only handle you get: the code itself
+is never returned to you, because a caller who could read it back could verify without the
+recipient, which is the whole property this exists to provide.
 
-`to` is an international number. Spaces, hyphens and brackets are fine, and a leading `00` is
+`phone` is an international number. Spaces, hyphens and brackets are fine, and a leading `00` is
 read as a `+`, so `+91 98765 43210` and `00919876543210` are the same number.
 
-A code has 6 digits unless the project chooses 4 to 10 on its **OTP** tab under **CPaaS**, one
-setting for WhatsApp, SMS and OTP codes alike. See
-[One-time code length](/platform/projects-and-keys#one-time-code-length). One send can ask for
-its own length with `"codeLength": 4`, from 4 to 10, and `codeLength` in the response says how
-many digits went out. Every length costs the same, and every length fits Meta's authentication
-templates, which take codes of up to 15 characters.
+A code has 6 digits unless the project chooses 4 to 10 on its **OTP** tab under **CPaaS**. See
+[One-time code length](/platform/projects-and-keys#one-time-code-length). One start can ask for
+its own length with `"codeLength": 4`, from 4 to 10. Every length costs the same, and every
+length fits Meta's authentication templates.
 
-Every send that is charged is a line on the dashboard's **Usage** page and in
-`GET /api/v1/usage/events`, as product `relay_whatsapp`: its `id`, the project, the cost, the
-number it went to, masked (`+91 98•••••321`, or `null` for a send made before 23 Nov 2026), and
-its delivery: `pending`, `delivered` or `failed`. A code turns `delivered` once it is verified.
-Find every code sent to one number with `recipient`. See
+Every delivery is a line on the dashboard's **Usage** page and in `GET /api/v1/usage/events`, as
+product `verify`, with the number it went to, masked. It turns `delivered` once its code is
+checked and found right. See
 [Where a one-time code went](/platform/wallet#where-a-one-time-code-went).
 
-## Verifying it
+## Checking it
 
 ```bash
-curl https://api.tristack.tech/v1/cpaas/whatsapp/otp/verify \
+curl https://api.tristack.tech/v1/cpaas/otp/ver_55ee1a65a6374e983b0a6dbd/check \
   -H "Authorization: Bearer $TRISTACK_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "id": "otp_55ee1a65a6374e983b0a6dbd", "code": "779291" }'
+  -d '{ "code": "779291" }'
 ```
 
 ```json 200 OK
-{ "verified": true }
+{ "verified": true, "remainingAttempts": 4 }
 ```
 
-A failure says what went wrong, so your own screen can say something useful:
+A wrong code answers `400 wrong_code` with `remainingAttempts`; an expired, used-up or replaced
+code answers `409`. See [Check a code](/api-reference/cpaas/otp/check). Checking is free.
 
-| `reason` | What happened | What to tell the person |
-| --- | --- | --- |
-| `incorrect` | Wrong code, and `attemptsRemaining` says how many guesses are left | "That code is not right." |
-| `wrong_length` | Not as many digits as the code has, so it cannot be right. No attempt is used | Ask for all of its digits |
-| `expired` | The code timed out | Offer to send a new one |
-| `exhausted` | The attempt cap was reached and **the code is now dead** | Offer to send a new one |
-| `superseded` | A newer code was sent to this number | Ask for the most recent code |
-| `already_verified` | This code was already used | Nothing: they are through |
+## When WhatsApp does not deliver
 
-Verifying is free and unlimited within the attempt cap. You are charged for sending, not for
-checking.
+WhatsApp refuses some numbers at the moment of sending: a number that is not on WhatsApp, or one
+that does not accept messages from your business. The start then answers
+`502 whatsapp_recipient_unreachable`, and nothing is charged. Send the same code by SMS or a
+voice call with [`POST /v1/cpaas/otp/{id}/send`](/api-reference/cpaas/otp/send):
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/otp/ver_55ee1a65a6374e983b0a6dbd/send \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "channel": "sms", "phone": "+91 xxxxxxxxxx" }'
+```
+
+The other refusals that come from WhatsApp itself (`whatsapp_token_invalid`,
+`whatsapp_template_not_approved`, `whatsapp_sender_restricted`, `whatsapp_throttled`) are listed
+under [Refusals from the channel](/api-reference/cpaas/otp/start#refusals-from-the-channel).
 
 ## The rules that protect you
 
@@ -141,48 +145,35 @@ they prevent is paid for by **you**: on your Tristack wallet, and on your Meta b
   <Accordion title="Five wrong guesses kill the code, they do not merely fail" icon="shield">
     At the fifth wrong attempt the code is consumed. The right code, entered afterwards, is
     refused. An attacker therefore gets five guesses, not an unlimited number: a 6-digit code is
-    guessed 1 time in 200,000, and a 4-digit code 1 time in 2,000.
-
-    This is the actual defence. A 6-digit code is one of a million, and no way of storing it
-    survives someone who can guess without limit. A guess with the wrong number of digits is
-    answered `wrong_length` and does not count as an attempt.
+    guessed 1 time in 200,000, and a 4-digit code 1 time in 2,000. A guess with the wrong number
+    of digits does not count as an attempt.
   </Accordion>
 
   <Accordion title="Only one code is live per number at a time" icon="layers">
-    Requesting a new code for a number invalidates the previous one, which is why
-    `superseded` exists as a reason. Without this rule an attacker could request a hundred
-    codes and then guess against any of them, which is a hundred times easier than guessing
-    against one.
+    Starting a new verification for a number ends the previous one, so an attacker cannot
+    request a hundred codes and then guess against any of them.
   </Accordion>
 
   <Accordion title="A repeat within a minute resends nothing" icon="rotate-ccw">
-    Ask again for the same number inside the resend window and you get the **same** `id` back,
-    with `reused: true` and `costPaise: 0`. Nothing is sent to WhatsApp and nothing is
-    charged, by us or by Meta.
-
-    This is deliberately not a refusal. A refusal teaches every integration to build its own
-    retry loop, and the person is waiting for the code they were already sent. Wire your
-    "resend" button straight to this endpoint.
-
-    Only a live code of the length asked for is reused. Asking for another length sends a new
-    code, which is charged and replaces the live one.
+    Ask again for the same number on WhatsApp inside a minute and you get the **same** `id`
+    back, with `reused: true` and `costPaise: 0`. Nothing is sent to WhatsApp and nothing is
+    charged, by us or by Meta. Wire your "send again" button straight to it.
   </Accordion>
 
   <Accordion title="Three codes per number per hour, ten per day" icon="gauge">
     Counted per recipient, so one number being hammered cannot stop your other customers
-    signing in. Over the cap answers `recipient_rate_limited`.
-
-    A reuse inside the resend window does not count against this, because nothing was sent.
+    signing in. Over the cap answers `429 rate_limited`, with `Retry-After`. A repeat inside the
+    minute does not count against this, because nothing was sent.
   </Accordion>
 
   <Accordion title="Codes expire after ten minutes" icon="clock">
-    `expiresAt` in the send response is exact. After it, verification answers `expired`
-    whatever the code.
+    `expiresAt` in the response is exact. After it, a check answers `409 code_expired` whatever
+    the code.
   </Accordion>
 
 </AccordionGroup>
 
-## What this slice does not do
+## What this does not do
 
 Not oversights, and each is a deliberate line:
 
@@ -191,11 +182,14 @@ Not oversights, and each is a deliberate line:
 - **No template creation.** Yours to submit and yours to own.
 - **No media, no inbound messages, no webhooks to you.** Delivery states are on the Usage page
   and in `GET /api/v1/usage/events`.
-- **No SMS fallback.** Nothing is retried over SMS. When WhatsApp refuses the number at send
-  time, the call answers `502 whatsapp_recipient_unreachable` and nothing is charged; what to
-  do next is yours to decide.
 - **One number of your own per project.**
 
-<Card title="API reference" icon="code" href="/api-reference/cpaas/whatsapp/otp">
-  Both endpoints, every field, every error code.
+<Card title="API reference" icon="code" href="/api-reference/cpaas/otp/start">
+  Every OTP call, every field, every error code.
 </Card>
+
+<Note>
+  **Integrated before 4 December 2026?** The older WhatsApp-only code API,
+  `POST /v1/cpaas/whatsapp/otp` with its verify call, keeps working for those integrations. See
+  [Integrated before 4 December 2026?](/cpaas/otp/index#integrated-before-4-december-2026)
+</Note>

@@ -1,0 +1,122 @@
+---
+title: "Send the code again"
+api: "POST https://api.tristack.tech/v1/cpaas/otp/{id}/send"
+description: "Sends a verification's existing code again, on the same channel or another one. The fallback when a code does not arrive."
+---
+
+Sends **the same code** again, on the channel you name. It is how a code that did not arrive by
+SMS reaches the person by WhatsApp or a voice call instead, or how a "send again" button works.
+No new code is made, so whichever message the person reads first is the right one, and the
+attempts left are the same.
+
+Requires the `verify:send` scope. Also at `POST /v1/relay/otp/{id}/send` and
+`POST /v1/verify/{id}/send`.
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/otp/ver_6e1f0a9c3b72d4e58a0c91f2/send \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "channel": "voice", "phone": "+91 xxxxxxxxxx" }'
+```
+
+## Request
+
+<ParamField path="id" type="string" required>
+  The `id` the start returned.
+</ParamField>
+
+<ParamField body="channel" type="string" required>
+  `sms`, `whatsapp`, `voice` or `email`: the same channel again, or another one. The channel must
+  be switched on and set up for the project, as on the start.
+</ParamField>
+
+<ParamField body="phone" type="string">
+  Required for `sms`, `whatsapp` and `voice`. It must be the number the verification was started
+  with: only a hash of it was stored, so you send it again and it is compared.
+</ParamField>
+
+<ParamField body="email" type="string">
+  Required for `email`. It must be the address the verification was started with.
+</ParamField>
+
+A recipient that does not belong to this verification is refused with `400 missing_identifier`
+("That phone number does not belong to this verification."). This call can never put a live code
+in front of somebody new. To fall back from email to a phone channel, or back, give both `phone`
+and `email` on the [start](/api-reference/cpaas/otp/start).
+
+`codeLength` is not accepted here, because the code already exists and keeps its length. Like
+any other unknown field, it is refused with `400 unsupported_field`.
+
+## What it does
+
+| You ask for | What happens | Charged |
+| --- | --- | --- |
+| The same channel, within a minute of its last delivery | Nothing is sent. The answer has `reused: true` | No |
+| The same channel, after that minute | The code is sent again | Yes |
+| Another channel | The code is sent on that channel | Yes |
+
+Each delivery is charged on the channel it goes out on, at that channel's price. See
+[What a code costs](/cpaas/otp/index#what-a-code-costs).
+
+**At most four deliveries per verification, and at most one of them a voice call.** Past either,
+the answer is `409 delivery_cap_reached`: start a new verification. A request answered with
+`reused: true` sends nothing and does not count.
+
+Sending again does not extend the code's life. `expiresAt` stays ten minutes after the start.
+
+## Response
+
+The same shape as the [start](/api-reference/cpaas/otp/start#response).
+
+<ResponseField name="id" type="string">
+  The verification's id, unchanged.
+</ResponseField>
+
+<ResponseField name="channel" type="string">
+  The channel this delivery went out on.
+</ResponseField>
+
+<ResponseField name="expiresAt" type="string">
+  When the code stops being valid, in UTC. Unchanged by this call.
+</ResponseField>
+
+<ResponseField name="costPaise" type="number">
+  What this delivery cost, in paise, GST included. **Zero** when `reused` is true.
+</ResponseField>
+
+<ResponseField name="reused" type="boolean">
+  True when the same channel was asked for within a minute of its last delivery, so nothing was
+  sent or charged.
+</ResponseField>
+
+<ResponseField name="codeLength" type="number">
+  How many digits the code has, fixed at the start.
+</ResponseField>
+
+```json 200 OK, the same code by a voice call
+{
+  "id": "ver_6e1f0a9c3b72d4e58a0c91f2",
+  "channel": "voice",
+  "expiresAt": "2026-12-04T09:10:18.4821930Z",
+  "costPaise": 40,
+  "reused": false,
+  "codeLength": 6
+}
+```
+
+## Errors
+
+Everything the [start](/api-reference/cpaas/otp/start#errors) can answer about a channel, a
+recipient, the wallet and the limits applies here too, except `invalid_code_length`. And these,
+about the verification itself:
+
+| Status | `code` | Means | What to do |
+| --- | --- | --- | --- |
+| 400 | `missing_identifier` | The channel's identifier is missing, or it is not the one the verification was started with | Send the same number or address as on the start |
+| 404 | `verification_not_found` | No such id **for this project** | Check the id. Another project's id answers the same as one that never existed |
+| 409 | `code_expired` | The code is past `expiresAt` | Start a new verification |
+| 409 | `too_many_attempts` | The code had five wrong guesses and is dead | Start a new verification |
+| 409 | `already_finished` | The code was already verified, or a newer verification for the same recipient replaced it | Start a new one if you still need it |
+| 409 | `delivery_cap_reached` | The verification has had its four deliveries, or its one voice call | Start a new verification, or use another channel if only voice is spent |
+| 400 | `code_too_long_for_template` | On `sms`: the code is too long for the project's SMS template. Only this channel is refused, and the verification stays usable on the others | Use another channel. Nothing was charged |
+| 503 | `verify_unavailable` | This code cannot be sent again ("Start a new verification.") | Start a new verification. Nothing was charged |

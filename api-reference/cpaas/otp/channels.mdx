@@ -1,0 +1,94 @@
+---
+title: "List channels"
+api: "GET https://api.tristack.tech/v1/cpaas/otp/channels"
+description: "Which of the four channels this project can send codes on now, and for each one it cannot, the reason and what to do."
+---
+
+Free. Requires the `verify:read` scope. Also at `GET /v1/relay/otp/channels` and
+`GET /v1/verify/channels`.
+
+Ask this before offering a choice of channel, or at startup, rather than learning from a
+refused send. Every channel is listed, usable or not, and one that cannot be used says why.
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/otp/channels \
+  -H "Authorization: Bearer $TRISTACK_API_KEY"
+```
+
+## Response
+
+<ResponseField name="channels" type="array">
+  Every channel, in the order `sms`, `email`, `voice`, `whatsapp`.
+
+  <Expandable title="channel">
+    <ResponseField name="channel" type="string">
+      `sms`, `email`, `voice` or `whatsapp`, as `channel` is spelled on a start.
+    </ResponseField>
+    <ResponseField name="available" type="boolean">
+      Whether a start or a send on this channel would get past the project's setup now.
+      The recipient, the wallet and the limits are still checked on each send.
+    </ResponseField>
+    <ResponseField name="identifier" type="string">
+      Which field the channel needs on a start: `phone` for `sms`, `voice` and `whatsapp`,
+      `email` for `email`.
+    </ResponseField>
+    <ResponseField name="reason" type="string | null">
+      A sentence saying what to do, or `null` when the channel is available.
+    </ResponseField>
+    <ResponseField name="code" type="string | null">
+      The same reason as a code to branch on, or `null` when the channel is available. The same
+      code a start on this channel would answer with.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json 200 OK
+{
+  "channels": [
+    { "channel": "sms", "available": true, "identifier": "phone", "reason": null, "code": null },
+    {
+      "channel": "email",
+      "available": false,
+      "identifier": "email",
+      "reason": "This project has no verified sending domain yet. Add one and publish its DNS records, then the code can come from your own address.",
+      "code": "from_domain_not_verified"
+    },
+    {
+      "channel": "voice",
+      "available": false,
+      "identifier": "phone",
+      "reason": "Voice is not switched on for this project. Enable it in the dashboard, then issue a key that carries it.",
+      "code": "product_not_enabled"
+    },
+    {
+      "channel": "whatsapp",
+      "available": false,
+      "identifier": "phone",
+      "reason": "This project has no WhatsApp credentials. Add the phone number id, the WhatsApp Business Account id, an access token and your approved template name.",
+      "code": "whatsapp_not_configured"
+    }
+  ]
+}
+```
+
+## The codes a channel can carry
+
+| `code` | Means | What to do |
+| --- | --- | --- |
+| `product_not_enabled` | The channel's switch is off for this project | Turn it on in the dashboard. [Which switch](/cpaas/otp/index#which-channels-a-project-can-use) |
+| `from_domain_not_verified` | Email: the project has no verified sending domain | [Verify a domain](/cpaas/email/domains) |
+| `whatsapp_not_configured` | WhatsApp: the project has not connected its own WhatsApp Business number | [Connect it](/cpaas/whatsapp/index#your-own-whatsapp-number) |
+| `relay_voice_unavailable` | Voice: voice codes cannot be sent right now | Use another channel |
+| `channel_unavailable`, `channel_not_deployed` | The channel is not running on Tristack right now | Use another channel. Nothing in your setup changes this |
+
+A product switch takes effect on the next request, so an existing key sees it at once. The
+sentence for `product_not_enabled` mentions a new key, but none is needed.
+
+## Errors
+
+| Status | `code` | Means | What to do |
+| --- | --- | --- | --- |
+| 403 | `insufficient_scope` | The key was not granted `verify:read` | Create a key with it. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
+
+A project with every channel off is not an error: the call answers `200` with every channel
+listed as unavailable.

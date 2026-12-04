@@ -67,7 +67,14 @@
             "icon": "tower-broadcast",
             "pages": [
               "cpaas/index",
-              "cpaas/otp/index",
+              {
+                "group": "OTP",
+                "icon": "shield-halved",
+                "pages": [
+                  "cpaas/otp/index",
+                  "cpaas/otp/sms"
+                ]
+              },
               {
                 "group": "Voice",
                 "icon": "phone",
@@ -109,7 +116,6 @@
                 "icon": "message-sms",
                 "pages": [
                   "cpaas/sms/custom",
-                  "cpaas/sms/index",
                   "cpaas/sms/dlt-setup",
                   "cpaas/sms/pricing",
                   "cpaas/sms/countries"
@@ -155,6 +161,16 @@
             "group": "Tristack CPaaS",
             "pages": [
               {
+                "group": "OTP",
+                "pages": [
+                  "api-reference/cpaas/otp/start",
+                  "api-reference/cpaas/otp/check",
+                  "api-reference/cpaas/otp/send",
+                  "api-reference/cpaas/otp/channels",
+                  "api-reference/cpaas/otp/sms-countries"
+                ]
+              },
+              {
                 "group": "Voice",
                 "pages": [
                   "api-reference/cpaas/voice/send",
@@ -174,20 +190,10 @@
                 ]
               },
               {
-                "group": "WhatsApp",
-                "pages": [
-                  "api-reference/cpaas/whatsapp/otp",
-                  "api-reference/cpaas/whatsapp/verify"
-                ]
-              },
-              {
                 "group": "SMS",
                 "pages": [
                   "api-reference/cpaas/sms/custom",
                   "api-reference/cpaas/sms/custom-status",
-                  "api-reference/cpaas/sms/otp",
-                  "api-reference/cpaas/sms/verify",
-                  "api-reference/cpaas/sms/status",
                   "api-reference/cpaas/sms/countries"
                 ]
               }

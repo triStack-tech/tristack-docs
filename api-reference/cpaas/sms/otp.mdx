@@ -4,6 +4,12 @@ api: "POST https://api.tristack.tech/v1/cpaas/sms/otp"
 description: "Generates a one-time code, sends it by SMS to a mobile in India or in another country, and returns the id you verify against."
 ---
 
+<Warning>
+  **For integrations made before 4 December 2026.** Accounts created from that date use
+  [`POST /v1/cpaas/otp`](/api-reference/cpaas/otp/start); these endpoints answer
+  `403 legacy_code_api` for them. See [OTP](/cpaas/otp/index).
+</Warning>
+
 Generates the code, sends it, and stores it hashed. An Indian number receives it in a
 DLT-approved template; a number in another country receives Tristack's fixed text. The code is
 **never returned**: the `id` is your only handle on it.

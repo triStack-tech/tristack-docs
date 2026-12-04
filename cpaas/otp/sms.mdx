@@ -1,0 +1,202 @@
+---
+title: "Codes by SMS"
+description: "Setting up OTP's SMS channel: no DLT registration of your own needed in India, your app name and how it is approved, the identity check, and codes to numbers in other countries."
+icon: "message-sms"
+---
+
+A code by SMS is `POST /v1/cpaas/otp` with `"channel": "sms"`. This page is the setup behind it:
+what the message says, the one thing you must set (your app name), and what changes for a
+number outside India. Everything here is on the project's **OTP** tab, under **CPaaS**, in the
+dashboard.
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/otp \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "channel": "sms", "phone": "+91 xxxxxxxxxx" }'
+```
+
+Before the first code, turn on **SMS codes** on the project's OTP tab. SMS is in early access:
+ask us to switch it on for your account through the
+[contact form](https://tristack.tech/company#contact).
+
+## In India you do not need a DLT registration
+
+Sending commercial SMS in India normally means registering as a Principal Entity on an
+operator's DLT portal, getting a sender header approved, registering the exact text of every
+message as a content template, and binding a telemarketer to your entity. It takes weeks and
+costs money before you have sent anything.
+
+Without a registration of your own, your codes go out under **Tristack's own registered
+header and content templates**, and every template names **your app**, so the person
+receiving the code can tell which business asked for it. There are two to choose from:
+
+| Template | Approved text | What your users see |
+| --- | --- | --- |
+| `TRISTKDEFAULT2` (the default) | `{#number#} is your requested OTP for {#alphanumeric#}. Best Regards, Tristack Technologies LLP Team.` | 123456 is your requested OTP for Acmebooks. Best Regards, Tristack Technologies LLP Team. |
+| `TRK_OTP_3` | `{#number#} is your requested OTP for {#alphanumeric#} - Powered by Tristack Technologies` | 123456 is your requested OTP for Acmebooks - Powered by Tristack Technologies |
+
+`{#number#}` is the code and `{#alphanumeric#}` is your app name. A project uses
+`TRISTKDEFAULT2` until you pick the other one under **SMS template** on the project's **OTP**
+tab. Both cost the same, and both carry the same approved app name.
+
+<Warning>
+  The sender header stays Tristack's (`TRISTK`), and so does the sign-off. Under India's DLT
+  rules a sender header belongs to the entity whose brand it carries. If your recipients need to
+  see **your** header, you need your own registration. See
+  [Using your own header](/cpaas/sms/dlt-setup).
+</Warning>
+
+### Setting your app name
+
+A name anyone could type is no protection: a code "for your bank" sent under Tristack's header
+is exactly what a fraudster wants. So a person at Tristack checks every app name against the
+business it claims to be before any code carries it to the public.
+
+1. **Set the name and a link.** On the project's **OTP** tab, enter the name (letters, numbers
+   and single spaces, up to 30 characters) and a link to your website or your app's store
+   listing. The name goes to Tristack for review. Names of banks, payment apps, government
+   bodies, telecoms and large brands are refused on the spot and never reach review.
+2. **Test with your own numbers meanwhile.** Until the name is approved, codes go only to the
+   account's test numbers: up to three Indian mobiles, added on the same tab and confirmed with
+   a code we send them, charged at 40 paise each. Those codes already carry the name waiting for
+   review. Any other number is refused with `502 app_name_pending`, and nothing is charged.
+3. **Once approved, it goes to everyone.** Every code from the project carries the name from
+   then on. A rejected name shows its reason on the tab; enter a different one to try again.
+
+**Switching SMS codes on asks for one for you.** When a project with no app name turns SMS codes
+on, Tristack sends its project name for review as the app name ("agrim-suchak" becomes "Agrim
+Suchak"), with no link. The OTP tab says so; change it there if your users know your app by
+another name.
+
+An approved name is fixed. A different name is a new request, and the approved one keeps going
+out until the new one is approved, so a rename never stops your codes.
+
+A project with no approved name and none waiting for review is refused with
+`502 app_name_required`, and nothing is charged. Codes under your own DLT header do not use the
+app name; codes abroad always do.
+
+### Instant approval through your domain
+
+Prove that you own your website's domain, and an app name that matches it needs no review. It
+is approved the moment you save it, and codes go to every number straight away.
+
+1. **Add your domain.** Under **Verified domains** on the project's **OTP** tab, add your
+   website's domain, for example `acmebooks.com`. Pasting a whole address works too:
+   `https://www.acmebooks.co.in/login` is kept as `acmebooks.co.in`.
+2. **Publish one TXT record at the domain itself.** At your DNS provider, add a TXT record with
+   the host `@` and the value the dashboard shows, which starts `tristack-verification=`.
+3. **Click Check now.** A new DNS record can take up to an hour to be seen.
+
+A domain you already verified for [Email](/cpaas/email/domains) counts at once, with no TXT
+record. Verified domains belong to the account, so every project in it can use them, up to 10.
+Hosting addresses such as `yourapp.vercel.app` or `yourapp.github.io` are refused: use a domain
+of your own.
+
+**What counts as a match.** Take the app name without its spaces, and the domain's own name (the
+part before `.com`, `.in`, `.co.in` and the like) without its hyphens. Capitals do not matter.
+The two must be the same. A subdomain changes nothing.
+
+| App name | Domain | Result |
+| --- | --- | --- |
+| Acmebooks | `acmebooks.com` | Approved at once |
+| Acme Books | `acmebooks.com` | Approved at once |
+| Acmebooks | `acme-books.in` | Approved at once |
+| Acmebooks Pro | `acmebooks.com` | Goes to review |
+
+A name of a bank, a payment app, a government body, a telecom or a large brand is refused
+whatever domain you own, a name containing one goes to review, and so does a name Tristack
+rejected before on any project in your account.
+
+### Identity check (KYC)
+
+Tristack also needs to know who is behind each account sending under its header, so every
+account that uses it goes through a short identity check.
+
+- **You have 30 days.** They start when the first app name in your account is approved. Until
+  then, and during them, nothing is limited.
+- **After that, 200 codes a day until the check is verified.** Codes under Tristack's header and
+  codes abroad are limited to 200 in any 24 hours, across all projects in the account. Codes
+  under your own DLT header are never limited by this. Past the limit a code by SMS is refused
+  with `502 kyc_daily_limit`, and nothing is charged.
+- **How to do it.** On the dashboard's **Profile** page, under Verification, open **Identity
+  check for SMS**. Enter your legal name, your PAN and, if you have one, your GSTIN. Without a
+  GSTIN, also enter the date printed on your PAN card. A person at Tristack checks these.
+- **What is kept.** No document images and no Aadhaar number. The date on the PAN is deleted as
+  soon as the check is decided. The [privacy policy](https://tristack.tech/privacy) says how
+  long the rest is kept.
+
+## Numbers in India and abroad
+
+`phone` takes a mobile number in any country, and its country code decides the route.
+
+**`+91` goes through an Indian operator under DLT**: your own header if the project has one,
+otherwise Tristack's. `+91 98765 43210`, `91-9876543210`, `09876543210` and `9876543210` are all
+read as the same number.
+
+**Every other country code goes abroad**, when the project's **International SMS** switch is on.
+Write the number with its country code, starting `+` or `00`. A bare ten-digit number starting
+with 6, 7, 8 or 9 is always read as Indian, so a number abroad written without its country code
+does not reach the person you meant.
+
+Only mobiles can receive a code. Landlines, and premium-rate, toll-free and shared-cost numbers,
+are refused with `400 invalid_recipient` before anything is charged.
+
+### Why International SMS is off by default
+
+Codes to numbers abroad are the usual target of SMS pumping: bots request codes to expensive
+numbers in other countries, and the sender pays for every one. A project that serves only India
+should not be exposed to that. So a number outside India on a project with the switch off is
+refused with `403 international_sms_disabled`, and costs nothing.
+
+### What is different abroad
+
+- **The text is fixed.** DLT is India's system, so neither your DLT template nor the Tristack
+  template you picked is used outside India. A number abroad receives Tristack's own message,
+  with your approved app name in it, which fits in a single SMS:
+
+  > 123456 is your YourApp verification code. It is valid for 10 minutes. Do not share it with anyone.
+
+  While a name waits for review, every number abroad is refused with `502 app_name_pending`,
+  because test numbers are Indian mobiles.
+- **The price depends on the country**, and can change from day to day. See
+  [SMS prices by country](/cpaas/sms/countries), or read
+  [`GET /v1/cpaas/otp/sms-countries`](/api-reference/cpaas/otp/sms-countries).
+- **A daily ceiling of its own.** 300 messages outside India per project in any 24 hours.
+  Past it, a code abroad is refused with `429 rate_limited`.
+- **Some countries are not reachable yet.** A country that needs a sender registration Tristack
+  has not made is refused with `403 sms_country_unavailable`.
+  [The list](/cpaas/sms/countries#countries-not-available-yet).
+- **A reply of STOP is honoured.** A recipient abroad who replied STOP to an earlier message is
+  refused with `502 recipient_opted_out`, and nothing is charged.
+- **While Tristack is not sending SMS outside India**, every number abroad is refused with
+  `503 international_sms_unavailable`, even with the switch on, and nothing is charged.
+  `available` on [`GET /v1/cpaas/otp/sms-countries`](/api-reference/cpaas/otp/sms-countries)
+  says which it is today.
+
+The code length, ten minutes, five attempts and the check are the same everywhere.
+
+## A code must fit the template
+
+A longer code makes a longer SMS, and every template and price assumes 6 digits. A code is
+refused with `400 code_too_long_for_template` when its message would need more SMS than with
+6 digits, before anything is charged, and its `error` names the longest length that fits.
+Lengths of 4 to 6 always fit. See
+[A code must fit the SMS template](/platform/projects-and-keys#a-code-must-fit-the-sms-template).
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Start a verification" icon="code" href="/api-reference/cpaas/otp/start">
+    Every field and every error code.
+  </Card>
+  <Card title="Using your own header" icon="id-badge" href="/cpaas/sms/dlt-setup">
+    Your own DLT registration, for recipients who must see your name as the sender.
+  </Card>
+  <Card title="SMS prices by country" icon="globe" href="/cpaas/sms/countries">
+    What a code costs in every country outside India.
+  </Card>
+  <Card title="OTP" icon="shield-halved" href="/cpaas/otp/index">
+    The other channels, and falling back between them with the same code.
+  </Card>
+</CardGroup>

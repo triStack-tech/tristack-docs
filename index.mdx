@@ -16,10 +16,10 @@ delivers messages to people. You can use one without ever touching the other.
   </Card>
 
   <Card title="Tristack CPaaS" icon="tower-broadcast" href="/cpaas/index" horizontal>
-    **Reach a person.** A set of channels sharing one key and one wallet: voice calls,
-    transactional email, and one-time codes by WhatsApp or SMS.
+    **Reach a person.** A set of channels sharing one key and one wallet: one-time codes by
+    SMS, WhatsApp, voice call or email, voice calls, transactional email, and your own SMS.
 
-    `POST /v1/cpaas/voice` · `POST /v1/cpaas/email`
+    `POST /v1/cpaas/otp` · `POST /v1/cpaas/voice` · `POST /v1/cpaas/email`
   </Card>
 </CardGroup>
 
@@ -33,8 +33,8 @@ name, still work unchanged: see [Tristack CPaaS](/cpaas/index).
 | --- | --- | --- | --- |
 | [Voice](/cpaas/voice/quickstart) | Available | `POST /v1/cpaas/voice` | Per character of speech |
 | [Email](/cpaas/email/quickstart) | Available | `POST /v1/cpaas/email` | Per recipient |
-| [WhatsApp](/cpaas/whatsapp/index) | Available | `POST /v1/cpaas/whatsapp/otp` | Per code sent |
-| [SMS](/cpaas/sms/index) | Early access | `POST /v1/cpaas/sms/otp` | Per code sent |
+| [OTP](/cpaas/otp/index): one-time codes by SMS, WhatsApp, voice call or email | Available. Codes by SMS in early access | `POST /v1/cpaas/otp` | Per code sent, by channel |
+| [SMS](/cpaas/sms/custom): your own text | Early access | `POST /v1/cpaas/sms/custom` | Per SMS part, per recipient |
 
 ## They are separate platforms, not halves of one
 

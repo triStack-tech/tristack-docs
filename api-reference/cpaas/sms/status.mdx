@@ -4,6 +4,12 @@ api: "GET https://api.tristack.tech/v1/cpaas/sms/otp/{id}"
 description: "What became of one message: the code's own status, and what the operator did with the SMS."
 ---
 
+<Warning>
+  **For integrations made before 4 December 2026.** Accounts created from that date use
+  [`POST /v1/cpaas/otp`](/api-reference/cpaas/otp/start); these endpoints answer
+  `403 legacy_code_api` for them. See [OTP](/cpaas/otp/index).
+</Warning>
+
 Free. Requires the `relay-sms:read` scope.
 
 Delivery is reported separately from the code's status because they answer different

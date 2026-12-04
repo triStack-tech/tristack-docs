@@ -3,7 +3,7 @@ title: "The platforms"
 description: "Manifold AI and the Tristack CPaaS channels on shared plumbing: what each one takes, returns and charges for, and why nothing passes between them."
 ---
 
-Manifold AI and the Tristack CPaaS channels (Voice, Email, WhatsApp and SMS) are separate.
+Manifold AI and the Tristack CPaaS channels (OTP, Voice, Email, WhatsApp and SMS) are separate.
 They share an account, a wallet and a key scheme, and nothing else. That shared plumbing is what
 makes them look like one product with several modes, so this page draws the line precisely.
 
@@ -13,20 +13,20 @@ codes, from the product's earlier name. Those stay exactly as they are, and so d
 
 ## Side by side
 
-| | Manifold AI | CPaaS Voice | CPaaS Email | CPaaS WhatsApp |
+| | Manifold AI | CPaaS Voice | CPaaS Email | CPaaS OTP |
 |---|---|---|---|---|
-| **Endpoint** | `POST /v1/manifold/messages` | `POST /v1/cpaas/voice` | `POST /v1/cpaas/email` | `POST /v1/cpaas/whatsapp/otp` |
-| **Catalog** | `GET /v1/manifold/models` | `GET /v1/cpaas/voice/voices` | `GET /v1/cpaas/email/domains` | None. Your own Meta number is the only sender |
-| **You send** | Messages, a model alias, `max_tokens` | Indian mobile numbers, and `text` or an `audioId` | A `from` at a verified domain, recipients, a subject and a body | One number. The code is ours to generate |
-| **You get** | Generated text, in the response or as SSE (or one image, as base64, from `POST /v1/manifold/images`) | `202` with a `jobId`, then per-call status | `202` with an `id`, the provider `messageId`, and what it cost | An `otp_…` id and `expiresAt`. **Never the code** |
-| **Timing** | Synchronous. The answer is the response | Asynchronous. Calls are dialed in the background, 3 at a time process-wide | Synchronous. The provider has accepted it by the time you get the id | Synchronous. Meta has accepted it by the time you get the id |
-| **JSON casing** | `snake_case` on the wire (`max_tokens`, `stop_sequences`) | `camelCase` on the wire (`audioId`, `callbackUrl`) | `camelCase` on the wire (`fromName`, `replyTo`) | `camelCase` on the wire (`to`, `id`, `code`) |
-| **Charged for** | Every token in and out, at the model's rate (embeddings at each embedding model's own rates: see [Embeddings](/manifold/embeddings); images per image generated: see [Images](/manifold/images)) | 3 paise per character of newly synthesized speech, charged once, plus 40 paise per started 30 seconds of each answered call | Every **recipient** (2.5 paise), counting `to`, `cc` and `bcc`, plus 2 paise per started MB of attachments above the first 100 KB, per recipient. The total is rounded up to whole paise | Every code **sent** (20 paise). Verifying is free. From your own number, Meta also bills you separately |
-| **Charged nothing for** | A request refused before the provider is called | A call nobody answers, and the recording on a send that replays one you already have | A message the provider refuses, and anything rejected before sending. A **bounce is not a refund**: the send happened | A resend inside the window, a send WhatsApp refuses, and every verification |
-| **One-time charge** | None | Rs 200 (20000 paise) the first time Voice is switched on for a project. It is not a phone number. A number of your own is separate and monthly: Rs 260 + Rs 46.80 GST | None. Enabling it and verifying domains are both free | None from us. From your own number, Meta bills you separately for WhatsApp messages |
-| **Project switch** | Manifold AI | Voice | Email | WhatsApp |
-| **Refused with, when off** | `403 manifold_disabled` | `403 relay_voice_disabled` | `403 relay_email_disabled` | `403 relay_whatsapp_disabled` |
-| **Identifiers** | `mfr_…` request id | `rvj_…` job id, `rvc_…` call id, `aud_…` recording id | `rle_…` send id | `otp_…` code id |
+| **Endpoint** | `POST /v1/manifold/messages` | `POST /v1/cpaas/voice` | `POST /v1/cpaas/email` | `POST /v1/cpaas/otp` |
+| **Catalog** | `GET /v1/manifold/models` | `GET /v1/cpaas/voice/voices` | `GET /v1/cpaas/email/domains` | `GET /v1/cpaas/otp/channels`: which channels the project can use |
+| **You send** | Messages, a model alias, `max_tokens` | Indian mobile numbers, and `text` or an `audioId` | A `from` at a verified domain, recipients, a subject and a body | One channel, and a phone number or an email address. The code is ours to generate |
+| **You get** | Generated text, in the response or as SSE (or one image, as base64, from `POST /v1/manifold/images`) | `202` with a `jobId`, then per-call status | `202` with an `id`, the provider `messageId`, and what it cost | A `ver_…` id and `expiresAt`. **Never the code** |
+| **Timing** | Synchronous. The answer is the response | Asynchronous. Calls are dialed in the background, 3 at a time process-wide | Synchronous. The provider has accepted it by the time you get the id | Synchronous. The channel has accepted it by the time you get the id |
+| **JSON casing** | `snake_case` on the wire (`max_tokens`, `stop_sequences`) | `camelCase` on the wire (`audioId`, `callbackUrl`) | `camelCase` on the wire (`fromName`, `replyTo`) | `camelCase` on the wire (`phone`, `codeLength`) |
+| **Charged for** | Every token in and out, at the model's rate (embeddings at each embedding model's own rates: see [Embeddings](/manifold/embeddings); images per image generated: see [Images](/manifold/images)) | 3 paise per character of newly synthesized speech, charged once, plus 40 paise per started 30 seconds of each answered call | Every **recipient** (2.5 paise), counting `to`, `cc` and `bcc`, plus 2 paise per started MB of attachments above the first 100 KB, per recipient. The total is rounded up to whole paise | Every **delivery**, at its channel's price: 40 paise by SMS in India, 20 by WhatsApp, 40 by voice call, 3 by email. Checking is free. On WhatsApp, Meta also bills you separately |
+| **Charged nothing for** | A request refused before the provider is called | A call nobody answers, and the recording on a send that replays one you already have | A message the provider refuses, and anything rejected before sending. A **bounce is not a refund**: the send happened | A repeat inside a minute, a delivery the channel refuses, and every check |
+| **One-time charge** | None | Rs 200 (20000 paise) the first time Voice is switched on for a project. It is not a phone number. A number of your own is separate and monthly: Rs 260 + Rs 46.80 GST | None. Enabling it and verifying domains are both free | None of its own. The voice channel needs Voice switched on |
+| **Project switch** | Manifold AI | Voice | Email | One per channel: SMS codes, WhatsApp, Voice, Email |
+| **Refused with, when off** | `403 manifold_disabled` | `403 relay_voice_disabled` | `403 relay_email_disabled` | `403 product_not_enabled`, for that channel only |
+| **Identifiers** | `mfr_…` request id | `rvj_…` job id, `rvc_…` call id, `aud_…` recording id | `rle_…` send id | `ver_…` verification id |
 
 <Warning>
   The casing difference is real and it bites, and it does **not** announce itself. Manifold

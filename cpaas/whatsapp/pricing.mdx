@@ -31,26 +31,27 @@ Charged on the **send**, never on the verify. The send is what we did work for; 
 person fumbling their code four times costs you nothing extra.
 
 The balance is held before anything reaches WhatsApp. If it cannot be covered you get
-`insufficient_balance` with the amount required, and nothing is sent.
+`402 insufficient_balance`, and nothing is sent.
 
 ## What is not charged
 
-- **A resend inside the resend window.** It returns the live code's `id` with
+- **A repeat inside a minute.** The same start, or `POST /v1/cpaas/otp/{id}/send` on WhatsApp
+  again, within a minute of the last delivery returns the live code's `id` with
   `costPaise: 0`, because nothing was sent, by us or by Meta. Asking for a different
   [code length](/platform/projects-and-keys#one-time-code-length) is a new code, and is
   charged.
 - **A send WhatsApp refused.** An unapproved template, an unreachable number or a token that
   no longer works: the hold is released whole and you pay nothing. This applies to every `502`
-  and `503` from this endpoint.
+  and `503` from [`POST /v1/cpaas/otp`](/api-reference/cpaas/otp/start).
 - **Verification, always.** However many attempts, up to the cap.
 - **A send refused by a rate limit.** Nothing is held, so nothing has to come back.
 
 ## Reading it back
 
 Each send carries `costPaise` in its own response, and the wallet ledger records the charge
-against the same `otp_…` id, so a line on an invoice can be traced to the exact request that
-made it. Each send is also a line on the **Usage** page and in `GET /api/v1/usage/events`, as
-product `relay_whatsapp` beside Manifold AI and the other channels, with the number it went to,
+against the same `ver_…` id, so a line on an invoice can be traced to the exact request that
+made it. Each delivery is also a line on the **Usage** page and in `GET /api/v1/usage/events`,
+as product `verify` beside Manifold AI and the other channels, with the number it went to,
 masked. The ledger and usage show the same charge; it is taken once.
 
 <Note>

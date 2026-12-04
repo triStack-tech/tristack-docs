@@ -211,7 +211,7 @@ When no recipient at all could be accepted or queued, the answer is an error rat
 | 402 | `insufficient_balance` | The wallet cannot cover the full price of every recipient. `requiredPaise` is what it needs | Top up, or send to fewer numbers. Nothing was sent |
 | 403 | `insufficient_scope` | The key has a scope list without `relay-sms:custom`. `requiredScope` names it | Create a key with `relay-sms:custom`. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
 | 403 | `relay_sms_custom_disabled` | Custom SMS is not switched on for this project | Turn it on, on the project's SMS tab in the dashboard. No new key needed |
-| 403 | `kyc_required` | The account's identity check (KYC) is not verified | Complete it on the dashboard's Profile page. [How](/cpaas/sms/index#identity-check-kyc) |
+| 403 | `kyc_required` | The account's identity check (KYC) is not verified | Complete it on the dashboard's Profile page. [How](/cpaas/otp/sms#identity-check-kyc) |
 | 403 | `custom_sms_paused` | Tristack has paused custom SMS for this account | [Contact support](/platform/support) |
 | 429 | `custom_sms_daily_limit` | The account would pass 1,000 recipients in India, or 100 abroad, today. `Retry-After` says how long until midnight in India | Wait for the next day, or send to fewer numbers. [Limits](/cpaas/sms/custom#limits) |
 | 502 | `dlt_content_rejected` | The network refused the content of the whole send | Usually a link or an unexpected character. Reword it |
