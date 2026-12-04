@@ -258,7 +258,7 @@ exists. When the mint is refused, nothing was created and nothing was charged:
 | `403` | `origin_not_allowed` | `origin` is not on the project's list, or is not a usable origin |
 | `403` | `account_owner_unverified` | The account owner's email is not verified yet |
 | `400` | `invalid_return_url` | Redirect mode with no `returnUrl`, or one that is not on `origin` |
-| `invalid_brand_logo` | `brandLogoUrl` was not an `https` URL | Serve the logo over `https`. A payment screen is the worst place for a mixed-content warning |
+| `400` | `invalid_brand_logo` | `brandLogoUrl` was not an absolute `https` URL. Serve the logo over `https`: a payment screen is the worst place for a mixed-content warning |
 | `400` | `below_minimum_topup` | A preset `amountPaise` under the account's minimum top-up, `minTopUpPaise` (Rs 100 unless the account has its own). `error` names the minimum and the body carries `minTopUpPaise` |
 | `503` | `razorpay_disabled` | Payments are not configured on this deployment |
 
