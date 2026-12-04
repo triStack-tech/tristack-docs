@@ -84,7 +84,8 @@ export TRISTACK_API_KEY="tsk_live_your_key_here"
 
   <Step title="Fund the wallet" icon="wallet">
     One prepaid wallet serves the whole account, Manifold AI and every CPaaS channel. Top up in the
-    dashboard through the checkout flow. The minimum top-up is 10000 paise (Rs 100). Your email
+    dashboard through the checkout flow. The minimum top-up is 10000 paise (Rs 100), unless your
+    account has its own minimum agreed with Tristack: `minTopUpPaise` below always says which. Your email
     has to be verified before you can sign in at all.
 
     Budget for the charges you are about to incur: Rs 200 for activation, 3 paise per
@@ -101,6 +102,7 @@ export TRISTACK_API_KEY="tsk_live_your_key_here"
     {
       "balancePaise": 50000,
       "minTopUpPaise": 10000,
+      "accountMinimum": null,
       "recentTopups": [
         { "id": "5c9b0f22-9d51-4a2e-9e4f-0d6f3a71b2c8", "amountPaise": 50000,
           "status": "Paid", "razorpayOrderId": "order_QxT8mJ2sV1kR7d",

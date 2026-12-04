@@ -33,6 +33,7 @@ Two fields ride along on specific failures:
 | `availablePaise`, `heldPaise` | `402 insufficient_balance`. `heldPaise` is what other in-flight requests have reserved, so you can tell an empty wallet from a fully reserved one |
 | `partial_output` fields | `422 output_truncated` carries `content`, `usage` and `cost` alongside the error |
 | `fields` | Validation failures, as an object keyed by field name with a sentence each |
+| `minTopUpPaise` | `400 below_minimum_topup`, holding the account's minimum top-up in paise, GST included, so a client can pre-fill the amount |
 | `retry_after_seconds` | `429 model_busy`, holding the seconds until the image model's next slot, as the `Retry-After` header does |
 
 ## What each status means here
@@ -229,7 +230,8 @@ Two fields ride along on specific failures:
   - `email_unverified` (403): the email address is not verified yet. Signing in and every
     signed-in request answer this until it is. Open the link in the email, or ask for a new
     one on the sign-in page.
-  - `below_minimum_topup` (400): the minimum is Rs 100 (`10000` paise).
+  - `below_minimum_topup` (400): the amount is below the account's minimum top-up, Rs 100
+    unless the account has its own. See [Wallet and top-up codes](#wallet-and-top-up-codes).
   - `razorpay_disabled` (503): payments are not configured on this deployment.
   - `invalid_range` (400): `from` is later than `to` on the usage endpoint.
   - `invalid_status` (400): the usage `status` filter is not one of `all`, `succeeded`,
@@ -255,6 +257,7 @@ payment is judged against. Same envelope, same rule about `code`.
 | `wallet_topup_disabled` | 403 | Embedded top-up | The project's **allow this project's keys to open the top-up window** switch is off. Refused before any session exists | Turn it on in the project's settings. It applies to the next mint, with no new key |
 | `origin_not_allowed` | 403 | Embedded top-up | The `origin` you sent is not on the project's allowed-origins list, or is not a usable origin at all. Both answer identically | Add the exact origin (scheme, host and port, no path) in the project's settings. The usual cause is a forgotten entry, not a typo in the code |
 | `account_owner_unverified` | 403 | Embedded top-up | The account owner's email address is not verified. The key itself is now refused first with `email_unverified`, so this is a second check you should not see | Verify the owner's address from the link in the email, then mint again |
+| `below_minimum_topup` | 400 | Any top-up | The amount is below the account's minimum top-up: Rs 100, or the account's own minimum when it has one agreed with Tristack. Refused before any payment starts, on the dashboard, when minting a window with a preset `amountPaise`, when the payer places the order in the hosted window, and when setting up, changing or switching on automatic top-ups. `error` names the minimum (`Your account's minimum top-up is ₹5,000 + GST (₹5,900).`, or `The minimum top-up is Rs. 100.`) and `minTopUpPaise` carries it | Pay at least `minTopUpPaise`. Read it from `GET /v1/wallet` rather than hard-coding Rs 100. A window minted before the minimum was set cannot be paid: mint a fresh one |
 | `invalid_return_url` | 400 | Embedded top-up | Redirect mode with no `returnUrl`, or one that does not sit on `origin` | Send a `returnUrl` on the same origin. The binding is what stops it becoming an open redirect wearing a Tristack address |
 | `topup_session_invalid` | 401 | Hosted window | The permit is missing, unknown, or not one of ours | Mint a fresh session from your backend. Never retry the same URL |
 | `topup_session_expired` | 410 | Hosted window | Fifteen minutes passed with no payment, or a paid window sat open past its confirmation grace | Mint a fresh session |

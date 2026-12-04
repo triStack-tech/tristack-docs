@@ -41,7 +41,7 @@ Top-ups go through the checkout flow in the dashboard.
 
 | Rule | Value |
 |---|---|
-| Minimum top-up | `10000` paise (Rs 100) |
+| Minimum top-up | `minTopUpPaise`: `10000` paise (Rs 100), unless your account has its own minimum agreed with Tristack |
 | Below that | `400 below_minimum_topup` |
 | Email not verified | `403 email_unverified` |
 | Payments not configured on the deployment | `503 razorpay_disabled` |
@@ -57,6 +57,7 @@ curl https://api.tristack.tech/api/v1/wallet \
 {
   "balancePaise": 9997,
   "minTopUpPaise": 10000,
+  "accountMinimum": null,
   "recentTopups": [
     { "id": "…", "amountPaise": 10000, "status": "Paid",
       "razorpayOrderId": "order_…", "invoiceUrl": null,
@@ -68,6 +69,50 @@ curl https://api.tristack.tech/api/v1/wallet \
 `status` is `Pending` until the payment is confirmed, then `Paid`. Confirmation is
 idempotent: the browser callback and the payment webhook can both arrive, and the money is
 credited once.
+
+### The minimum top-up
+
+`minTopUpPaise` is the smallest top-up your account may make, GST included. It is `10000`
+(Rs 100) unless your account has its own minimum top-up agreed with Tristack, in which case it
+is that minimum. Always read it rather than hard-coding Rs 100.
+
+When your account has its own minimum, the same response carries it as `accountMinimum`
+(`null` for an account without one):
+
+```json
+{
+  "balancePaise": 412000,
+  "minTopUpPaise": 590000,
+  "accountMinimum": {
+    "paidPaise": 590000,
+    "beforeGstPaise": 500000,
+    "endsAt": null
+  },
+  "recentTopups": [ … ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `paidPaise` | What a top-up must at least be, GST included. The same figure as `minTopUpPaise` |
+| `beforeGstPaise` | The same minimum before GST, as it was agreed: Rs 5,000 + GST here |
+| `endsAt` | When the minimum stops applying, or `null` if it has no end date |
+
+Every way of adding money checks it before any payment starts: the dashboard's Wallet page,
+[the embedded top-up window](/platform/embedded-topup) and [automatic top-ups](/platform/auto-topup).
+A smaller amount answers `400 below_minimum_topup`, whose `error` names the minimum and whose
+`minTopUpPaise` carries it, so a client can pre-fill the amount:
+
+```json
+{
+  "error": "Your account's minimum top-up is ₹5,000 + GST (₹5,900).",
+  "code": "below_minimum_topup",
+  "minTopUpPaise": 590000
+}
+```
+
+Without an account minimum the sentence is `The minimum top-up is Rs. 100.` A payment made
+before a minimum was set is credited in full.
 
 ## Hold, then settle
 
@@ -324,11 +369,10 @@ is the **Find sends to a number or email** box, and the **To** column shows `to`
 `tristack usage events --recipient +919876543210`.
 
 A WhatsApp row (`relay_whatsapp`) is one code sent, its `eventId` the send's `otp_…` id. Its
-`status` is the message's delivery: `pending` once WhatsApp accepted it, `delivered` when
-WhatsApp reported it delivered or read, or when its code was verified, and `failed` when
-WhatsApp reported it failed, with WhatsApp's reason in `errorCode`. Only codes from Tristack's
-WhatsApp number are reported on by WhatsApp; a code from your own number turns `delivered` once
-it is verified. A failed delivery keeps its charge, and filtering on `failed` lists it.
+`status` is the message's delivery: `pending` once WhatsApp accepted it, and `delivered` once
+its code is verified. Codes go out from your own WhatsApp Business number, whose delivery
+reports go to you rather than to Tristack, so a code that is never verified stays `pending`.
+A sent code keeps its charge whatever became of it.
 
 ## Other ways to add money
 

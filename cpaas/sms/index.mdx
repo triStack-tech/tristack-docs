@@ -339,7 +339,7 @@ the switch off answers `403 international_sms_disabled`, and costs nothing.
 - **The sender depends on the country.** The recipient sees a shared sender that the networks
   in that country accept, not a header, so `header` in the response is `null`.
 - **The price depends on the country.** Each country has its own price per message, which
-  moves with the rupee. See [SMS prices by country](/cpaas/sms/countries).
+  can change from day to day. See [SMS prices by country](/cpaas/sms/countries).
 - **No delivery reports yet.** `delivery.status` for a number abroad reads `unknown`. The
   code's own status (`pending`, `verified`, `expired`) works exactly as in India.
 - **A daily ceiling of its own.** 300 messages outside India per project in any 24 hours, on
