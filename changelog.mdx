@@ -110,27 +110,15 @@ live.
 
 </Update>
 
-<Update label="2026-11-30" description="WhatsApp codes with no Meta setup">
+<Update label="2026-11-30" description="WhatsApp delivery states">
 
-  **WhatsApp codes can now go out from Tristack's WhatsApp number**, so a project needs nothing
-  from Meta to send them. The recipient sees Tristack as the sender. Connecting your own
-  WhatsApp Business number on the project's WhatsApp tab is now optional: once saved, it is
-  always used, and codes go out under your own name as before.
+  **Delivery states for WhatsApp codes.** `relay_whatsapp` rows on the Usage page and in
+  `GET /api/v1/usage/events` now say `pending` or `delivered` instead of always `sent`. A code
+  turns `delivered` once it is verified.
 
-  - **Indian numbers only** from Tristack's number: any other answers
-    `400 whatsapp_tristack_india_only` before anything is charged. Your own number still reaches
-    any country.
-  - **A daily limit** on Tristack's number: 20 codes in any 24 hours per account until its
-    identity check (KYC) is verified, 500 after, answered `429 kyc_daily_limit` or
-    `daily_send_limit` before anything is charged. Your own number is not counted.
-  - **The same price**, 20 paise per code, from either number. From Tristack's number Meta does
-    not bill you.
-  - **Delivery states.** `relay_whatsapp` rows on the Usage page and in
-    `GET /api/v1/usage/events` now say `pending`, `delivered` or `failed` instead of always
-    `sent`. Codes from Tristack's number follow WhatsApp's own reports; any code turns
-    `delivered` once it is verified.
-  - **New codes:** `whatsapp_sender_restricted` (your own number restricted by Meta), and
-    `recipient_rate_limited` now also answers WhatsApp limiting messages to one recipient.
+  **New codes:** `whatsapp_sender_restricted` (your WhatsApp number or its business account
+  restricted by Meta), and `recipient_rate_limited` now also answers WhatsApp limiting messages
+  to one recipient.
 
   See [WhatsApp](/cpaas/whatsapp/index).
 
