@@ -58,8 +58,14 @@ Secret.
     To change it, connect again with the new one.
   </Step>
 
+  <Step title="Tristack checks the number with Meta">
+    Tristack first checks, with your own access token, that Meta accepts it for this number. If
+    Meta refuses it, nothing is connected and the card says so: check the token on the
+    **WhatsApp** tab, as in [Setting up with Meta](/cpaas/whatsapp/meta-setup), then connect again.
+  </Step>
+
   <Step title="Tristack asks Meta to send that number's messages here">
-    With your own access token, Tristack asks Meta to send the messages of **that one number**
+    With the same token, Tristack asks Meta to send the messages of **that one number**
     to your project. Nothing else in your Meta app changes. Meta checks the address while you
     wait, and the card shows **Connected**.
   </Step>
@@ -142,10 +148,13 @@ So that one sender, or a flood, cannot fill your inbox:
 | --- | --- |
 | From one number | 30 messages an hour |
 | From everyone together, per project | 600 messages an hour |
+| Every project of your account together | 1,000 messages an hour |
+| Every project of your account together, per day | 2,000 messages a day, or 20,000 a day once your account's identity check ([KYC](/cpaas/sms/index#identity-check-kyc)) is verified |
 
 Past a limit, a message is not stored. For a while the conversation still shows that someone
 wrote, and when, as "[Message not stored: too many messages this hour]"; in a much larger flood
-nothing more is kept until the hour has passed. Very large files, or more files in a day than a
+nothing more is kept until the hour has passed. Past your account's hourly or daily limit,
+messages are not kept at all until the hour or the day has passed. Very large files, or more files in a day than a
 project's daily allowance, are not kept either: the message shows that a file was sent.
 
 ## Delivery statuses for your codes
