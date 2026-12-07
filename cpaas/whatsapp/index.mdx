@@ -25,7 +25,7 @@ WhatsApp number, so connecting yours is the first step.
 | The recipient sees | Your business name, as Meta approved it |
 | Numbers it reaches | Any country Meta reaches |
 | Who bills you | Tristack per code, and Meta separately for the messages |
-| Delivery status on the Usage page | Delivered once the code is verified |
+| Delivery status on the Usage page | Delivered once the code is verified, or as WhatsApp reports it with the [inbox](/cpaas/whatsapp/inbox) connected |
 
 Meta fixes the text of every code message: "**123456** is your verification code.", with an
 optional "For your security, do not share this code." and "This code expires in 10 minutes."
@@ -101,7 +101,8 @@ templates, which take codes of up to 15 characters.
 Every send that is charged is a line on the dashboard's **Usage** page and in
 `GET /api/v1/usage/events`, as product `relay_whatsapp`: its `id`, the project, the cost, the
 number it went to, masked (`+91 98•••••321`, or `null` for a send made before 23 Nov 2026), and
-its delivery: `pending`, `delivered` or `failed`. A code turns `delivered` once it is verified.
+its delivery: `pending`, `delivered` or `failed`. A code turns `delivered` once it is verified,
+or sooner as WhatsApp reports it when the [inbox](/cpaas/whatsapp/inbox) is connected.
 Find every code sent to one number with `recipient`. See
 [Where a one-time code went](/platform/wallet#where-a-one-time-code-went).
 
@@ -189,8 +190,9 @@ Not oversights, and each is a deliberate line:
 - **No conversations, bots or flows.** One-time codes only.
 - **No non-OTP messaging.** Marketing and utility templates are not sent through this.
 - **No template creation.** Yours to submit and yours to own.
-- **No media, no inbound messages, no webhooks to you.** Delivery states are on the Usage page
-  and in `GET /api/v1/usage/events`.
+- **No media and no webhooks to you.** Delivery states are on the Usage page and in
+  `GET /api/v1/usage/events`. Messages people send to your number can go to the dashboard's
+  [WhatsApp inbox](/cpaas/whatsapp/inbox), not to the API.
 - **No SMS fallback.** Nothing is retried over SMS. When WhatsApp refuses the number at send
   time, the call answers `502 whatsapp_recipient_unreachable` and nothing is charged; what to
   do next is yours to decide.
