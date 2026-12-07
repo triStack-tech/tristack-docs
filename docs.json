@@ -101,6 +101,7 @@
                 "pages": [
                   "cpaas/whatsapp/index",
                   "cpaas/whatsapp/meta-setup",
+                  "cpaas/whatsapp/inbox",
                   "cpaas/whatsapp/pricing"
                 ]
               },

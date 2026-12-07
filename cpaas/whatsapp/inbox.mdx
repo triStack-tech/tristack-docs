@@ -1,0 +1,180 @@
+---
+title: "WhatsApp inbox"
+description: "Read and answer the messages people send to your own WhatsApp Business number, in your Tristack project. Included with WhatsApp codes, and it brings real delivery statuses for the codes that number sends."
+icon: "inbox"
+---
+
+The WhatsApp inbox puts the messages people send to **your own WhatsApp Business number** into
+your Tristack project. You read them in the dashboard and answer them from the same number, under
+your business name, as text. It is included with WhatsApp codes.
+
+| | |
+| --- | --- |
+| What you receive | Text, photos, voice notes, videos, documents and stickers. Other kinds of message (a location, a contact card) show as a short note saying what was sent |
+| How you reply | Text, up to 4,096 characters, from your own number |
+| When you can reply | Within 24 hours of the person's last message: WhatsApp's own rule |
+| Who sees it | You, in the project's dashboard. Tristack staff cannot read your conversations |
+| How long it is kept | 90 days, then deleted. You can delete a conversation sooner |
+| Price | Included with WhatsApp codes |
+
+Connecting the inbox also gives you WhatsApp's own delivery reports for the codes your number
+sends. See [Delivery statuses for your codes](#delivery-statuses-for-your-codes).
+
+## Before you start
+
+Your own WhatsApp Business number must already be connected on the project's **WhatsApp** tab,
+under **CPaaS**, with the five values from [Setting up with Meta](/cpaas/whatsapp/meta-setup).
+The inbox uses that same number and access token; there is nothing new to set up in WhatsApp
+Manager.
+
+You also need access to the Meta app your access token was generated for, to copy its App
+Secret.
+
+<Warning>
+  **If your own system already receives this number's messages** (a chatbot, a CRM, your own
+  webhook), it stops receiving them while the inbox is connected: WhatsApp sends each message to
+  one place, and that is now Tristack. Messages for your app's other numbers are not affected
+  when the connection is made automatically (below). Do not connect a number whose messages your
+  own system depends on.
+</Warning>
+
+## Connecting
+
+<Steps>
+  <Step title="Copy your App Secret">
+    On [developers.facebook.com](https://developers.facebook.com/apps/), open the app your
+    access token was generated for, then **App settings → Basic**. Next to **App secret**,
+    choose **Show** and copy it. It is 32 characters of letters and digits.
+
+    Not the **App ID** above it, and not the access token. WhatsApp signs every message it sends
+    with this secret, and Tristack keeps only messages whose signature matches it.
+  </Step>
+
+  <Step title="Connect the inbox">
+    In the dashboard, open the project's **WhatsApp** tab, find the **Inbox** card, paste the
+    App Secret and choose **Connect**.
+
+    The App Secret is stored encrypted and is never shown back to you, like your access token.
+    To change it, connect again with the new one.
+  </Step>
+
+  <Step title="Tristack asks Meta to send that number's messages here">
+    With your own access token, Tristack asks Meta to send the messages of **that one number**
+    to your project. Nothing else in your Meta app changes. Meta checks the address while you
+    wait, and the card shows **Connected**.
+  </Step>
+</Steps>
+
+### If Meta asks for manual steps
+
+Sometimes Meta does not let an app's token make that change, for example when the token lacks a
+permission. The card then shows a **Callback URL** and a **Verify token** for this project, and
+waits for you to enter them in Meta:
+
+<Steps>
+  <Step title="Open your app's WhatsApp configuration">
+    On [developers.facebook.com](https://developers.facebook.com/apps/), open the same app, then
+    **WhatsApp → Configuration**.
+  </Step>
+
+  <Step title="Enter the callback URL and verify token">
+    Under **Webhook**, choose **Edit**, paste the **Callback URL** and **Verify token** exactly
+    as the dashboard shows them, and choose **Verify and save**. Meta checks the address at once.
+  </Step>
+
+  <Step title="Subscribe the messages field">
+    Under **Webhook fields**, subscribe to **messages**. Without it Meta sends nothing.
+  </Step>
+</Steps>
+
+The card shows **Connected** once Meta has checked the address.
+
+<Note>
+  This way changes the webhook of your **whole Meta app**, so every number in it now sends its
+  messages to this project, and only the connected number's messages are kept. If your app
+  serves other numbers, give the inbox a number in an app of its own.
+</Note>
+
+### What the card can say
+
+| The card says | What it means | What to do |
+| --- | --- | --- |
+| Not connected | No inbox for this project | Connect it |
+| Waiting for Meta | Tristack is ready, Meta has not checked the address yet | Finish the manual steps above |
+| Connected | Messages arrive | Nothing |
+| The App Secret does not match | Messages are arriving with a signature that does not match the secret you entered, so none are kept | Copy the App Secret again, from the app your access token belongs to, and connect again |
+
+## The inbox
+
+Open it from the **Inbox** card, or from the unanswered count on the **WhatsApp** tab. There is
+one conversation per number that wrote to you, newest first, with an **Unanswered** filter. A
+conversation shows the messages in order, with photos, voice notes and videos playable and
+documents to download.
+
+You can reply until 24 hours after the person's last message; the conversation says until when.
+After that WhatsApp allows only an approved template, which the inbox does not send, so the reply
+box closes until they write again. Each reply shows its status as WhatsApp reports it: sent,
+delivered, read or failed.
+
+The account owner is told of a new message in the dashboard's Notifications and by email. The
+email names the project and the last four digits of the sender's number, never what they wrote,
+and comes at most ten times an hour however many messages arrive. An account without a verified
+email address gets the dashboard notice only.
+
+## What is stored, and for how long
+
+For each conversation: the sender's number and WhatsApp profile name, each message's text or
+caption, the files they sent, your replies and their delivery statuses.
+
+**Kept 90 days**, then deleted, files included. To delete a conversation sooner, open it and
+delete it: its messages and files go at once. Disconnecting the inbox does not delete
+conversations; they stay readable until their 90 days are up.
+
+Tristack keeps these messages for you, to show them to you, and for nothing else. **Tristack
+staff cannot read your conversations**: nothing in our own tools shows a conversation, a number,
+a message or a file of yours. See the [Privacy Policy](https://tristack.tech/privacy).
+
+## Message limits
+
+So that one sender, or a flood, cannot fill your inbox:
+
+| Limit | |
+| --- | --- |
+| From one number | 30 messages an hour |
+| From everyone together, per project | 600 messages an hour |
+
+Past a limit, a message is not stored. For a while the conversation still shows that someone
+wrote, and when, as "[Message not stored: too many messages this hour]"; in a much larger flood
+nothing more is kept until the hour has passed. Very large files, or more files in a day than a
+project's daily allowance, are not kept either: the message shows that a file was sent.
+
+## Delivery statuses for your codes
+
+Without the inbox, WhatsApp reports delivery only to your own Meta app, so a code from your
+number shows **Delivered** on the Usage page only once it is verified.
+
+With the inbox connected, WhatsApp's reports for that number reach Tristack. Every code sent from
+it, through the [WhatsApp API](/cpaas/whatsapp/index) or the [OTP API](/cpaas/otp/index)'s WhatsApp channel, shows:
+
+| Status | When |
+| --- | --- |
+| `pending` | Sent, and WhatsApp has not reported yet |
+| `delivered` | WhatsApp delivered it to the person's phone, or they read it |
+| `failed` | WhatsApp could not deliver it, with WhatsApp's reason |
+
+They appear on the dashboard's **Usage** page and in `GET /api/v1/usage/events`. See
+[Where a one-time code went](/platform/wallet#where-a-one-time-code-went).
+
+## Disconnecting
+
+On the **Inbox** card, choose **Disconnect**. New messages stop arriving in Tristack, and the
+conversations you have stay until their 90 days are up.
+
+- **Connected automatically:** Tristack asks Meta to send the number's messages back to your
+  app's own webhook, as before.
+- **Connected by the manual steps:** change your app's webhook in **WhatsApp → Configuration**
+  back to your own address yourself; until you do, Meta keeps sending to Tristack, and nothing is
+  kept.
+
+Removing the project's WhatsApp number from the **WhatsApp** tab disconnects the inbox first, the
+same way.
