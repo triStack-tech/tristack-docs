@@ -14,6 +14,14 @@ live.
 
 <Update label="2026-12-13" description="Ergo 1.0, prompt caching on /v1/chat/completions">
 
+  **`Retry-After` on `429 provider_throttled`.** Chat, the OpenAI-compatible route and
+  embeddings now say how many seconds to wait when the model is at capacity. Embeddings document
+  each model's per-minute capacity. [Throughput](/manifold/embeddings#throughput)
+
+  **`ergo-1-0` cache points.** A `cache_control` on a tool, in an assistant turn or on a
+  `tool_result` is left out instead of failing the request, so a marked tool loop on `ergo-1-0`
+  runs. [Ergo caches every prompt](/manifold/prompt-caching#ergo-caches-every-prompt)
+
   **Prompt caching on `/v1/chat/completions`.** `cache_control` is accepted at the top level, on
   a message, on a content part or on a tool, with the same rules and prices as on
   `/v1/manifold/messages`. A top-level `{"type": "ephemeral"}` caches the tools and system prompt,

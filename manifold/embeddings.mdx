@@ -96,6 +96,23 @@ one that meters, which is why it is the sensible default.
 Both are refused with `input_too_large` before anything is charged. Some models have their own
 shorter input limit, which is refused the same way.
 
+### Throughput
+
+There is no per-key limit on embeddings. Each model has a per-minute capacity shared across the
+platform, and a request beyond it answers `429 provider_throttled` with a `Retry-After` header in
+seconds.
+
+| Model | Capacity | Inputs per model call |
+|---|---|---|
+| `titan-embed-2` | 60 model calls a minute | 1 |
+| `embed-multilingual-3`, `embed-english-3` | 20 model calls a minute | up to 96 |
+
+`titan-embed-2` embeds one input per model call, so a request with more than about 60 inputs can
+be throttled part way; the inputs already embedded are charged, as for any
+[partial batch](/api-reference/manifold/embeddings#errors). For bulk work, send
+`embed-multilingual-3` or `embed-english-3` requests of 96 inputs each (about 1,900 inputs a
+minute).
+
 ## Video and audio
 
 These are not request-and-reply. Submit a job:
@@ -159,6 +176,7 @@ scopes at all can do everything, as always.
 |---|---|
 | `invalid_input` | `input` is missing, empty, or not a string or array |
 | `input_too_large` | Beyond the input count, size, or the model's own limit |
+| `provider_throttled` | The model is at its per-minute capacity; retry after `Retry-After` seconds |
 | `unsupported_input_modality` | Video or audio sent to the synchronous route; use a job |
 | `model_kind_mismatch` | An embedding model sent to `/v1/manifold/messages` or `/v1/manifold/images`, or a chat or image model sent here |
 | `embedding_job_not_found` | No such job, or it belongs to another project |
