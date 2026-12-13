@@ -328,9 +328,11 @@ Its `product=` filter takes exactly these values:
 | `manifold_images` | Manifold AI image generation, counted in images, reported apart from chat and embeddings |
 | `relay_voice` | Voice, counted in calls placed |
 | `relay_email` | Email, counted in recipients |
-| `relay_sms` | SMS, counted in messages sent |
-| `relay_whatsapp` | WhatsApp, counted in messages sent, one per code |
-| `verify` | Verify, counted in deliveries, one per channel a code was sent on |
+| `otp` | Every one-time code, on every address |
+| `otp.sms`, `otp.whatsapp`, `otp.voice`, `otp.email` | One OTP channel, on every address |
+| `relay_sms` | OTP by SMS sent on the older `POST /v1/cpaas/sms/otp`, counted in messages sent |
+| `relay_whatsapp` | OTP by WhatsApp sent on the older `POST /v1/cpaas/whatsapp/otp`, one per code |
+| `verify` | OTP sent on `POST /v1/cpaas/otp`, counted in deliveries, one per channel a code was sent on |
 | `all`, or no `product` | Every product |
 
 Case and surrounding spaces are ignored. A value not on this list is not an error: it
