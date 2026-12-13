@@ -12,6 +12,28 @@ live.
   recognise.
 </Info>
 
+<Update label="2026-12-13" description="Ergo 1.0, and prompt_tokens counts cached input">
+
+  **Ergo 1.0 is in the catalog** as `ergo-1-0`: text and tool calls on `/v1/manifold/messages`
+  and `/v1/chat/completions`, reached through a worldwide route, so a request may be processed
+  outside India ([where your input is processed](/manifold/models#where-your-input-is-processed)).
+  It drops `temperature` and `top_p` (named in `X-Tristack-Ignored-Fields`), refuses
+  `stop_sequences` (`stop` on the OpenAI-compatible route) with
+  `400 stop_sequences_not_supported`, and caches every prompt by itself; a one-hour cache point
+  answers `400 cache_ttl_not_supported`. [Ergo caches every prompt](/manifold/prompt-caching#ergo-caches-every-prompt)
+
+  **`capabilities` adds `stopSequences` and `oneHourCache`** on every text model in
+  `GET /v1/manifold/models`, so a client can tell before it calls which models refuse a stop
+  sequence or a one-hour cache point. [The models endpoint](/api-reference/manifold/models)
+
+  **`prompt_tokens` counts cached input** on `/v1/chat/completions`, and
+  `usage.prompt_tokens_details.cached_tokens` says how much was read from the cache. Until now
+  tokens read from or written to the prompt cache were left out of `prompt_tokens`, so
+  `ergo-1-0` showed a few tokens for a long prompt. What you were charged always covered the
+  whole prompt. [The response](/manifold/openai-compatible)
+
+</Update>
+
 <Update label="2026-12-04" description="Minimum top-up per account, WhatsApp sender, prices with GST">
 
   **The minimum top-up can be your account's own.** It is Rs 100 unless your account has its own
