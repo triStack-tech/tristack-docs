@@ -326,6 +326,8 @@ window.addEventListener("message", (event) => {
   The balance in paise as Tristack read it when the message was sent, or null if the payment
   never got far enough to read one. On `pending` it is the balance **before** the credit
   settles, so treat it as stale.
+  On an account with a [credit limit](/platform/wallet#credit-limit), it can be below zero while
+  a debt remains after the top-up.
 </ResponseField>
 
 <ResponseField name="message" type="string">
@@ -412,7 +414,8 @@ curl https://api.tristack.tech/v1/wallet \
 
 <ResponseField name="balancePaise" type="integer">
   The whole account's balance in paise. Rs 475 is `47500`. Every amount on this API is an
-  integer in paise, in both directions.
+  integer in paise, in both directions. On an account with a [credit limit](/platform/wallet#credit-limit),
+  it can be below zero: money owed.
 </ResponseField>
 
 <ResponseField name="minTopUpPaise" type="integer">

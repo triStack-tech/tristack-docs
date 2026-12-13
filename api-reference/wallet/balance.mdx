@@ -21,6 +21,7 @@ curl https://api.tristack.tech/v1/wallet \
 ```json 200 OK
 {
   "balancePaise": 4820,
+  "creditLimitPaise": 0,
   "minTopUpPaise": 10000,
   "lowBalance": true,
   "autoTopUpThresholdPaise": 20000,
@@ -44,6 +45,14 @@ is `10000`, so the account above holds Rs 48.20 against a Rs 200 refill threshol
   Money already reserved by a hold is not in this figure: a hold subtracts from the balance
   when it is taken and is handed back at settlement, so what you read is what a new request
   can actually draw on.
+
+  On an account with a [credit limit](/platform/wallet#credit-limit), it can be below zero: a
+  negative figure is money owed, and a new request can draw on `balancePaise + creditLimitPaise`.
+</ResponseField>
+
+<ResponseField name="creditLimitPaise" type="integer">
+  How far below zero usage may take the wallet now, in paise. `0` on an account without a credit
+  limit, and `0` once a limit has ended.
 </ResponseField>
 
 <ResponseField name="minTopUpPaise" type="integer">
@@ -112,6 +121,7 @@ floor it should be measured against is the minimum top-up again.
 ```json 200 OK, no automatic top-up on the account
 {
   "balancePaise": 4820,
+  "creditLimitPaise": 0,
   "minTopUpPaise": 10000,
   "lowBalance": true,
   "autoTopUpThresholdPaise": null,
