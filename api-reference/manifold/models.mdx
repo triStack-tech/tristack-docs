@@ -148,6 +148,13 @@ The real response lists every model the key may call, which is dozens of rows.
       ask support rather than assuming.
     </ResponseField>
 
+    <ResponseField name="maxInputChars" type="number">
+      The most characters (Unicode code points) one text input may hold on an embedding model:
+      `2048` on `embed-english-3` and `embed-multilingual-3`. `0` where the model sets no
+      character limit of its own. A longer input answers `400 input_too_large` before anything is
+      charged, unless the request sends `truncate`.
+    </ResponseField>
+
     <ResponseField name="residency" type="string">
       Where inference is processed: `india`, `outside_india`, or `varies`.
 

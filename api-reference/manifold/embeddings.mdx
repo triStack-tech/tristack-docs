@@ -61,6 +61,7 @@ for item in reply.json()["embeddings"]:
 | `input` | string or array | yes | A bare string, an array of strings, or an array of typed blocks. Max 2048 items, 8 MB total. |
 | `input_type` | string | no | `search_document` or `search_query`, for models that distinguish them. Ignored, visibly, by models that do not. |
 | `dimensions` | integer | no | Requested vector length, for models that support more than one. |
+| `truncate` | string | no | `NONE` (default), `END` or `START`: what to do with a text over the model's character limit (`maxInputChars` on [GET /v1/manifold/models](/api-reference/manifold/models)) or token limit. `END` keeps the first characters, `START` the last. With `NONE`, an input over the character limit answers `400 input_too_large`. |
 
 An image block:
 
@@ -179,7 +180,7 @@ declared duration only sizes the hold, so understating it does not reduce the bi
 | Status | Code | Meaning |
 |---|---|---|
 | 400 | `invalid_input` | `input` is missing, empty, or not a string or array |
-| 400 | `input_too_large` | Beyond 2048 inputs, 8 MB, or the model's own input limit |
+| 400 | `input_too_large` | Beyond 2048 inputs, 8 MB, or the model's own input limit (2048 characters per input on `embed-english-3` and `embed-multilingual-3`; send `truncate` to cut instead) |
 | 400 | `unsupported_input_modality` | Video or audio sent to the synchronous route |
 | 400 | `model_kind_mismatch` | An embedding model sent to `/v1/manifold/messages` or `/v1/manifold/images`, or a chat or image model sent here |
 | 400 | `unknown_model` | No such alias, or one your key cannot call |

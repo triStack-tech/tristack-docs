@@ -20,6 +20,12 @@ live.
   burst above that waits up to 10 seconds instead of being refused. Accounts without a verified
   check keep their limits. [Limits](/cpaas/sms/index#limits)
 
+  **Embedding character limits.** `GET /v1/manifold/models` adds `maxInputChars` (2048 on
+  `embed-english-3` and `embed-multilingual-3`, 0 elsewhere). A longer input now answers
+  `400 input_too_large` before anything is charged, instead of `provider_rejected`, and a new
+  optional `truncate` (`NONE`, `END` or `START`) on `/v1/manifold/embeddings` and
+  `/v1/embeddings` cuts it instead. [Limits](/manifold/embeddings#limits)
+
   **`Retry-After` on `429 provider_throttled`.** Chat, the OpenAI-compatible route and
   embeddings now say how many seconds to wait when the model is at capacity. Embeddings document
   each model's per-minute capacity. [Throughput](/manifold/embeddings#throughput)
