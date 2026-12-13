@@ -187,6 +187,7 @@ declared duration only sizes the hold, so understating it does not reduce the bi
 | 403 | `insufficient_scope` | The key lacks `manifold:embed` |
 | 403 | `model_not_allowed` | The project's allowlist does not carry this alias |
 | 404 | `embedding_job_not_found` | No such job, or it belongs to another project |
+| 429 | `provider_throttled` | The model is at its per-minute capacity. Wait the seconds in the `Retry-After` header, then retry. See [Throughput](/manifold/embeddings#throughput). |
 | 502 | `provider_error` | The model failed. See below for what a partial batch costs. |
 
 <Warning>
@@ -194,6 +195,7 @@ declared duration only sizes the hold, so understating it does not reduce the bi
   **A batch that fails part-way is billed for the part that succeeded.** A large `input` array
   may be split into several calls under the hood. If one fails, the vectors already produced
   were real work, so the wallet settles for those and the request still returns
-  `provider_error`. A batch that fails on its very first call is refunded in full.
+  `provider_error` (or `provider_throttled`). A batch that fails on its very first call is
+  refunded in full.
 
 </Warning>

@@ -200,7 +200,7 @@ and the usage view use.
 | 403 | `permission_error` | `manifold_disabled`, `model_not_allowed`, `insufficient_scope` |
 | 404 | `invalid_request_error` | `unknown_model` |
 | 409, 422 | `invalid_request_error` | `idempotency_in_progress`, `idempotency_key_reused` |
-| 429 | `rate_limit_error` | `provider_throttled` (retry with backoff) |
+| 429 | `rate_limit_error` | `provider_throttled`, with a `Retry-After` header in seconds |
 | 5xx | `api_error` | `provider_error` |
 
 Requests may carry an `Idempotency-Key` header, as on the native API: a retry with the same

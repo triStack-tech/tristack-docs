@@ -73,6 +73,12 @@ A `cache_control` on `ergo-1-0` takes the five-minute form only. `"ttl": "1h"` a
 `400 cache_ttl_not_supported` before anything is held or charged; `capabilities.oneHourCache`
 is `false` for it.
 
+`ergo-1-0` takes a cache point only after system text and after user text. A `cache_control` on
+a tool, anywhere in an assistant turn, or on a `tool_result` is left out rather than refused, so
+a tool loop that marks every request still runs. On `/v1/chat/completions`, a top-level marker
+whose conversation ends in a tool result places no point there; the tools and system prompt are
+still marked, and the model caches the rest by itself.
+
 ## Reading the usage
 
 ```json
