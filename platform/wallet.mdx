@@ -374,6 +374,29 @@ its code is verified. Codes go out from your own WhatsApp Business number, whose
 reports go to you rather than to Tristack, so a code that is never verified stays `pending`.
 A sent code keeps its charge whatever became of it.
 
+## History lists: dates and pages
+
+Every list of history in the dashboard API reads one date window at a time, so a long history
+never makes it slow: usage (`GET /api/v1/usage` and `GET /api/v1/usage/events`), the wallet
+history, receipts, custom SMS history, notifications and the WhatsApp inbox's threads
+(`filter=all`).
+
+- With no dates, a list returns the last month. Send `from` and `to` (ISO 8601) for another
+  window; a bare `to` date includes that whole day.
+- A window spans at most 12 months. A longer one, or one whose `from` is after its `to`, is
+  refused with `400 invalid_date_range`. Ask for a long period a year at a time.
+- A page holds 20 rows unless `pageSize` says otherwise, at most 100.
+- For the next page, send the answer's `nextCursor` back as `cursor`. `nextCursor` is `null`, and
+  `hasMore` is `false`, on the last page. `page` still works. A `cursor` the list did not issue is
+  refused with `400 invalid_cursor`.
+- `total` and `totalPages` count the rows read so far, not the whole history; they are exact on
+  the last page.
+- Every answer says which window it read, as `from` and `to`.
+
+The dashboard's lists work the same way: **Last 1 month** (the default), **Last 3 months** or
+**Custom**, with **Next** and **Previous**. `GET /api/v1/wallet/transactions`, above, keeps its own
+`limit` and `before`.
+
 ## Other ways to add money
 
 <CardGroup cols={2}>

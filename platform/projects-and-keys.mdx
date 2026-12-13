@@ -405,13 +405,14 @@ Each request records:
 ended, never what was sent. Each request is kept for 30 days.
 
 The tab filters by all requests or errors only, by method, by part of the path, by API key and
-by time. **Load more** reads older requests, and **Refresh** reads the newest again. Open a
+by time, including a custom range inside the 30 days. **Load more** reads older requests, and **Refresh** reads the newest again. Open a
 request to see every field, with the resource id ready to copy.
 
 The dashboard API serves the same list at `GET /api/v1/projects/{id}/request-logs`. It takes
 `status` (`errors` for every 4xx and 5xx, or one code such as `401`), `method`, `path` (part of
-it), `keyId`, `from` and `to` (ISO times), and `cursor` and `limit` (50 by default, at most 200),
-and answers `{ "items": [...], "nextCursor": "..." }`. Pass `nextCursor` back as `cursor` for the
+it), `keyId`, `from` and `to` (ISO times; a window over 12 months is refused with
+`400 invalid_date_range`), and `cursor` and `limit` (20 by default, at most 100; a larger `limit`
+reads 100), and answers `{ "items": [...], "nextCursor": "..." }`. Pass `nextCursor` back as `cursor` for the
 next, older page.
 
 ## Archiving a project

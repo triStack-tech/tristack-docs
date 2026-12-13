@@ -452,6 +452,21 @@ there:
 TRISTACK_API_KEY=tsk_live_... tristack api POST /v1/manifold/messages --data @request.json
 ```
 
+## Lists of history
+
+`usage events`, `logs` and `wallet ledger` read a date window, newest first: the last month when no
+`--from` or `--to` is given, and at most 12 months (a wider window fails with `invalid_date_range`,
+so ask for a long period a year at a time). A page holds 20 rows unless `--page-size` says otherwise,
+at most 100. The answer carries `nextCursor`: for the next page, run the same command again with
+`--cursor <nextCursor>` until it is `null`. `total` and `totalPages` say only what has been read so
+far. `usage summary` takes the same window. `wallet transactions` is the raw ledger, paged with
+`--before`, and has no window.
+
+```bash
+tristack wallet ledger --from 2026-10-01 --to 2026-12-31
+tristack usage events --product verify --cursor <nextCursor>
+```
+
 ## Output and exit codes
 
 Every command prints JSON on stdout, so it pipes straight into `jq`:
@@ -468,8 +483,8 @@ answer about the token.
 
 A few lists are a bare array (`projects list`, `keys list`, `wallet transactions`); the rest
 sit under a named key beside their counts, for example `domains` in `domains list`, `numbers`
-in `sms test-numbers list`, and `events` (with `page`, `pageSize`, `total` and `totalPages`)
-in `usage events`. Amounts are in paise in fields ending in `Paise`; model prices are rupees
+in `sms test-numbers list`, and `events` (with `nextCursor`, `hasMore`, `from`, `to`, `page`, `pageSize`, `total` and
+`totalPages`) in `usage events`. Amounts are in paise in fields ending in `Paise`; model prices are rupees
 per million tokens (`inrPerMTokIn`). Times are ISO 8601 in UTC. `tristack agent-guide` lists
 every shape.
 
