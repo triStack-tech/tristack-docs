@@ -94,7 +94,13 @@ one that meters, which is why it is the sensible default.
 | Total input size per request | 8 MB |
 
 Both are refused with `input_too_large` before anything is charged. Some models have their own
-shorter input limit, which is refused the same way.
+shorter input limit, which is refused the same way: `embed-english-3` and
+`embed-multilingual-3` take at most **2048 characters per input** (Unicode code points; an emoji
+counts as one). Each model's limit is `maxInputChars` on `GET /v1/manifold/models`.
+
+To cut long inputs instead of being refused, send `"truncate": "END"` (keep the first 2048
+characters) or `"truncate": "START"` (keep the last 2048). The model then also cuts anything
+past its own token limit the same way. It works on `/v1/embeddings` too.
 
 ### Throughput
 
