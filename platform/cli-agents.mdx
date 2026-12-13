@@ -98,6 +98,8 @@ the CLI's config; never ask for it, print it, or put it on a command line.
 - Every command prints JSON on stdout. On failure read `code` from the last JSON line on
   stderr (earlier lines are warnings) and the exit code: 3 is an auth problem, 4 is a network
   problem (safe to retry).
+- History (`usage events`, `logs`, `wallet ledger`) reads the last month unless --from/--to
+  say otherwise, at most 12 months at a time. Page with --cursor <nextCursor> until it is null.
 - Run every change with --dry-run first and show me what it will do, including any `charges`.
 - A new API key from `tristack keys create` is printed once: write it straight into .env
   (which is gitignored), never into chat, logs or git.

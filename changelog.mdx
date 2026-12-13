@@ -12,7 +12,15 @@ live.
   recognise.
 </Info>
 
-<Update label="2026-12-13" description="Ergo 1.0, prompt caching on /v1/chat/completions, higher SMS code limits, one OTP product">
+<Update label="2026-12-13" description="Ergo 1.0, prompt caching on /v1/chat/completions, higher SMS code limits, one OTP product, history lists by date">
+
+  **History lists read a date window.** Usage, the wallet history, receipts, custom SMS history,
+  notifications and the WhatsApp inbox's threads return the last month when no dates are sent, at
+  most 12 months at a time (`400 invalid_date_range` beyond), 20 rows a page by default and at most
+  100. Page with `cursor` and each answer's `nextCursor`; `page` still works. `total` and
+  `totalPages` now count only the rows read so far. A project's API logs read 20 requests at a time
+  (at most 100). The dashboard's lists offer Last 1 month, Last 3 months and Custom.
+  [History lists](/platform/wallet#history-lists-dates-and-pages)
 
   **One OTP product.** One-time codes are one product, OTP, with one price per channel (SMS,
   WhatsApp, voice call, email), the same on every address. `POST /v1/cpaas/otp` is the address for
