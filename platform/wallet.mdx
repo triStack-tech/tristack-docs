@@ -222,6 +222,23 @@ stand: nothing is added on top of them at settlement.
   next call can still refuse it if `max_tokens` is large.
 </Tip>
 
+## Credit limit
+
+Tristack may give an account a credit limit, at most Rs 10,000. Usage can then take the wallet
+below zero, down to that limit, instead of stopping at zero.
+
+- A request is admitted while `balancePaise + creditLimitPaise` covers its estimate. Past that,
+  it gets the same `402 insufficient_balance` as an empty wallet. Where a `402` body carries
+  `availablePaise`, it never goes below 0.
+- A negative `balancePaise` is money owed. The next top-up pays it first, by plain addition: an
+  account at minus Rs 600 that tops up Rs 1,000 holds Rs 400.
+- A limit may have an end date. After it, nothing new can be spent below zero, and any debt stays
+  until a top-up pays it.
+- `GET /v1/wallet` and `GET /api/v1/wallet` add `creditLimitPaise` (and the dashboard API
+  `creditLimitEndsAt`). Every other field is as before.
+- The dashboard's Wallet page shows "You owe" and "Credit left". Emails never show a negative
+  balance.
+
 ## Low balance alert
 
 Opt in on the **Wallet** page: set a threshold in rupees, and when a charge takes the wallet
