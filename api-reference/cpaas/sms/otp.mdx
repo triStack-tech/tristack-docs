@@ -10,6 +10,11 @@ DLT-approved template; a number in another country receives Tristack's fixed tex
 
 Requires the `relay-sms:send` scope.
 
+<Tip>
+  **New integration?** Use [`POST /v1/cpaas/otp`](/cpaas/otp/index) with `channel: "sms"`, one
+  address for every channel. This older address keeps working for good, at the same price.
+</Tip>
+
 <Note>
   SMS codes now live under [OTP](/cpaas/otp/index), and the code setup is on the project's
   **OTP** tab in the dashboard. This endpoint, its verify call and its status call keep working

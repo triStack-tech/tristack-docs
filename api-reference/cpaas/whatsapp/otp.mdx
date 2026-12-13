@@ -9,6 +9,11 @@ number, as your approved authentication template, under your business name. See
 [Your own WhatsApp number](/cpaas/whatsapp/index#your-own-whatsapp-number). The code is **never
 returned**: the `id` is your only handle on it.
 
+<Tip>
+  **New integration?** Use [`POST /v1/cpaas/otp`](/cpaas/otp/index) with `channel: "whatsapp"`, one
+  address for every channel. This older address keeps working for good, at the same price.
+</Tip>
+
 ## Request
 
 <ParamField body="to" type="string" required>

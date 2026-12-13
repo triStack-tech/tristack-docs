@@ -9,6 +9,11 @@ WhatsApp is the Tristack CPaaS channel for one-time codes over WhatsApp. Two cal
 `POST /v1/cpaas/whatsapp/otp/verify` checks what the person typed. You write no expiry, no
 attempt cap, no resend throttle and no storage.
 
+<Tip>
+  **New integration?** Use [`POST /v1/cpaas/otp`](/cpaas/otp/index) with `channel: "whatsapp"`, one
+  address for every channel. This older address keeps working for good, at the same price.
+</Tip>
+
 The API still says `relay` in its fields, scopes and error codes, from the channel's earlier
 name. Those are unchanged, and so are the older paths under `/v1/relay/whatsapp`, which work
 exactly like `/v1/cpaas/whatsapp`. See [Tristack CPaaS](/cpaas/index).
