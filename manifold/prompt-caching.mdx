@@ -12,7 +12,8 @@ follows.
 
 Prompt caching works on the models whose `capabilities.promptCaching` is `true` in
 [`GET /v1/manifold/models`](/api-reference/manifold/models): today the `opus-*`, `sonnet-*`
-and `haiku-*` families. On any other model, `cache_control` is checked and then ignored: the
+and `haiku-*` families, and `ergo-1-0`, which caches in its own way (see
+[Ergo caches every prompt](#ergo-caches-every-prompt)). On any other model, `cache_control` is checked and then ignored: the
 call runs uncached and nothing extra is charged, so one request shape works across models.
 
 ## Mark a cache point
@@ -58,6 +59,19 @@ A model caches a prefix only when it is at least `capabilities.cacheMinTokens` t
 to the cache point: 512 on Opus 5.5, Sonnet 5.5 and Haiku 5.5, 1,024 on Sonnet 4.6, 4,096 on
 Opus 4.6 and Haiku 4.5. A shorter prefix is not an error: the call runs uncached and
 `cache_creation_input_tokens` is `0`.
+
+## Ergo caches every prompt
+
+`ergo-1-0` writes every prompt to its cache by itself, whether or not the request carries
+`cache_control`, and keeps it for its own fixed lifetime. Its usage therefore shows most of a
+long prompt as `cache_creation_input_tokens`, or as `cache_read_input_tokens` when a later call
+reads it back, and only a few tokens as `input_tokens`: add the three for the size of the prompt.
+Those writes are charged at its cache-write price, and its wallet hold prices the prompt at that
+rate even when the request marks nothing.
+
+A `cache_control` on `ergo-1-0` takes the five-minute form only. `"ttl": "1h"` answers
+`400 cache_ttl_not_supported` before anything is held or charged; `capabilities.oneHourCache`
+is `false` for it.
 
 ## Reading the usage
 

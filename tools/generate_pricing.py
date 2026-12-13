@@ -34,6 +34,7 @@ SNIPPETS = ROOT / "snippets"
 FAMILIES: list[tuple[str, tuple[str, ...]]] = [
     ("Opus, Sonnet and Haiku", ("opus-4-6", "sonnet-4-6", "haiku-4-5")),
     ("Nova", ("nova-micro", "nova-lite", "nova-pro", "nova-2-lite")),
+    ("Ergo", ("ergo-1-0",)),
     ("DeepSeek", ("deepseek-v3-2", "deepseek-r1")),
     ("Gemma 3", ("gemma-3-4b", "gemma-3-12b", "gemma-3-27b")),
     ("Llama", ("llama-3-8b", "llama-3-70b", "llama-3-1-8b", "llama-3-1-70b", "llama-3-3-70b")),

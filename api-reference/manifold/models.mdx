@@ -253,7 +253,7 @@ Each model also carries:
 | `family` | The family the model is a generation of: `opus`, `sonnet`, `haiku`, `nova-lite`, ... |
 | `version` | Its generation within the family, such as `4.6`. Compare number by number. Empty when the alias carries none |
 | `latestInFamily` | `true` on the newest model of its family among the models this key can call |
-| `capabilities` | Text models only (`null` otherwise): `promptCaching`, `cacheMinTokens`, `countTokens`, `thinking` (the accepted thinking types), `effort` (the accepted effort levels), `samplingParams` (`false` when `temperature` and `top_p` are dropped) and `forcedToolChoice` (`false` when a forced `tool_choice` is refused) |
+| `capabilities` | Text models only (`null` otherwise): `promptCaching`, `cacheMinTokens`, `countTokens`, `thinking` (the accepted thinking types), `effort` (the accepted effort levels), `samplingParams` (`false` when `temperature` and `top_p` are dropped), `forcedToolChoice` (`false` when a forced `tool_choice` is refused), `stopSequences` (`false` when `stop_sequences`, `stop` on the OpenAI-compatible route, is refused) and `oneHourCache` (`true` when a cache point may carry `"ttl": "1h"`) |
 
 ```json
 {
@@ -264,7 +264,8 @@ Each model also carries:
   "capabilities": {
     "promptCaching": true, "cacheMinTokens": 1024, "countTokens": true,
     "thinking": ["adaptive", "enabled", "disabled"], "effort": ["low", "medium", "high", "max"],
-    "samplingParams": true, "forcedToolChoice": true
+    "samplingParams": true, "forcedToolChoice": true,
+    "stopSequences": true, "oneHourCache": true
   }
 }
 ```

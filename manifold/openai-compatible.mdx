@@ -56,7 +56,7 @@ is which, so read `kind` from `GET /v1/manifold/models` when you need to tell th
 | `tools` | `[{type: "function", function: {name, description, parameters}}]` |
 | `tool_choice` | `"auto"`, `"none"`, `"required"`, or `{type: "function", function: {name}}` |
 | `max_tokens`, `max_completion_tokens` | The output cap. `max_completion_tokens` wins if both are sent. Default 4096 |
-| `temperature`, `top_p`, `stop` | Passed to the model. `stop` is a string or an array |
+| `temperature`, `top_p`, `stop` | Passed to the model. `stop` is a string or an array. On a model whose `capabilities.samplingParams` is `false`, `temperature` and `top_p` are dropped and named in `X-Tristack-Ignored-Fields`; on one whose `capabilities.stopSequences` is `false` (such as `ergo-1-0`), `stop` is refused with `400 stop_sequences_not_supported` |
 | `stream`, `stream_options.include_usage` | See Streaming |
 | `response_format` | `{type: "text"}`, `{type: "json_object"}`, or `{type: "json_schema", json_schema: {name, schema}}`. Cannot be combined with `tools` |
 
@@ -87,9 +87,15 @@ Notes:
     "message": {"role": "assistant", "content": "Hello!"},
     "finish_reason": "stop"
   }],
-  "usage": {"prompt_tokens": 12, "completion_tokens": 3, "total_tokens": 15}
+  "usage": {"prompt_tokens": 12, "completion_tokens": 3, "total_tokens": 15,
+            "prompt_tokens_details": {"cached_tokens": 0}}
 }
 ```
+
+`prompt_tokens` is the whole input, as in OpenAI's API: tokens read from or written to the
+prompt cache are counted in it, and `prompt_tokens_details.cached_tokens` says how many were
+read from the cache. A model that caches every prompt by itself, such as `ergo-1-0`, still
+reports its full prompt here. The usage chunk of a stream carries the same fields.
 
 `finish_reason` is `stop`, `length`, `tool_calls` or `content_filter`. When the model calls
 tools, `message.tool_calls` holds them and `content` is `null` unless the model also wrote
