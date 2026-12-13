@@ -46,8 +46,11 @@ other product:
 Every price includes 18% GST.
 
 Sending the same code again with `POST /v1/cpaas/otp/{id}/send` is a new delivery, and is
-charged on the channel it uses. A code by SMS on your own DLT template, sent with
-`POST /v1/cpaas/sms/otp`, is charged per SMS segment: see [SMS pricing](/cpaas/sms/pricing).
+charged on the channel it uses. A code by SMS on your own DLT template that needs 2 or more SMS
+parts is charged per part, on every address (`POST /v1/cpaas/otp`, its resend, and the older
+`POST /v1/cpaas/sms/otp`): the price of one part, your custom price first, times the parts.
+`costPaise` and the wallet line say the whole figure. Tristack's own templates fit one part. See
+[SMS pricing](/cpaas/sms/pricing).
 
 <Tip>
   **Sending large volumes of SMS?** Write to us from the support chat in your Tristack dashboard
@@ -70,6 +73,28 @@ project's switches, template, sender header and limits stay the same.
 `/v1/relay/otp` and `/v1/verify` are older names for `/v1/cpaas/otp`, and every `/v1/relay/sms` and
 `/v1/relay/whatsapp` spelling of the older addresses answers the same.
 
+Underneath, every address is the same OTP service: a code sent on an older address is sent, limited
+and charged by OTP, and answers in that address's own words. Codes and ids from before keep working:
+an older `sms_` or `otp_` id is still found and checked.
+
+On `POST /v1/cpaas/otp`, the SMS checks (the identity check's daily allowance, the send rate, the app
+name and your own sender) run before the wallet check. A request that fails one of them and also
+finds the wallet empty gets that refusal, not `402 insufficient_balance`, as the older SMS address
+always did. No refusal's text changed.
+
+## Usage, keys and the dashboard
+
+- **Usage** shows one product, OTP, with the channel (SMS, WhatsApp, voice call, email) on every row
+  and the address only as a detail. `GET /api/v1/usage` and `GET /api/v1/usage/events` take
+  `product=otp` for every code, or `otp.sms`, `otp.whatsapp`, `otp.voice` or `otp.email` for one
+  channel on every address. The rows keep their ids (`relay_sms`, `relay_whatsapp`, `verify`), so a
+  client that reads them needs no change.
+- **API keys**: the key picker has one OTP group. The scopes are the same: `verify:*` for
+  `POST /v1/cpaas/otp`, `relay-sms:*` and `relay-whatsapp:*` for the older addresses.
+- **Limits**: for an account whose identity check is verified, SMS codes no longer count against
+  the hourly and daily project limits of OTP's WhatsApp, voice and email channels, so a burst of SMS
+  codes never blocks a fallback to another channel.
+
 ## The SMS code setup is on the OTP tab
 
 Everything that decides how a code by SMS goes out is on the project's **OTP** tab, under
@@ -78,7 +103,7 @@ Everything that decides how a code by SMS goes out is on the project's **OTP** t
 
 | On the OTP tab | What it decides |
 | --- | --- |
-| **OTP by SMS** | The switch for codes by SMS, on `POST /v1/cpaas/otp` and the older `POST /v1/cpaas/sms/otp`. While it is off, `POST /v1/cpaas/sms/otp` answers `403 relay_sms_disabled` |
+| **SMS** | OTP's SMS channel, beside WhatsApp, voice call and email: the switch for codes by SMS, on `POST /v1/cpaas/otp` and the older `POST /v1/cpaas/sms/otp`. While it is off, `POST /v1/cpaas/sms/otp` answers `403 relay_sms_disabled` |
 | **SMS template** | Which of Tristack's approved templates an Indian code arrives in. [Templates](/cpaas/sms/index#in-india-you-do-not-need-a-dlt-registration) |
 | **App name** | The name of your business every code carries, reviewed by Tristack. [Setting your app name](/cpaas/sms/index#setting-your-app-name) |
 | **Verified domains** | Your website's domain, which approves a matching app name at once. [Instant approval](/cpaas/sms/index#instant-approval-through-your-domain) |

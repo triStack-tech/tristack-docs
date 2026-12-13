@@ -294,7 +294,7 @@ tristack sms app-name set --project "My app" "Acme" --link https://acme.com
 
 | Command | What it does |
 |---|---|
-| `otp enable` / `otp disable --project <p>` | Switch OTP on or off for a project |
+| `otp enable` / `otp disable --project <p>` | Switch OTP's SMS channel on or off (the same as `sms enable` and `--otp on`); WhatsApp, voice and email codes follow their own switches |
 | `otp test send --project <p> --to <phone\|email> [--channel sms\|whatsapp\|email\|voice] [--code-length 4-10] --yes` | Send one real code to a phone number or email address (charged to the wallet) |
 | `otp test check --project <p> <verification id> <code>` | Check the code a test verification received |
 
@@ -398,9 +398,10 @@ tristack numbers available --prefix 9180
 | `pricing changes` | The next price change: every price that changes, now and after (needs no sign-in) |
 | `logs` | Request log: every billable event, newest first (same as `usage events`) |
 
-`usage summary`, `usage events` and `logs` filter with `--project`, `--product` (`sms`,
-`whatsapp`, `otp`, `email`, `voice`, `manifold`, `embeddings`, `images` or `all`; the API's own
-ids such as `relay_sms` work too), `--status` (`all`, `succeeded`, `failed` or
+`usage summary`, `usage events` and `logs` filter with `--project`, `--product` (`otp` for every
+one-time code, `otp-sms`, `otp-whatsapp`, `otp-voice`, `otp-email` for one channel, `custom-sms`,
+`email`, `voice`, `manifold`, `embeddings`, `images` or `all`; `sms` and `whatsapp` mean `otp-sms` and
+`otp-whatsapp`, and the API's own ids such as `relay_sms` work too), `--status` (`all`, `succeeded`, `failed` or
 `provider_error`), `--from` and `--to` (`yyyy-mm-dd`, both inclusive: `--to` counts that whole
 day, and the answer writes it as the start of that day). `usage events` and `logs` also page with `--page`, `--page-size`
 and `--search`. An unknown `--product`, `--status` or `--window` is refused (exit code `2`,

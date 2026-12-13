@@ -26,7 +26,11 @@ live.
   WhatsApp, voice call, email), the same on every address. `POST /v1/cpaas/otp` is the address for
   new integrations; `POST /v1/cpaas/sms/otp` and `POST /v1/cpaas/whatsapp/otp` keep working for good,
   unchanged and at the same price. A custom price for OTP by SMS or WhatsApp now applies on every
-  address. [OTP](/cpaas/otp/index)
+  address. Since 17:26 CET the older addresses run on the OTP service itself, with the same answers
+  and ids; usage shows one OTP product with the channel on each row (`product=otp`, or `otp.sms`,
+  `otp.whatsapp`, `otp.voice`, `otp.email`); an SMS code on your own DLT template that needs 2 or more
+  parts is charged per part on `POST /v1/cpaas/otp` too; and on that address the SMS checks run before
+  the wallet check. [OTP](/cpaas/otp/index)
 
   **Higher SMS code limits for accounts with a verified identity check.** Codes to Indian numbers
   have no hourly or daily ceiling, per project or per number. Each project sets its own codes per
