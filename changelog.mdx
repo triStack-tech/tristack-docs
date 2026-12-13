@@ -12,7 +12,13 @@ live.
   recognise.
 </Info>
 
-<Update label="2026-12-13" description="Ergo 1.0, prompt caching on /v1/chat/completions">
+<Update label="2026-12-13" description="Ergo 1.0, prompt caching on /v1/chat/completions, higher SMS code limits">
+
+  **Higher SMS code limits for accounts with a verified identity check.** Codes to Indian numbers
+  have no hourly or daily ceiling, per project or per number. Each project sets its own codes per
+  phone number per minute (1 to 10, default 2) on its OTP tab, and sends 10 codes a second; a
+  burst above that waits up to 10 seconds instead of being refused. Accounts without a verified
+  check keep their limits. [Limits](/cpaas/sms/index#limits)
 
   **`Retry-After` on `429 provider_throttled`.** Chat, the OpenAI-compatible route and
   embeddings now say how many seconds to wait when the model is at capacity. Embeddings document
