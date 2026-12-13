@@ -12,7 +12,14 @@ live.
   recognise.
 </Info>
 
-<Update label="2026-12-13" description="Ergo 1.0, and prompt_tokens counts cached input">
+<Update label="2026-12-13" description="Ergo 1.0, prompt caching on /v1/chat/completions">
+
+  **Prompt caching on `/v1/chat/completions`.** `cache_control` is accepted at the top level, on
+  a message, on a content part or on a tool, with the same rules and prices as on
+  `/v1/manifold/messages`. A top-level `{"type": "ephemeral"}` caches the tools and system prompt,
+  so different conversations that share them read them back, and the conversation itself.
+  `usage` adds `cache_creation_input_tokens` and `cache_creation` beside
+  `prompt_tokens_details.cached_tokens`. [Prompt caching on the OpenAI-compatible route](/manifold/openai-compatible#prompt-caching)
 
   **Ergo 1.0 is in the catalog** as `ergo-1-0`: text and tool calls on `/v1/manifold/messages`
   and `/v1/chat/completions`, reached through a worldwide route, so a request may be processed

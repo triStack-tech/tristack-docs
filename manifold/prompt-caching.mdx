@@ -111,5 +111,8 @@ settled to the real usage. The wallet line names the cache tokens, for example
 to it".
 
 <Note>
-  The OpenAI-compatible route (`/v1/chat/completions`) sends no cache points.
+  The OpenAI-compatible route (`/v1/chat/completions`) takes `cache_control` too, at the top
+  level, on a message, on a content part or on a tool, and reports cache reads in
+  `prompt_tokens_details.cached_tokens`. See
+  [prompt caching on the OpenAI-compatible route](/manifold/openai-compatible#prompt-caching).
 </Note>
