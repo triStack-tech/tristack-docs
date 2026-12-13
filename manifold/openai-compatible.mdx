@@ -58,6 +58,7 @@ is which, so read `kind` from `GET /v1/manifold/models` when you need to tell th
 | `max_tokens`, `max_completion_tokens` | The output cap. `max_completion_tokens` wins if both are sent. Default 4096 |
 | `temperature`, `top_p`, `stop` | Passed to the model. `stop` is a string or an array. On a model whose `capabilities.samplingParams` is `false`, `temperature` and `top_p` are dropped and named in `X-Tristack-Ignored-Fields`; on one whose `capabilities.stopSequences` is `false` (such as `ergo-1-0`), `stop` is refused with `400 stop_sequences_not_supported` |
 | `stream`, `stream_options.include_usage` | See Streaming |
+| `cache_control` | Prompt caching, on models whose `capabilities.promptCaching` is `true`: at the top level, on a message, on a content part or on a tool. See [Prompt caching](#prompt-caching) |
 | `response_format` | `{type: "text"}`, `{type: "json_object"}`, or `{type: "json_schema", json_schema: {name, schema}}`. Cannot be combined with `tools` |
 
 Fields that do not change the answer, such as `user`, `seed`, `metadata`, `store`,
@@ -88,14 +89,18 @@ Notes:
     "finish_reason": "stop"
   }],
   "usage": {"prompt_tokens": 12, "completion_tokens": 3, "total_tokens": 15,
-            "prompt_tokens_details": {"cached_tokens": 0}}
+            "prompt_tokens_details": {"cached_tokens": 0},
+            "cache_creation_input_tokens": 0,
+            "cache_creation": {"ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 0}}
 }
 ```
 
 `prompt_tokens` is the whole input, as in OpenAI's API: tokens read from or written to the
 prompt cache are counted in it, and `prompt_tokens_details.cached_tokens` says how many were
-read from the cache. A model that caches every prompt by itself, such as `ergo-1-0`, still
-reports its full prompt here. The usage chunk of a stream carries the same fields.
+read from the cache. `cache_creation_input_tokens` says how many were written to it, split by
+lifetime in `cache_creation`, with the same names as on `/v1/manifold/messages`. A model that
+caches every prompt by itself, such as `ergo-1-0`, still reports its full prompt here. The usage
+chunk of a stream carries the same fields.
 
 `finish_reason` is `stop`, `length`, `tool_calls` or `content_filter`. When the model calls
 tools, `message.tool_calls` holds them and `content` is `null` unless the model also wrote
@@ -120,6 +125,63 @@ With `stream: true` the answer arrives as server-sent events, one `data:` line p
 If the model fails after the stream has started, the last line is
 `data: {"error": {...}}` and there is no `[DONE]`. A provider failure costs nothing. If you
 disconnect mid-stream, you are charged for the output already delivered.
+
+## Prompt caching
+
+On models whose `capabilities.promptCaching` is `true` in
+[`GET /v1/manifold/models`](/api-reference/manifold/models), the stable start of a prompt can be
+cached, so a later request that starts the same way reads it back at a fraction of the input
+price. Cache points are opt-in: a request without `cache_control` gets none, because a cache
+write costs more than plain input. (`ergo-1-0` also caches every prompt by itself; see
+[Ergo caches every prompt](/manifold/prompt-caching#ergo-caches-every-prompt).)
+
+The simplest way is one top-level field:
+
+```json
+{"model": "sonnet-4-6", "cache_control": {"type": "ephemeral"},
+ "tools": [ ... the same tools on every call ... ],
+ "messages": [{"role": "system", "content": "The same long instructions on every call."},
+              {"role": "user", "content": "Weather in Pune?"}]}
+```
+
+This places one cache point after the tools and system prompt, and another after the last
+message. The first request writes the tools and system prompt to the cache; every later request
+with the same tools and system prompt reads them, whatever its conversation, for five minutes
+after the last use. The second point lets a request that continues the same conversation read
+that too.
+
+You can also place cache points yourself:
+
+| Where | Example |
+|---|---|
+| On a content part | `{"role": "system", "content": [{"type": "text", "text": "...", "cache_control": {"type": "ephemeral"}}]}` |
+| On a message | `{"role": "user", "content": "...", "cache_control": {"type": "ephemeral"}}` |
+| On a tool | `{"type": "function", "function": {...}, "cache_control": {"type": "ephemeral"}}` |
+
+Each one caches everything up to and including what it is on. `{"type": "ephemeral"}` lasts five
+minutes and `{"type": "ephemeral", "ttl": "1h"}` one hour, except on a model with a fixed cache
+lifetime such as `ergo-1-0`, which answers `"ttl": "1h"` with `400 cache_ttl_not_supported`. A
+request carries at most 4 cache points, the top-level one counting as one, and one-hour points
+come before five-minute ones in the order tools, system, messages. Setting `cache_control` on
+both a message and its last part is refused. The other rules, error codes and prices are those of
+[prompt caching](/manifold/prompt-caching) on `/v1/manifold/messages`, and a prompt shorter
+than the model's `cacheMinTokens` simply runs uncached.
+
+With the OpenAI Python SDK, the top-level field goes in `extra_body`; markers inside `messages`
+are sent as written:
+
+```python
+reply = client.chat.completions.create(
+    model="sonnet-4-6",
+    messages=[
+        {"role": "system", "content": LONG_INSTRUCTIONS},
+        {"role": "user", "content": "Weather in Pune?"},
+    ],
+    tools=TOOLS,
+    extra_body={"cache_control": {"type": "ephemeral"}},
+)
+print(reply.usage.prompt_tokens_details.cached_tokens)
+```
 
 ## Errors
 
