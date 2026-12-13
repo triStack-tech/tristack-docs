@@ -9,10 +9,11 @@ person: **by SMS, by WhatsApp, by a voice call or by email**. Tristack makes the
 it and checks what the person types. You never see the code and never store it.
 
 <Note>
-  **Nothing changes in an integration.** SMS codes now live here, under OTP, and
-  `POST /v1/cpaas/sms/otp`, `POST /v1/cpaas/sms/otp/verify` and `GET /v1/cpaas/sms/otp/{id}`
-  keep working exactly as before: the same requests, responses, scopes, prices and error
-  codes, and the same older paths under `/v1/relay/sms`. There is nothing to change.
+  **For a new integration, use `POST /v1/cpaas/otp` for every channel.** The older code addresses,
+  `POST /v1/cpaas/sms/otp` and `POST /v1/cpaas/whatsapp/otp` with their verify and status calls,
+  keep working for good, exactly as they do today: the same requests, responses, scopes, keys and
+  error codes, at the same price per channel. There is nothing to change in an integration that
+  uses them. See [The older addresses](#the-older-addresses-supported-for-good).
 
   SMS itself is now for your own messages. See [Custom SMS](/cpaas/sms/custom).
 </Note>
@@ -21,9 +22,9 @@ it and checks what the person types. You never see the code and never store it.
 
 | You want | Call |
 | --- | --- |
-| A code by SMS, sent and checked in two calls. See [SMS codes](/cpaas/sms/index) | `POST /v1/cpaas/sms/otp`, then `POST /v1/cpaas/sms/otp/verify` |
-| A code by WhatsApp, sent and checked in two calls. See [WhatsApp](/cpaas/whatsapp/index) | `POST /v1/cpaas/whatsapp/otp`, then `POST /v1/cpaas/whatsapp/otp/verify` |
-| One code on the channel you choose: SMS, WhatsApp, a voice call or email | `POST /v1/cpaas/otp`, and `POST /v1/cpaas/otp/{id}/send` to send the same code again, on the same channel or another |
+| A code on the channel you choose: SMS, WhatsApp, a voice call or email | `POST /v1/cpaas/otp` with `channel`, then `POST /v1/cpaas/otp/{id}/check` with what the person typed |
+| The same code again, on the same channel or another | `POST /v1/cpaas/otp/{id}/send` |
+| Which channels this project can send on now | `GET /v1/cpaas/otp/channels` |
 
 Every one of them follows the project's
 [one-time code length](/platform/projects-and-keys#one-time-code-length), 6 digits unless you
@@ -53,6 +54,22 @@ charged on the channel it uses. A code by SMS on your own DLT template, sent wit
   or at hello@tristack.tech for a bulk quotation.
 </Tip>
 
+## The older addresses, supported for good
+
+These keep working for good, exactly as today, at the same price per channel. Nothing redirects.
+Moving to `POST /v1/cpaas/otp` is optional; when you do, the key needs the `verify:*` scopes, and the
+project's switches, template, sender header and limits stay the same.
+
+| Older call | OTP call |
+| --- | --- |
+| `POST /v1/cpaas/sms/otp` `{ to }` | `POST /v1/cpaas/otp` `{ phone: to, channel: "sms" }` |
+| `POST /v1/cpaas/whatsapp/otp` `{ to }` | `POST /v1/cpaas/otp` `{ phone: to, channel: "whatsapp" }` |
+| `POST .../otp/verify` `{ id, code }` | `POST /v1/cpaas/otp/{id}/check` `{ code }` |
+| `GET /v1/cpaas/sms/otp/{id}` | No status call; the project's **API logs** tab shows each code and when it reached the phone |
+
+`/v1/relay/otp` and `/v1/verify` are older names for `/v1/cpaas/otp`, and every `/v1/relay/sms` and
+`/v1/relay/whatsapp` spelling of the older addresses answers the same.
+
 ## The SMS code setup is on the OTP tab
 
 Everything that decides how a code by SMS goes out is on the project's **OTP** tab, under
@@ -61,7 +78,7 @@ Everything that decides how a code by SMS goes out is on the project's **OTP** t
 
 | On the OTP tab | What it decides |
 | --- | --- |
-| **SMS codes** | The switch for codes by SMS, on `POST /v1/cpaas/sms/otp` and on OTP's SMS channel. While it is off, `POST /v1/cpaas/sms/otp` answers `403 relay_sms_disabled` |
+| **OTP by SMS** | The switch for codes by SMS, on `POST /v1/cpaas/otp` and the older `POST /v1/cpaas/sms/otp`. While it is off, `POST /v1/cpaas/sms/otp` answers `403 relay_sms_disabled` |
 | **SMS template** | Which of Tristack's approved templates an Indian code arrives in. [Templates](/cpaas/sms/index#in-india-you-do-not-need-a-dlt-registration) |
 | **App name** | The name of your business every code carries, reviewed by Tristack. [Setting your app name](/cpaas/sms/index#setting-your-app-name) |
 | **Verified domains** | Your website's domain, which approves a matching app name at once. [Instant approval](/cpaas/sms/index#instant-approval-through-your-domain) |
@@ -69,6 +86,7 @@ Everything that decides how a code by SMS goes out is on the project's **OTP** t
 | **International SMS** | Whether codes may go to numbers outside India. [Sending to other countries](/cpaas/sms/index#sending-to-other-countries) |
 | **Your own sender** | Your own DLT header and template, for recipients who must see your name. [Using your own header](/cpaas/sms/dlt-setup) |
 | **Code length** | How many digits every code has, on every channel. [Code length](/platform/projects-and-keys#one-time-code-length) |
+| **Codes per phone number** | How many SMS codes one number may get in a minute, 1 to 10, once your identity check is verified. [Limits](/cpaas/sms/index#limits) |
 | **Try it** | One real code to your own phone, typed back on the same screen. Charged like any send |
 
 Only the dashboard moved. The project's fields and the error codes are the same as before.

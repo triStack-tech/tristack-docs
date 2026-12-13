@@ -9,6 +9,9 @@ SMS codes are one-time codes by SMS, to mobiles in India and in other countries.
 person typed. You write no expiry, no attempt cap, no resend throttle and no storage.
 
 <Note>
+  **For a new integration, use [`POST /v1/cpaas/otp`](/cpaas/otp/index) with `channel: "sms"`.**
+  This page's address keeps working for good, at the same price.
+
   **One-time codes now live under [OTP](/cpaas/otp/index), and nothing changes in your
   integration.** `POST /v1/cpaas/sms/otp`, its verify call and its status call keep working
   exactly as before, with the same fields, scopes, prices and error codes, and so does

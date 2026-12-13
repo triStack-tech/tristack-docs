@@ -12,7 +12,13 @@ live.
   recognise.
 </Info>
 
-<Update label="2026-12-13" description="Ergo 1.0, prompt caching on /v1/chat/completions, higher SMS code limits">
+<Update label="2026-12-13" description="Ergo 1.0, prompt caching on /v1/chat/completions, higher SMS code limits, one OTP product">
+
+  **One OTP product.** One-time codes are one product, OTP, with one price per channel (SMS,
+  WhatsApp, voice call, email), the same on every address. `POST /v1/cpaas/otp` is the address for
+  new integrations; `POST /v1/cpaas/sms/otp` and `POST /v1/cpaas/whatsapp/otp` keep working for good,
+  unchanged and at the same price. A custom price for OTP by SMS or WhatsApp now applies on every
+  address. [OTP](/cpaas/otp/index)
 
   **Higher SMS code limits for accounts with a verified identity check.** Codes to Indian numbers
   have no hourly or daily ceiling, per project or per number. Each project sets its own codes per
