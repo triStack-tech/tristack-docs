@@ -389,14 +389,25 @@ sent, it also does not consume any of the limits below.
 
 ## Limits
 
-Per recipient, three codes an hour and ten a day. Per project, a burst limiter plus an hourly
-and a daily ceiling on total messages.
+**Once your account's [identity check](#identity-check-kyc) is verified**, codes to Indian
+numbers have no hourly or daily ceiling, per project or per number. Two limits remain:
+
+- **Codes per phone number per minute**, which you set per project on its OTP tab, from 1 to 10
+  (2 if you leave it empty). It stops one number being flooded, and a person who taps "resend"
+  a few times still gets their code.
+- **10 sends a second per project.** A burst above that waits its turn for up to 10 seconds and
+  is then sent, so 100 people asking for a code at once all get one within about 10 seconds.
+
+**Until the identity check is verified**, per recipient, three codes an hour and ten a day. Per
+project, 5 sends a second (a burst waits the same way) plus an hourly and a daily ceiling on
+total messages.
 
 The per-project ceilings exist because a flood of codes is not only a cost. Under DLT rules,
 messages sent abusively under a header are the registered entity's problem to answer for, and
 that is worth stopping early rather than explaining afterwards. A refusal answers `429` with
 `rate_limited`, `recipient_rate_limited` or `project_volume_capped`, and the first carries a
-`Retry-After`.
+`Retry-After`. These limits apply to SMS codes on `POST /v1/cpaas/sms/otp` and to the SMS
+channel of `POST /v1/cpaas/otp` alike.
 
 Numbers abroad count towards all of these, and have one more ceiling of their own: **300
 messages outside India per project in any 24 hours**. A message to the dearest country costs

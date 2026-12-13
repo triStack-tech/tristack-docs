@@ -143,7 +143,7 @@ silently would mean being charged for a message different from the one you asked
 | 403 | `app_name_pending` | The project's app name is waiting for review, and this number is not one of the account's verified test numbers | Wait for the approval, or [verify a domain that matches the name](/cpaas/sms/index#instant-approval-through-your-domain) to have it approved at once. Test meanwhile with the account's test numbers, set on the OTP tab. [How](/cpaas/sms/index#setting-your-app-name). Nothing was charged |
 | 403 | `insufficient_scope` | The key was not granted this capability | Create a key with the scope named in `requiredScope`. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
 | 429 | `rate_limited` | Too many sends from this project. Honour `Retry-After` | Back off |
-| 429 | `recipient_rate_limited` | This number is over its hourly or daily cap | Wait, or offer another route |
+| 429 | `recipient_rate_limited` | This number is over its cap: the project's codes per number per minute once the account's identity check is verified, otherwise 3 an hour and 10 a day | Wait, or offer another route |
 | 429 | `project_volume_capped` | The project is over its hourly or daily message ceiling, or over 300 messages outside India in 24 hours | Ask for it to be raised |
 | 429 | `kyc_daily_limit` | The account is past its 30 days without a verified identity check, and has sent 200 codes under Tristack's header or abroad in the last 24 hours. Honour `Retry-After` | Complete the identity check on the dashboard's Profile page. [How](/cpaas/sms/index#identity-check-kyc). Nothing was charged |
 | 502 | `dlt_sender_not_approved` | The sender header was refused | Check spelling, letter case and the telemarketer binding. [Guide](/cpaas/sms/dlt-setup) |

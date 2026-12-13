@@ -157,6 +157,17 @@ To try a length before choosing it, pick one in the **Code length** list of **Tr
 project's OTP tab, or run `tristack otp test send --code-length 4`. Either sends one real code of
 that length, charged like any send.
 
+### Codes per phone number per minute
+
+On the project's OTP tab, **Codes per phone number** sets how many SMS codes one number may be
+sent in a minute, from 1 to 10. Empty means 2. It applies once the account's identity check is
+verified, and is then the only limit per number: there is no hourly or daily one. Without a
+verified check, a number gets at most 3 codes an hour and 10 a day, whatever is set here. Over
+the limit answers `429 recipient_rate_limited`.
+
+The dashboard API takes it as `otpPerRecipientPerMinute` on `PATCH /api/v1/projects/{id}`: 1 to
+10 sets it, 0 clears it back to the default.
+
 ### A code must fit the SMS template
 
 A longer code makes a longer SMS. Every template and price assumes 6 digits, so a code is refused

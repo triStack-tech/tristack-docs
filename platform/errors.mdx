@@ -183,7 +183,7 @@ Two fields ride along on specific failures:
 | `template_variable_too_long` | 400 | SMS | A value exceeds DLT's 30-character ceiling | Shorten it |
 | `template_variable_empty` | 400 | SMS | A placeholder has no value | Fill it on the project's OTP tab |
 | `template_variable_invalid` | 400 | SMS | A value carries a `\|`, a line break, stray spacing, or would produce a doubled space | Fix the value |
-| `recipient_rate_limited` | 429 | SMS, WhatsApp | This number is over its hourly or daily cap | Wait, or offer the person another route |
+| `recipient_rate_limited` | 429 | SMS, WhatsApp | This number is over its cap (for SMS codes on an account with a verified identity check, the project's codes per number per minute) | Wait, or offer the person another route |
 | `project_volume_capped` | 429 | SMS | The project is over its hourly or daily message ceiling, or over its 300 messages outside India in 24 hours | Ask support for it to be raised |
 | `daily_send_limit` | 429 | Email | The verified account's own daily sending limit. Nothing was charged | Wait, or contact support |
 | `kyc_daily_limit` | 429 | SMS | The account is past its 30 days without a verified identity check, and has sent 200 codes under Tristack's header or abroad in the last 24 hours. `Retry-After` says when the next one can go | Complete the identity check on the dashboard's Profile page. [How](/cpaas/sms/index#identity-check-kyc). Nothing was charged |
@@ -352,7 +352,7 @@ Almost nothing, by design. The order of checks is deliberate:
 
 | Surface | Limit | Answer |
 |---|---|---|
-| `/v1/manifold/*` (except images) and `/v1/cpaas/voice` | None from Tristack | A `429` here is `provider_throttled` from the model provider |
+| `/v1/manifold/*` (except images) and `/v1/cpaas/voice` | None from Tristack | A `429` here is `provider_throttled` from the model provider, with a `Retry-After` header |
 | `/v1/manifold/images` and `/v1/images/generations` | One image per minute per image model, for the whole platform rather than per key or account. It cannot be raised | `429` with `model_busy`, `retry_after_seconds` and a `Retry-After` header. Not charged |
 | `/v1/cpaas/email` | 5 per second per project, plus a platform ceiling | `429` with `rate_limited` and a `Retry-After` header |
 | Sign-in and account recovery: `/api/v1/account/register`, `/login`, `/google-login`, `/forgot-password`, `/reset-password`, `/verify-email` and `/resend-verification-link` | 10 per minute per IP, plus 120 per minute across the process | `429` with an empty body |
