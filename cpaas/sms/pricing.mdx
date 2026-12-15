@@ -1,6 +1,6 @@
 ---
 title: "SMS pricing"
-description: "What a one-time code by SMS and a custom SMS cost in India and in every other country, what is not charged, and what is never charged twice."
+description: "What a one-time code by SMS, an SMS on your own DLT template and a custom SMS cost in India and in every other country, what is not charged, and what is never charged twice."
 icon: "indian-rupee-sign"
 ---
 
@@ -12,6 +12,10 @@ icon: "indian-rupee-sign"
 **SMS codes: ₹0.25 per message to an Indian number**, or 25 paise per SMS
 segment on your own DLT template. Every other country has a price of its own, listed on
 [SMS prices by country](/cpaas/sms/countries).
+
+**SMS on your DLT template: ₹0.25 per SMS part, per recipient**, to Indian numbers, for any
+message your own approved DLT template allows. See
+[SMS on your DLT template](#sms-on-your-dlt-template).
 
 **Custom SMS: ₹10.17 per SMS part, per recipient, to an Indian number**, and each country's own
 price per part abroad. See [Custom SMS](#custom-sms).
@@ -86,9 +90,9 @@ message there. A message abroad is charged once it is accepted, as in India.
 
 The WhatsApp channel charges 17 paise and, when a code goes out from your own WhatsApp
 Business number, Meta bills you separately for that message. SMS does not work that way: 25
-paise for a code in India (per segment on your own template), Rs 10.17 a part for a custom SMS, or
-the country's price abroad, is the whole cost of the message, and no operator or aggregator will
-invoice you for anything.
+paise for a code in India (per segment on your own template), 25 paise a part for a message on
+your DLT template, Rs 10.17 a part for a custom SMS, or the country's price abroad, is the whole
+cost of the message, and no operator or aggregator will invoice you for anything.
 
 If you bring your own DLT registration, your operator may charge you for the registration
 itself. That is between you and them and does not reach your Tristack wallet.
@@ -96,10 +100,34 @@ itself. That is between you and them and does not reach your Tristack wallet.
 ## Seeing what you spent
 
 Per-message lines appear in **Usage**, with the sender header as the item, so traffic on your
-own header and traffic on Tristack's are told apart. A message abroad has no header, so its
+own header and traffic on Tristack's are told apart. Messages on your DLT template are a product
+of their own there, **SMS on your template** (`relay_sms_template`), apart from codes and from
+custom SMS. A message abroad has no header, so its
 item names the country instead, as in `Abroad (DE)`. The Indian rate is also published at
 `GET /api/v1/usage/rates`, and the prices abroad at `GET /v1/cpaas/sms/countries`, so nothing
 has to hardcode them.
+
+## SMS on your DLT template
+
+Any message your own approved DLT template allows, sent with
+[`POST /v1/cpaas/sms/custom`](/api-reference/cpaas/sms/custom) and a `templateId`, to Indian
+numbers only. It is priced **per SMS part, per recipient**:
+
+| Where | Price per SMS part, per recipient |
+| --- | --- |
+| India | **Rs 0.25** (25 paise) |
+
+A custom price agreed with Tristack applies instead. The filled-in text is measured like custom
+text, and a message has at most 10 parts: a two-part message to 100 numbers is
+2 × 100 × Rs 0.25 = Rs 50. See [SMS on your DLT template](/cpaas/sms/dlt-template).
+
+**How it is charged.** The full price, every recipient and every part, is held when you send,
+and the whole request goes to the network in one send. Accepted, every recipient is charged.
+Refused, nothing is charged and the hold is released. Nothing is queued to try again later.
+
+**Charged even when it does not arrive:** a recipient accepted and then not delivered. It reads
+`failed`, with the reason. **Not charged:** any request answered with an error, before or after
+it reached the network. See [How the money moves](/cpaas/sms/dlt-template#how-the-money-moves).
 
 ## Custom SMS
 

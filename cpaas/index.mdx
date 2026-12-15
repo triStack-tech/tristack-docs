@@ -40,8 +40,9 @@ endpoint, its own request shape and its own price.
     Billed per code sent; Meta also bills you separately for WhatsApp messages.
   </Card>
   <Card title="SMS" icon="comment-sms" href="/cpaas/sms/custom">
-    **Early access.** Your own text by SMS, to up to 100 numbers in one request, billed per SMS
-    part per recipient. One-time codes by SMS, under Tristack's registered header or your own
+    **Early access.** Any message your own approved DLT template allows, to Indian numbers, or
+    your own text, to up to 100 numbers in one request, billed per SMS part per recipient.
+    One-time codes by SMS, under Tristack's registered header or your own
     DLT registration, now live under OTP on the same endpoint as before. Ask us to switch SMS on
     through the [contact form](https://tristack.tech/company#contact).
   </Card>
@@ -67,7 +68,7 @@ another, and passing it across is something your code does deliberately.
 
 **Prices are per channel and not comparable.** A voice call is priced by the characters it speaks
 and the seconds it is answered for, an email per recipient, a WhatsApp or SMS code per code
-sent, and a custom SMS per part per recipient. There is no shared unit, and a rupee buys a different amount of each.
+sent, and an SMS of your own, custom text or on your DLT template, per part per recipient. There is no shared unit, and a rupee buys a different amount of each.
 
 **WhatsApp has a second bill that the others do not.** You hold the Meta relationship, so Meta
 bills you separately for WhatsApp messages, on top of what Tristack charges. Voice, Email and SMS
@@ -76,8 +77,8 @@ have one bill: ours.
 **Request shapes differ.** They all use `camelCase` on the wire, unlike Manifold's
 `snake_case`, but the fields themselves have nothing in common: Voice takes phone numbers and a
 voice alias, Email takes addresses and a verified sending domain, WhatsApp and SMS codes take
-one number and return an id to verify against, and a custom SMS takes up to 100 numbers and your
-own text.
+one number and return an id to verify against, and an SMS takes up to 100 numbers and either
+your own text or a DLT template id with the values for its blanks.
 
 ## Tristack CPaaS and Manifold AI
 

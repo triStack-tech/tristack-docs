@@ -398,6 +398,8 @@ Its `product=` filter takes exactly these values:
 | `otp` | Every one-time code, on every address |
 | `otp.sms`, `otp.whatsapp`, `otp.voice`, `otp.email` | One OTP channel, on every address |
 | `relay_sms` | OTP by SMS sent on the older `POST /v1/cpaas/sms/otp`, counted in messages sent |
+| `relay_sms_custom` | Custom SMS, your own text, counted in recipients the network accepted, with `India` or the country abroad (`Abroad (DE)`) as the item |
+| `relay_sms_template` | SMS on your DLT template, counted in recipients the network accepted, with the sender header as the item |
 | `relay_whatsapp` | OTP by WhatsApp sent on the older `POST /v1/cpaas/whatsapp/otp`, one per code |
 | `verify` | OTP sent on `POST /v1/cpaas/otp`, counted in deliveries, one per channel a code was sent on |
 | `all`, or no `product` | Every product |

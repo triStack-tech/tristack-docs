@@ -19,7 +19,8 @@ person typed. You write no expiry, no attempt cap, no resend throttle and no sto
 
   In the dashboard, the code setup (the SMS template, the app name, test numbers, International
   SMS and your own sender) is on the project's **OTP** tab, under **CPaaS**. The **SMS** tab is
-  now for your own messages: see [Custom SMS](/cpaas/sms/custom).
+  now for your own messages, on your own DLT template or as custom text: see
+  [SMS on your DLT template](/cpaas/sms/dlt-template) and [Custom SMS](/cpaas/sms/custom).
 </Note>
 
 The API still says `relay` in its fields, scopes and error codes, from the channel's earlier
@@ -207,6 +208,9 @@ next code can go. Nothing is charged.
 
 [Custom SMS](/cpaas/sms/custom) needs the same check verified before its first send, with no
 30 days of grace: until then it answers `403 kyc_required`.
+[SMS on your DLT template](/cpaas/sms/dlt-template) does not need it: until the check is
+verified, it sends only on a registration the SMS provider has approved, to at most 1,000
+recipients a day.
 
 ## Sending a code
 
@@ -410,7 +414,8 @@ messages sent abusively under a header are the registered entity's problem to an
 that is worth stopping early rather than explaining afterwards. A refusal answers `429` with
 `rate_limited`, `recipient_rate_limited` or `project_volume_capped`, and the first carries a
 `Retry-After`. These limits apply to SMS codes on `POST /v1/cpaas/sms/otp` and to the SMS
-channel of `POST /v1/cpaas/otp` alike.
+channel of `POST /v1/cpaas/otp` alike. Sends on [your DLT template](/cpaas/sms/dlt-template)
+share the project's sends per second with its codes.
 
 Numbers abroad count towards all of these, and have one more ceiling of their own: **300
 messages outside India per project in any 24 hours**. A message to the dearest country costs
@@ -442,4 +447,6 @@ are not available for SMS outside India yet." The code's own status is reported 
 More than one template per project, scheduled sends, delivery webhooks, delivery reports outside
 India, and regional-language templates.
 
-Your own text, to one number or many, is [Custom SMS](/cpaas/sms/custom).
+Your own text, to one number or many, is [Custom SMS](/cpaas/sms/custom). Any message your own
+approved DLT template allows, to Indian numbers, is
+[SMS on your DLT template](/cpaas/sms/dlt-template).

@@ -18,6 +18,16 @@ The older paths under `/v1/relay/sms/custom` work exactly like `/v1/cpaas/sms/cu
   a reminder, a notice.
 </Tip>
 
+<Info>
+  **Have a DLT registration of your own?** The same address sends any message your own approved
+  DLT template allows, to Indian numbers, at Rs 0.25 a part instead of Rs 10.17, with no identity
+  check needed once the SMS provider has approved the registration. Send `templateId` and
+  `variables` instead of `message`. See [SMS on your DLT template](/cpaas/sms/dlt-template).
+</Info>
+
+This page is about custom text: the `message` you write, with no DLT template of yours behind
+it.
+
 ## Before the first send
 
 <Steps>
@@ -33,13 +43,14 @@ The older paths under `/v1/relay/sms/custom` work exactly like `/v1/cpaas/sms/cu
   Open the project in the dashboard, go to **CPaaS**, then the **SMS** tab, and switch custom
   SMS on. It is off for every project until you turn it on, and a key on a project with it off
   is refused with `403 relay_sms_custom_disabled`. The switch applies to the next request, with
-  no new key.
+  no new key. The tab's other switch, **SMS on your DLT template**, is a separate one: neither
+  turns the other on.
 </Step>
 
 <Step title="Use a key that may send">
   A key created without scopes may send once the switch is on. A key with a scope list needs
-  `relay-sms:custom`, which lets it send your own text and read its status. Without it the key
-  is refused with `403 insufficient_scope`. See
+  `relay-sms:custom`, which lets it send your own text, or on your own DLT template, and read
+  their status. Without it the key is refused with `403 insufficient_scope`. See
   [What a key may do](/platform/projects-and-keys#what-a-key-may-do).
 </Step>
 
@@ -96,8 +107,11 @@ curl https://api.tristack.tech/v1/cpaas/sms/custom \
   -d '{ "to": ["+91 xxxxxxxxxx", "+91 yyyyyyyyyy"], "message": "The clinic is closed on Friday." }'
 ```
 
-Every recipient gets the same text and is charged for it separately. Any field other than
-`to`, `message` and `reference` is refused with `400 unsupported_field`, rather than ignored.
+Every recipient gets the same text and is charged for it separately. `templateId`, `header`
+and `variables` belong to [a send on your DLT template](/cpaas/sms/dlt-template): `message` with
+`templateId` is refused with `400 message_and_template`, and `header` or `variables` without it
+with `400 template_id_required`. Any field other than `to`, `message`, `reference` and those
+three is refused with `400 unsupported_field`, rather than ignored.
 
 ## Recipients
 
@@ -248,8 +262,8 @@ government, asks the recipient to update their identity or KYC details, or baits
 lottery, a prize or a loan offer. It answers `400 message_blocked`, and nothing is charged. The
 check ignores letter case.
 
-If Tristack pauses custom SMS for your account, every send answers `403 custom_sms_paused`.
-[Write to support](/platform/support) to find out why.
+If Tristack pauses custom SMS for your account, every send answers `403 custom_sms_paused`,
+on your DLT template too. [Write to support](/platform/support) to find out why.
 
 ## Limits
 
@@ -262,10 +276,12 @@ If Tristack pauses custom SMS for your account, every send answers `403 custom_s
 
 A day is the calendar day in India, midnight to midnight IST, across every project in the
 account. A request that would take the account past either daily limit is refused whole, and
-`Retry-After` says how long until midnight in India, when both limits start again.
+`Retry-After` says how long until midnight in India, when both limits start again. Sends on
+your DLT template are not counted here: they have
+[limits of their own](/cpaas/sms/dlt-template#limits).
 
 ## Errors
 
-Every refusal is `{ "error": "...", "code": "..." }`, and every one is free.
-[Send a custom SMS](/api-reference/cpaas/sms/custom#errors) lists every code with what to do
+Every refusal is `{ "error": "...", "code": "..." }`, and none is charged.
+[Send an SMS](/api-reference/cpaas/sms/custom#errors) lists every code with what to do
 about it.

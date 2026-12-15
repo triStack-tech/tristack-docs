@@ -15,7 +15,8 @@ it and checks what the person types. You never see the code and never store it.
   error codes, at the same price per channel. There is nothing to change in an integration that
   uses them. See [The older addresses](#the-older-addresses-supported-for-good).
 
-  SMS itself is now for your own messages. See [Custom SMS](/cpaas/sms/custom).
+  SMS itself is now for your own messages, on your own DLT template or as custom text. See
+  [SMS on your DLT template](/cpaas/sms/dlt-template) and [Custom SMS](/cpaas/sms/custom).
 </Note>
 
 ## Which call sends which code
@@ -99,7 +100,7 @@ always did. No refusal's text changed.
 
 Everything that decides how a code by SMS goes out is on the project's **OTP** tab, under
 **CPaaS**, in the dashboard. It used to be on the SMS tab, which is now for
-[custom SMS](/cpaas/sms/custom).
+[SMS on your DLT template](/cpaas/sms/dlt-template) and [custom SMS](/cpaas/sms/custom).
 
 | On the OTP tab | What it decides |
 | --- | --- |
@@ -109,7 +110,7 @@ Everything that decides how a code by SMS goes out is on the project's **OTP** t
 | **Verified domains** | Your website's domain, which approves a matching app name at once. [Instant approval](/cpaas/sms/index#instant-approval-through-your-domain) |
 | **Test numbers** | Up to three of your own Indian mobiles, which receive codes while the app name waits for review. [Setting your app name](/cpaas/sms/index#setting-your-app-name) |
 | **International SMS** | Whether codes may go to numbers outside India. [Sending to other countries](/cpaas/sms/index#sending-to-other-countries) |
-| **Your own sender** | Your own DLT header and template, for recipients who must see your name. [Using your own header](/cpaas/sms/dlt-setup) |
+| **Your own sender** | Your own DLT header and template, for recipients who must see your name. The same registration is what [SMS on your DLT template](/cpaas/sms/dlt-template) sends on. [Using your own header](/cpaas/sms/dlt-setup) |
 | **Code length** | How many digits every code has, on every channel. [Code length](/platform/projects-and-keys#one-time-code-length) |
 | **Codes per phone number** | How many SMS codes one number may get in a minute, 1 to 10, once your identity check is verified. [Limits](/cpaas/sms/index#limits) |
 | **Try it** | One real code to your own phone, typed back on the same screen. Charged like any send |

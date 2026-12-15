@@ -1,6 +1,6 @@
 ---
 title: "Command line (tristack CLI)"
-description: "The tristack command manages a Tristack account from a shell: projects, API keys, SMS app names and test numbers, OTP, email domains, the wallet and usage. JSON out, an access token in, made for scripts and AI agents."
+description: "The tristack command manages a Tristack account from a shell: projects, API keys, SMS app names and test numbers, SMS sends on your DLT template, OTP, email domains, the wallet and usage. JSON out, an access token in, made for scripts and AI agents."
 sidebarTitle: "Command line"
 icon: "terminal"
 ---
@@ -208,8 +208,10 @@ tristack account profile
 | `projects archive <id\|name>` | Archive a project (it stops serving and becomes read-only; restore undoes it) |
 | `projects restore <id\|name>` | Restore an archived project |
 
-`projects update` changes only the flags given: `--name`, `--manifold`, `--sms`, `--otp`,
-`--voice`, `--email` and `--whatsapp` (each `on` or `off`), `--require-scoped-keys on|off`,
+`projects update` changes only the flags given: `--name`, `--manifold`, `--sms`, `--custom-sms`,
+`--sms-template`, `--otp`, `--voice`, `--email` and `--whatsapp` (each `on` or `off`; `--sms` and
+`--otp` switch SMS codes, `--custom-sms` custom text, which also needs the account's identity check
+verified, and `--sms-template` SMS on your DLT template), `--require-scoped-keys on|off`,
 `--wallet-topup on|off`, `--topup-origins a,b` (replaces the list; `""` clears it),
 `--voice-speed 0.7-1.2` (0 restores the default), `--otp-code-length 4-10|default` (the digits
 in every SMS, WhatsApp and OTP code; `default` goes back to the platform's, 6, and a length the
@@ -241,7 +243,7 @@ Leave out `--scopes` for a key with full access. The scopes are `manifold:read`,
 `manifold:invoke`, `manifold:embed`, `manifold:image`, `relay-email:send`, `relay-email:templates`,
 `relay-email:domains`, `relay-email:suppression`, `relay-voice:send`, `relay-voice:read`,
 `relay-voice:numbers`, `relay-whatsapp:send`, `relay-whatsapp:verify`, `relay-sms:send`,
-`relay-sms:verify`, `relay-sms:read`, `verify:send`, `verify:check`, `verify:read`,
+`relay-sms:verify`, `relay-sms:read`, `relay-sms:custom`, `verify:send`, `verify:check`, `verify:read`,
 `wallet:read` and `wallet:topup`. `--mode` defaults to `live`. The new key is the `token`
 field of the output; `tristack keys create --help` shows a one-liner that writes it straight
 into `.env`.
@@ -266,6 +268,8 @@ tristack models set --project "My app" nova-lite haiku-4-5
 
 | Command | What it does |
 |---|---|
+| `sms send --project <p> --to <phone[,phone...]> --template <id> [--header <h>] [--var <value>]... [--reference <text>] --yes` | Send an SMS on the project's own DLT template, one `--var` per blank, in order (charged to the wallet) |
+| `sms send --project <p> --to <phone[,phone...]> --message <text> [--reference <text>] --yes` | Send custom text, with no DLT template (charged to the wallet) |
 | `sms show --project <p>` | Show a project's SMS settings: header, template, app name and its review |
 | `sms enable` / `sms disable --project <p>` | Switch SMS on or off for a project |
 | `sms app-name show --project <p>` | Show the approved app name, any name waiting for review, and the last one turned down |
@@ -281,6 +285,8 @@ tristack models set --project "My app" nova-lite haiku-4-5
 | `sms international show --project <p>` | Show the International SMS switch and the price per message by country |
 | `sms international on` / `off --project <p>` | Allow or stop sending abroad |
 | `sms dlt show --project <p>` | Show the project's DLT registration and its review state (change it on the dashboard) |
+| `sms dlt enable` / `sms dlt disable --project <p>` | Switch SMS on your DLT template on or off for a project (the same as `projects update --sms-template on\|off`) |
+| `sms dlt templates --project <p>` | List the project's DLT templates, their headers and blanks, and whether each can be sent now and why not |
 
 An app name is letters, numbers and single spaces, at most 30 characters. A new name needs
 `--link` (your website or app-store listing) unless it matches a domain the account has
@@ -288,6 +294,28 @@ verified, see [Setting your app name](/cpaas/sms/index#setting-your-app-name).
 
 ```bash
 tristack sms app-name set --project "My app" "Acme" --link https://acme.com
+```
+
+`sms send` is the same send as `POST /v1/cpaas/sms/custom`, with the project's switches, prices
+and limits. With `--template` it fills in the project's own approved DLT template, to Indian
+numbers only: `--template` takes the template's id from `sms dlt templates` or its DLT template
+id, each `--var` is at most 30 characters on one line, and `--header` is needed only when the
+template is bound to more than one header. It needs the project's SMS on your DLT template
+switch (`sms dlt enable`), not the identity check; until the check is verified, only a
+registration the SMS provider has approved can be sent. With `--message` it sends custom text,
+which needs the custom SMS switch and a verified identity check. Give one or the other, never
+both. See [SMS on your DLT template](/cpaas/sms/dlt-template) and
+[Custom SMS](/cpaas/sms/custom).
+
+Every SMS part to every recipient is charged to the wallet, so `sms send` needs `--yes`, and
+`--dry-run` shows the price per part. A refused send charges nothing.
+
+```bash
+tristack sms dlt enable --project "My app"
+tristack sms dlt templates --project "My app"
+tristack sms send --project "My app" --to +919876543210 --template 1707161234567890123 --var Asha --var 4821 --yes
+tristack sms send --project "My app" --to +919876543210,+919812345678 --template 1707161234567890123 --header ACMEIN --var Asha --var 4821 --yes
+tristack sms send --project "My app" --to +919876543210 --message "Your order 4821 has shipped." --yes
 ```
 
 ### OTP
@@ -400,7 +428,7 @@ tristack numbers available --prefix 9180
 
 `usage summary`, `usage events` and `logs` filter with `--project`, `--product` (`otp` for every
 one-time code, `otp-sms`, `otp-whatsapp`, `otp-voice`, `otp-email` for one channel, `custom-sms`,
-`email`, `voice`, `manifold`, `embeddings`, `images` or `all`; `sms` and `whatsapp` mean `otp-sms` and
+`sms-template`, `email`, `voice`, `manifold`, `embeddings`, `images` or `all`; `sms` and `whatsapp` mean `otp-sms` and
 `otp-whatsapp`, and the API's own ids such as `relay_sms` work too), `--status` (`all`, `succeeded`, `failed` or
 `provider_error`), `--from` and `--to` (`yyyy-mm-dd`, both inclusive: `--to` counts that whole
 day, and the answer writes it as the start of that day). `usage events` and `logs` also page with `--page`, `--page-size`
@@ -539,7 +567,8 @@ do and change nothing.
 A dry run of a command that costs money says so, with the price: `voice enable` and
 `projects update --voice on` add `"charges"` and `"chargesPaise"` (the one-time activation
 fee, or nothing if the project has paid it before) and `"needsYes": true`; `otp test send`
-adds the price of the code it would send. A dry run of a change made with a Read only token
+adds the price of the code it would send, and `sms send` the price of one SMS part to each
+recipient (the real send answers with what it charged, by the parts the text came to). A dry run of a change made with a Read only token
 adds `"wouldBeRefused"`, because the real run would get `token_read_only`.
 
 `tristack agent-guide` lists every dashboard API path the commands use, with the commands

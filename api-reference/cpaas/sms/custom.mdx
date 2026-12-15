@@ -1,16 +1,26 @@
 ---
-title: "Send a custom SMS"
+title: "Send an SMS"
 api: "POST https://api.tristack.tech/v1/cpaas/sms/custom"
-description: "Sends your own text by SMS to one number or up to 100, in India or abroad, and returns the message with each recipient's status and what it cost."
+description: "Sends one SMS to one number or up to 100: your own text, in India or abroad, or any message your own approved DLT template allows, to Indian numbers. Returns the message with each recipient's status and what it cost."
 ---
 
-Sends one message, your own text, to every number in `to`. The full price is held when you
-send; each recipient is charged once the network accepts it, and released if it is refused
-before sending. See [Custom SMS](/cpaas/sms/custom) for the switch, the limits and how the
+Sends one message to every number in `to`, in one of two ways:
+
+- **Custom text:** `message`, your own words, in India or abroad. See
+  [Custom SMS](/cpaas/sms/custom).
+- **On your own DLT template:** `templateId` and `variables`, any message one of the project's
+  approved DLT templates allows, to Indian numbers only. See
+  [SMS on your DLT template](/cpaas/sms/dlt-template).
+
+Send one or the other: `message` with `templateId` is refused with `message_and_template`. The
+full price is held when you send; each recipient is charged once the network accepts it, and
+released if it is refused before sending. The guides cover the switches, the limits and how the
 money moves.
 
-Requires the `relay-sms:custom` scope (a key created without scopes has it), the project's
-custom SMS switch on, and an account whose identity check (KYC) is verified. The older path
+Requires the `relay-sms:custom` scope (a key created without scopes has it) for both. Custom
+text needs the project's custom SMS switch on and an account whose identity check (KYC) is
+verified. A send on your DLT template needs the project's **SMS on your DLT template** switch on,
+and no identity check once the SMS provider has approved the registration. The older path
 `/v1/relay/sms/custom` works the same.
 
 ## Request
@@ -22,14 +32,15 @@ custom SMS switch on, and an account whose identity check (KYC) is verified. The
   An Indian number can be written as 10 bare digits (`9876543210`) or with `+91`. Any other
   country needs its country code, starting `+`. A number abroad goes only to a country that is
   available and needs no sender registration in
-  [`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries).
+  [`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries). **A send on your DLT
+  template takes Indian numbers only**: a number abroad refuses it with `template_india_only`.
 
   One number that cannot be reached refuses the whole request with `invalid_phone_number`,
   and `index` in the response is its position in `to`.
 </ParamField>
 
-<ParamField body="message" type="string" required>
-  The text. Up to **6 SMS parts**: 918 characters if every character is in
+<ParamField body="message" type="string">
+  **Custom text.** Required unless you send `templateId`. The text. Up to **6 SMS parts**: 918 characters if every character is in
   the standard SMS alphabet (GSM-7), otherwise 402. One part holds 160 GSM-7 characters, or 153
   each when the text needs more than one; in Unicode, 70, or 67 each. Each of `^`, `{`, `}`,
   `\`, `[`, `~`, `]`, `|`, `€` and the form feed counts as two GSM-7 characters, and a
@@ -40,18 +51,58 @@ custom SMS switch on, and an account whose identity check (KYC) is verified. The
   [Links](/cpaas/sms/custom#links).
 </ParamField>
 
+<ParamField body="templateId" type="string">
+  **A send on your DLT template.** Required unless you send `message`. The template's id, shown
+  on the project's SMS tab and by `tristack sms dlt templates`
+  (`3f2b8c1e-6a4d-4e2f-9b7a-1c5d8e0f2a64`), or its DLT content template id
+  (`1707161234567890123`). Only a template registered on this project's own DLT entity is found;
+  any other answers `template_not_found`. When two of the project's templates carry the same DLT
+  id, that id answers `template_ambiguous`: send the template's own id.
+
+  The template must not be promotional. Until the account's identity check is verified, its
+  entity, the template and the header must each be `verified` by the SMS provider; once it is,
+  `ready` is enough too. See
+  [Whose registration may be sent](/cpaas/sms/dlt-template#whose-registration-may-be-sent).
+</ParamField>
+
+<ParamField body="header" type="string">
+  The sender header to send under, exactly as registered: letter case matters. Leave it out
+  when the template is bound to one header. A template bound to several answers
+  `header_required` without it, and a header not bound to the template answers
+  `header_not_bound`. Only with `templateId`.
+</ParamField>
+
+<ParamField body="variables" type="string[] | string">
+  The values for the template's blanks (`{#var#}` and the other spellings), in the order they
+  appear: one per blank, none empty, each at most **30 characters**, on one line, without `|`,
+  control characters or spaces at either end. A template with one blank may take a single
+  string. Leave it out for a template with no blanks. Only with `templateId`. See
+  [Filling in the blanks](/cpaas/sms/dlt-template#filling-in-the-blanks).
+
+  Filled in, the message may run to **10 SMS parts**, measured as custom text is; a longer one
+  is refused with `template_too_long`.
+</ParamField>
+
 <ParamField body="reference" type="string">
   Your own label for the message, up to 100 characters, such as an order number. Echoed back
   on the send and on every read.
 </ParamField>
 
-Any other field is **refused**, by name, with `unsupported_field`, rather than ignored.
+`header` or `variables` without `templateId` is refused with `template_id_required`. Any other
+field is **refused**, by name, with `unsupported_field`, rather than ignored.
 
-```bash
+```bash Custom text
 curl https://api.tristack.tech/v1/cpaas/sms/custom \
   -H "Authorization: Bearer $TRISTACK_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "to": "+91 xxxxxxxxxx", "message": "Your order 1042 has shipped.", "reference": "order-1042" }'
+```
+
+```bash On your DLT template
+curl https://api.tristack.tech/v1/cpaas/sms/custom \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "to": "+91 xxxxxxxxxx", "templateId": "3f2b8c1e-6a4d-4e2f-9b7a-1c5d8e0f2a64", "header": "ACMEIN", "variables": ["1042", "16 Dec"], "reference": "order-1042" }'
 ```
 
 ## Response
@@ -70,6 +121,9 @@ curl https://api.tristack.tech/v1/cpaas/sms/custom \
   - `sent`: every recipient was accepted for delivery.
   - `partly_sent`: some recipients were accepted, and the rest were not sent.
   - `not_sent`: no recipient was sent, and nothing was charged.
+
+  A send on your DLT template is never queued and never partly sent: it is `sent`, or the
+  request is refused and its message reads `not_sent` in the history.
 </ResponseField>
 
 <ResponseField name="reference" type="string | null">
@@ -122,8 +176,9 @@ curl https://api.tristack.tech/v1/cpaas/sms/custom \
         charged, and its hold is released.
     </ResponseField>
     <ResponseField name="pricePaise" type="number">
-      This recipient's price: the parts times the price per part for its country, Rs 10.17 (1017
-      paise) a part in India.
+      This recipient's price: the parts times the price per part. Custom text: Rs 10.17 (1017
+      paise) a part in India, or the country's price abroad. On your DLT template: Rs 0.25 (25
+      paise) a part. A custom price agreed with Tristack applies instead.
     </ResponseField>
     <ResponseField name="error" type="string | null">
       Why it was not sent or not delivered, in plain words. `null` otherwise.
@@ -132,6 +187,25 @@ curl https://api.tristack.tech/v1/cpaas/sms/custom \
       When delivery was reported, in UTC, or `null`.
     </ResponseField>
   </Expandable>
+</ResponseField>
+
+The next four fields are on a send on your DLT template only. A custom text send's answer
+never has them, so a client written for custom text reads it exactly as before.
+
+<ResponseField name="route" type="string">
+  `template`.
+</ResponseField>
+
+<ResponseField name="templateId" type="string">
+  Tristack's id of the template, even when the request named it by its DLT template id.
+</ResponseField>
+
+<ResponseField name="header" type="string">
+  The sender header the message went out under.
+</ResponseField>
+
+<ResponseField name="dltTemplateId" type="string">
+  The template's DLT content template id.
 </ResponseField>
 
 ```json 200 OK
@@ -190,6 +264,34 @@ curl https://api.tristack.tech/v1/cpaas/sms/custom \
 }
 ```
 
+```json 200 OK, on your DLT template
+{
+  "id": "smsc_4b8e1f0a9c2d7e6b5a3f1c08",
+  "status": "sent",
+  "reference": "order-1042",
+  "parts": 1,
+  "encoding": "gsm7",
+  "characters": 69,
+  "costPaise": 25,
+  "heldPaise": 0,
+  "createdAt": "2026-12-15T14:55:00Z",
+  "recipients": [
+    {
+      "to": "+91 98•••••210",
+      "country": "IN",
+      "status": "sent",
+      "pricePaise": 25,
+      "error": null,
+      "deliveredAt": null
+    }
+  ],
+  "route": "template",
+  "templateId": "3f2b8c1e-6a4d-4e2f-9b7a-1c5d8e0f2a64",
+  "header": "ACMEIN",
+  "dltTemplateId": "1707161234567890123"
+}
+```
+
 When no recipient at all could be accepted or queued, the answer is an error rather than a
 `200`, and nothing is charged.
 
@@ -197,7 +299,9 @@ When no recipient at all could be accepted or queued, the answer is an error rat
 
 | Status | `code` | Means | What to do |
 | --- | --- | --- | --- |
-| 400 | `unsupported_field` | The body carried a field other than `to`, `message` and `reference` | Remove it. The field is named in `error` |
+| 400 | `unsupported_field` | The body carried a field other than `to`, `message`, `templateId`, `header`, `variables` and `reference` | Remove it. The field is named in `error` |
+| 400 | `message_and_template` | The body carried both `message` and `templateId` | Send one: `message` for custom text, `templateId` for your DLT template |
+| 400 | `template_id_required` | `header` or `variables` without `templateId` | Add `templateId`, or send `message` alone for custom text |
 | 400 | `recipients_required` | `to` is missing or empty | Send at least one number |
 | 400 | `too_many_recipients` | More than 100 numbers, after duplicates are removed | Split the list over several requests |
 | 400 | `invalid_phone_number` | A number in `to` cannot be reached, for example a typo. `index` is its position in `to` | Fix or drop that number and send again. Nothing was sent |
@@ -207,20 +311,39 @@ When no recipient at all could be accepted or queued, the answer is an error rat
 | 400 | `link_not_allowed` | The text links to a domain your account has not verified. `domain` names it | Verify the domain, or remove the link. [Links](/cpaas/sms/custom#links) |
 | 400 | `message_blocked` | The text reads as impersonation or bait: a bank or the government, an identity or KYC update, a lottery, a prize or a loan offer | Reword it. [What is refused](/cpaas/sms/custom#what-is-refused) |
 | 400 | `invalid_reference` | `reference` is over 100 characters | Shorten it |
+| 400 | `template_india_only` | A send on your DLT template named a number outside India. `index` is its position in `to` | Drop it, or send it custom text |
+| 400 | `template_not_found` | No template with that id on this project. Another project's template, in any account, answers the same | Check the id on the project's SMS tab, or with `tristack sms dlt templates` |
+| 400 | `template_ambiguous` | Two of the project's templates carry that DLT template id | Send the template's own id instead |
+| 400 | `template_promotional` | The template is registered as promotional, which is not sent here for now | Use a transactional or service template |
+| 400 | `template_not_approved` | The template or its entity is `draft`, `rejected` or `suspended`, or only `ready` while the account's identity check is not verified | Submit it, or fix what was refused, on the project's OTP tab. Or wait for the SMS provider's approval, or for the identity check. [Whose registration](/cpaas/sms/dlt-template#whose-registration-may-be-sent) |
+| 400 | `header_required` | The template is bound to several headers and the request named none | Name one in `header` |
+| 400 | `header_not_bound` | The header named is not bound to the template (letter case matters), or the template is bound to none | Use a header ticked on the template on the OTP tab |
+| 400 | `header_not_approved` | The header is `draft`, `rejected` or `suspended`, or only `ready` while the account's identity check is not verified | As for `template_not_approved` |
+| 400 | `template_variable_mismatch` | `variables` does not hold one value per blank | Send one value per blank, in order |
+| 400 | `template_variable_empty` | A value is empty | Fill it in |
+| 400 | `template_variable_too_long` | A value is over 30 characters | Shorten it |
+| 400 | `template_variable_invalid` | A value has a line break, a `\|`, a control character or spaces at either end, or would make a doubled space | Fix the value. [The rules](/cpaas/sms/dlt-template#filling-in-the-blanks) |
+| 400 | `template_too_long` | Filled in, the message needs more than 10 SMS parts | Use shorter values |
 | 401 | `invalid_api_key` | The key is missing, unknown or revoked | Check the header and the key |
 | 402 | `insufficient_balance` | The wallet cannot cover the full price of every recipient. `requiredPaise` is what it needs | Top up, or send to fewer numbers. Nothing was sent |
 | 403 | `insufficient_scope` | The key has a scope list without `relay-sms:custom`. `requiredScope` names it | Create a key with `relay-sms:custom`. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
-| 403 | `relay_sms_custom_disabled` | Custom SMS is not switched on for this project | Turn it on, on the project's SMS tab in the dashboard. No new key needed |
-| 403 | `kyc_required` | The account's identity check (KYC) is not verified | Complete it on the dashboard's Profile page. [How](/cpaas/sms/index#identity-check-kyc) |
-| 403 | `custom_sms_paused` | Tristack has paused custom SMS for this account | [Contact support](/platform/support) |
-| 429 | `custom_sms_daily_limit` | The account would pass 1,000 recipients in India, or 100 abroad, today. `Retry-After` says how long until midnight in India | Wait for the next day, or send to fewer numbers. [Limits](/cpaas/sms/custom#limits) |
+| 403 | `relay_sms_custom_disabled` | Custom SMS is not switched on for this project (custom text) | Turn it on, on the project's SMS tab in the dashboard. No new key needed |
+| 403 | `relay_sms_template_disabled` | SMS on your DLT template is not switched on for this project | Turn it on, on the project's SMS tab, or with `tristack sms dlt enable`. No new key needed |
+| 403 | `kyc_required` | Custom text, and the account's identity check (KYC) is not verified | Complete it on the dashboard's Profile page. [How](/cpaas/sms/index#identity-check-kyc). A send on your DLT template does not need it |
+| 403 | `custom_sms_paused` | Tristack has paused SMS for this account, custom text and your DLT template alike | [Contact support](/platform/support) |
+| 429 | `custom_sms_daily_limit` | Custom text, and the account would pass 1,000 recipients in India, or 100 abroad, today. `Retry-After` says how long until midnight in India | Wait for the next day, or send to fewer numbers. [Limits](/cpaas/sms/custom#limits) |
+| 429 | `template_sms_daily_limit` | A send on your DLT template, and the account, whose identity check is not verified, would pass 1,000 recipients today. `Retry-After` says how long until midnight in India | Wait for the next day, or complete the identity check: a verified account has no daily limit. [Limits](/cpaas/sms/dlt-template#limits) |
+| 429 | `rate_limited` | A send on your DLT template waited 10 seconds for the project's SMS send rate, shared with its codes, and it stayed full. `Retry-After` says when to try | Retry after it. Spread large sends out |
+| 502 | `dlt_sender_not_approved` | On your DLT template: the network refused the sender header | Check its spelling and letter case, and that the telemarketer binding is approved. [Using your own header](/cpaas/sms/dlt-setup) |
+| 502 | `dlt_template_not_approved` | On your DLT template: the network refused the content template | The template text on the OTP tab must match your registration exactly |
+| 502 | `dlt_blacklisted` | On your DLT template: the header or template is blacklisted on DLT | Settle it with your operator |
 | 502 | `dlt_content_rejected` | The network refused the content of the whole send | Usually a link or an unexpected character. Reword it |
 | 502 | `provider_rate_limited` | The network refused the whole send as too many too quickly | Back off and retry |
 | 502 | `invalid_phone_number` | The network refused the numbers in the send | Check the numbers, then send again |
 | 502 | `provider_error` | The network did not accept the send, for a reason not in this table | Retry, then contact support |
 | 503 | `relay_sms_unavailable` | SMS is off, or unable to send, on this deployment | Contact support |
 | 503 | `international_sms_unavailable` | Tristack is not sending SMS outside India right now, and a number is abroad | Send the Indian numbers on their own, and reach the others another way |
-| 503 | `service_paused` | Tristack has paused custom SMS for a while, for maintenance | Try again later |
+| 503 | `service_paused` | Tristack has paused custom SMS, or SMS on DLT templates, for a while, for maintenance | Try again later |
 
 <Note>
   **Every error is free.** Any answer other than `200` means nothing was sent and nothing was

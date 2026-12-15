@@ -1,12 +1,21 @@
 ---
 title: "Using your own header"
-description: "How to send one-time codes under your own brand: the DLT registration you need, the telemarketer to bind, and what to paste into Tristack."
+description: "How to send under your own brand, one-time codes and any message your own templates allow: the DLT registration you need, the telemarketer to bind, and what to paste into Tristack."
 icon: "id-badge"
 ---
 
-You only need this page if your recipients must see **your** company name in the sender field.
-With nothing set up, SMS codes work immediately under Tristack's own registered header. See
-[SMS codes](/cpaas/sms/index).
+You need this page if your recipients must see **your** company name in the sender field, or if
+you want to send your own messages on your own DLT templates. With nothing set up, SMS codes work
+immediately under Tristack's own registered header. See [SMS codes](/cpaas/sms/index).
+
+One registration serves both:
+
+- **One-time codes under your own header.** The template and header pair you choose carries
+  every SMS code from the project, at 25 paise per SMS segment.
+- **[SMS on your DLT template](/cpaas/sms/dlt-template).** Any message one of the project's
+  templates allows, an order update, a reminder, an alert, to Indian numbers at Rs 0.25 per SMS
+  part per recipient. Every template registered here can be sent, once the project's **SMS on
+  your DLT template** switch is on.
 
 <Note>
   Everything here happens on your operator's DLT portal, using your own login. Tristack cannot
@@ -21,8 +30,9 @@ On any one operator's DLT portal (Jio, Airtel, Vi, BSNL or Tata):
 1. **Your entity.** You are verified as a Principal Entity and given an entity ID.
 2. **Your header.** Six alphabetic characters, related to your own name, brand or line of
    business. This is what the recipient sees.
-3. **Your content template.** The exact text of the message, with `{#var#}` where the code
-   goes. Operators match every message against this character for character.
+3. **Your content template.** The exact text of the message, with `{#var#}` where the code,
+   or any other value, goes. Operators match every message against this character for
+   character.
 4. **The telemarketer**, below. Without this last step your header is registered and your
    messages still will not deliver.
 
@@ -67,7 +77,8 @@ A few rules that are not obvious and that cause most rejections:
 - No double spaces, no curly quotation marks, and no link unless you have whitelisted it.
 - Register it as **Service Implicit**. That is the category one-time codes belong in for a
   non-bank sender, and it reaches numbers registered on Do Not Disturb. A template registered
-  as promotional will have most of its messages filtered.
+  as promotional will have most of its messages filtered, and
+  [SMS on your DLT template](/cpaas/sms/dlt-template) refuses promotional templates for now.
 
 A workable shape:
 
@@ -114,20 +125,29 @@ Then press **Start using this brand**. Your codes move to your own header once t
 the template and header chosen to carry them, are all `ready` or `verified`; until then they
 keep going out under Tristack's header.
 
+**To send your own messages on these templates**, switch on **SMS on your DLT template** on the
+project's **SMS** tab. A send names the template and fills in its blanks; see
+[SMS on your DLT template](/cpaas/sms/dlt-template). Until your account's identity check is
+verified, only a brand, template and header that are all `verified` can be sent; once it is,
+`ready` is enough, as for codes.
+
 ## What the statuses mean
 
 | Status | What it means |
 | --- | --- |
 | `draft` | Saved but not in use. Messages still go out under Tristack's header. |
-| `ready` | In use, and with the provider for approval. Your header is on every code from this project once the template and header that carry them are `ready` too. |
+| `ready` | In use, and with the provider for approval. Your header is on every code from this project once the template and header that carry them are `ready` too. SMS on your DLT template sends on it only once your account's identity check is verified. |
 | `verified` | Your template is now validated before each send, so a mismatch is refused rather than charged for. |
-| `rejected` | Not accepted. Messages have fallen back to Tristack's header, so nothing has stopped working. The reason is shown on the tab. |
-| `suspended` | Stopped. Messages have fallen back to Tristack's header. A suspension stays in place even if the header is later reported approved. |
+| `rejected` | Not accepted. Codes have fallen back to Tristack's header, so nothing has stopped working. The reason is shown on the tab. Sends on your DLT template are refused (`template_not_approved`, `header_not_approved`). |
+| `suspended` | Stopped. Codes have fallen back to Tristack's header. A suspension stays in place even if the header is later reported approved. Sends on your DLT template are refused, as for `rejected`. |
 
 The fallback is deliberate. A problem with your registration should cost you your branding for
-a while, not your ability to sign people in.
+a while, not your ability to sign people in. A send on your DLT template has no fallback: it
+goes out under your own header or not at all, and a refusal costs nothing.
 
 ## When something does not deliver
+
+These come back on a code under your own header and on a send on your DLT template alike.
 
 | `code` | Means | What to do |
 | --- | --- | --- |
@@ -142,5 +162,6 @@ registration, and the previous approval cannot carry across. Renaming it changes
 
 ## Changing your mind
 
-Remove the registration and messages go back to Tristack's header on the next send, at 40
-paise a code. Nothing else changes: the same endpoints and the same keys.
+Remove the registration and codes go back to Tristack's header on the next send, at 25 paise a
+code. Nothing else changes for codes: the same endpoints and the same keys. Its templates can no
+longer be sent on: a send naming one answers `400 template_not_found`.
