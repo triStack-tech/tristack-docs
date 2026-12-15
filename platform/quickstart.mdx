@@ -52,13 +52,13 @@ After that, each quickstart picks up from the same place.
     Flipping the switch takes effect on the next request. You do not need a new key.
 
     <Warning>
-      **Voice charges Rs 200 the first time you switch it on for a project.** It is a
+      **Voice charges Rs 169.49 the first time you switch it on for a project.** It is a
       one-time activation fee, not a phone number: it pays for the project's place on the
       shared outbound line and its registration with the carriers. A second project pays a
-      second Rs 200. Switching it off and back on again inside the same project is free.
+      second Rs 169.49. Switching it off and back on again inside the same project is free.
 
       The charge happens at the toggle, before the switch is set. On an empty wallet it
-      answers `402 insufficient_balance` with `requiredPaise: 20000` and leaves the product
+      answers `402 insufficient_balance` with `requiredPaise: 16949` and leaves the product
       off, so **do step 5 before this step** if Voice is what you came for.
     </Warning>
   </Step>
@@ -92,8 +92,10 @@ After that, each quickstart picks up from the same place.
     One prepaid wallet belongs to your account and is shared by every project, by Manifold AI
     and by every CPaaS channel. Top up through the checkout flow in the dashboard.
 
-    - Minimum top-up: **10000 paise (Rs 100)**, unless your account has its own minimum agreed
-      with Tristack. `minTopUpPaise` on the wallet always says which.
+    - Minimum top-up: **10000 paise (Rs 100) to the wallet**, unless your account has its own
+      minimum agreed with Tristack. `minTopUpPaise` on the wallet always says which.
+    - Prices and the wallet are without GST. You pay 18% GST on top of each top-up: Rs 100 to
+      the wallet is paid as Rs 118.
     - Every amount in the API is an integer in paise. Rs 1 is `100`, Rs 1.50 is `150`. There
       are no rupee floats anywhere on the wire.
     - Your email must be verified (step 1).
@@ -129,7 +131,7 @@ configuration, so use the aliases your own response lists:
 ```json Voice voices
 {
   "defaultVoice": "default",
-  "pricePerCallPaise": 40,
+  "pricePerCallPaise": 34,
   "callStepSeconds": 30,
   "voices": [
     { "voice": "default", "name": "Default voice", "language": "en-IN" }

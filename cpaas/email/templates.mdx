@@ -165,7 +165,7 @@ convenience, not a discount, and `costPaise` on the response is what was charged
 
 The rounding happens once on the batch total rather than once per message, so a batch is never
 more expensive than the same messages sent one at a time. Three single-recipient messages cost
-8 paise as a batch (7.5, rounded up) and 9 paise as three separate sends.
+7 paise as a batch (6.357, rounded up) and 9 paise as three separate sends.
 
 Only the messages that were **accepted** are billed. The ones that failed are not.
 

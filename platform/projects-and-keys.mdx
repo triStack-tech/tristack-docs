@@ -89,14 +89,14 @@ A switch takes effect on the next request. Existing keys keep working, and you n
 mint a new one after flipping one.
 
 <Warning>
-  **Switching Voice on for the first time charges the project Rs 200 (20000 paise).** It is a
+  **Switching Voice on for the first time charges the project Rs 169.49 (16949 paise).** It is a
   one-time activation fee, not a phone number: it pays for the project's place on the shared
   outbound line and its registration with the carriers, which is why it is per project and not
   per account. A second project pays a second fee. Switching Voice off and on again in the same
   project is free.
 
   The charge runs **before** the switch is set. A wallet that cannot cover it answers
-  `402 insufficient_balance` with `requiredPaise: 20000` and leaves the project untouched, so
+  `402 insufficient_balance` with `requiredPaise: 16949` and leaves the project untouched, so
   the product is never handed over unpaid. `relayActivationPaid` on the project tells you
   whether this project has already paid.
 </Warning>

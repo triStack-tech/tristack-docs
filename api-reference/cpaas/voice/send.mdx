@@ -211,7 +211,7 @@ The wallet is held before anything is dialed and settled when the job finishes:
 
 | | Held up front | Settled at the end |
 |---|---|---|
-| Calls | For every recipient, 40 paise per started 30 seconds of the recording's length | 40 paise per started 30 seconds of each answered call. Nothing for a call that was not answered |
+| Calls | For every recipient, 34 paise per started 30 seconds of the recording's length | 34 paise per started 30 seconds of each answered call. Nothing for a call that was not answered |
 | Recording | 3 paise per character, only when this request is the one preparing a new recording | The same amount, once |
 
 The hold counts every recipient as answering, for as long as the recording plays: an existing
@@ -230,7 +230,7 @@ that covers the hold, and it appears in the ledger like any other job.
   id makes that guaranteed and visible rather than incidental. The calls are charged either
   way.
 
-  There is also a one-time ₹200 activation fee the first time Voice is switched on for a
+  There is also a one-time ₹169.49 activation fee the first time Voice is switched on for a
   project, charged on the dashboard toggle rather than here. It pays for the project's place on
   the shared outbound line and its registration with the carriers; it is **not** a phone
   number. Switching the product off and on again is free; a second project pays a second fee.
@@ -250,7 +250,7 @@ called, so a send to the older `/v1/relay/voice` gets `/v1/relay/voice/{jobId}`.
   "voice": "default",
   "language": "en-IN",
   "recipients": 2,
-  "estimatedCostPaise": 212,
+  "estimatedCostPaise": 200,
   "costPaise": 0,
   "reference": "order-4417",
   "error": null,
@@ -319,9 +319,9 @@ called, so a send to the older `/v1/relay/voice` gets `/v1/relay/voice/{jobId}`.
 
 <ResponseField name="estimatedCostPaise" type="integer">
   The amount held on the wallet: 3 paise per character if this request prepared a new
-  recording, plus, for every recipient, 40 paise per started 30 seconds of the recording's
+  recording, plus, for every recipient, 34 paise per started 30 seconds of the recording's
   length. It counts every recipient as answering, so it is the hold rather than the bill. The
-  example holds 132 for the 44-character recording and 40 for each of the two recipients.
+  example holds 132 for the 44-character recording and 34 for each of the two recipients.
 </ResponseField>
 
 <ResponseField name="costPaise" type="integer">
@@ -379,7 +379,7 @@ called, so a send to the older `/v1/relay/voice` gets `/v1/relay/voice/{jobId}`.
     </ResponseField>
 
     <ResponseField name="costPaise" type="integer">
-      What this one call cost: 40 paise per started 30 seconds of `durationSeconds` if it was
+      What this one call cost: 34 paise per started 30 seconds of `durationSeconds` if it was
       answered, and `0` otherwise. The recording charge belongs to the job rather than to any
       one call.
     </ResponseField>

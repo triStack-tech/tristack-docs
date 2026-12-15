@@ -175,7 +175,7 @@ const mint = await fetch("https://api.tristack.tech/v1/wallet/topup-sessions", {
   },
   body: JSON.stringify({
     origin: "https://app.example.com",
-    amountPaise: 50000,          // Rs 500. Omit this to let the payer choose.
+    amountPaise: 50000,          // Rs 500 to the wallet, paid as Rs 590. Omit it to let the payer choose.
     reference: "invoice 4471",   // your own label, shown on the window
   }),
 });
@@ -205,6 +205,10 @@ curl -X POST https://api.tristack.tech/v1/wallet/topup-sessions \
 <ParamField body="amountPaise" type="integer">
   A preset amount in **paise**, so Rs 500 is `50000` and the Rs 100 minimum is `10000`.
   Preset it and the payer cannot change it. Omit it and they choose on the window.
+
+  It is what goes into the wallet, without GST. The payer pays it plus 18% GST, and the window
+  shows the sum before **Pay**: `50000` reads "₹500 + ₹90 GST = ₹590". A payment above
+  Rs 50,000, GST included, needs a PAN on the account's billing profile.
 
   It must be at least the account's minimum top-up, which is Rs 100 unless the account has its
   own minimum agreed with Tristack. Read `minTopUpPaise` from [`GET /v1/wallet`](#the-balance-is-tristacks-to-know)
@@ -414,13 +418,14 @@ curl https://api.tristack.tech/v1/wallet \
 
 <ResponseField name="balancePaise" type="integer">
   The whole account's balance in paise. Rs 475 is `47500`. Every amount on this API is an
-  integer in paise, in both directions. On an account with a [credit limit](/platform/wallet#credit-limit),
+  integer in paise, in both directions, and without GST. On an account with a [credit limit](/platform/wallet#credit-limit),
   it can be below zero: money owed.
 </ResponseField>
 
 <ResponseField name="minTopUpPaise" type="integer">
-  The smallest top-up this account may make, in paise, GST included: `10000` (Rs 100), or the
-  account's own minimum top-up when it has one agreed with Tristack. Preset `amountPaise` at or
+  The smallest top-up this account may make, in paise, as a wallet amount without GST: `10000`
+  (Rs 100 to the wallet, Rs 118 paid), or the account's own minimum top-up when it has one
+  agreed with Tristack. Preset `amountPaise` at or
   above it, or leave it out and the window enforces it for you.
   [The minimum top-up →](/platform/wallet#the-minimum-top-up)
 </ResponseField>

@@ -4,9 +4,9 @@ description: "audioId is the handle on a recording you have already paid for. Se
 ---
 
 Voice charges for two things: recording speech, at 3 paise per character, once, and answered
-calls, at 40 paise per started 30 seconds. The calls cost the same however you write your code.
+calls, at 34 paise per started 30 seconds. The calls cost the same however you write your code.
 The recordings do not: whether 500 people hear one recording or five hundred is what decides
-whether a campaign costs Rs 137.95 or Rs 1,201.
+whether a campaign costs Rs 117.55 or Rs 1,180.60.
 
 `audioId` is the lever. It is the handle on a recording you have already paid for. Send it in
 place of `text` and there is no synthesis and no recording charge: the send costs only its
@@ -25,8 +25,8 @@ lost recording:
   "voice": "default",
   "language": "en-IN",
   "recipients": 500,
-  "estimatedCostPaise": 20195,
-  "costPaise": 13795
+  "estimatedCostPaise": 17195,
+  "costPaise": 11755
 }
 ```
 
@@ -44,7 +44,7 @@ often as you like, and it never carries a recording charge: uploading is free, a
 synthesized when it plays, so there is no per-character charge to avoid in the first place.
 Its answered calls are charged like any other, by their length, so a long recording makes
 long calls: an answered call that plays a 120-second upload to the end is at least four
-30-second steps, 160 paise.
+30-second steps, 136 paise.
 
 | | |
 |---|---|
@@ -91,7 +91,7 @@ curl https://api.tristack.tech/v1/cpaas/voice \
   "voice": "default",
   "language": "en-IN",
   "recipients": 2,
-  "estimatedCostPaise": 80,
+  "estimatedCostPaise": 68,
   "costPaise": 0,
   "reference": "diwali-notice-2026-wave-2",
   "error": null,
@@ -106,9 +106,9 @@ curl https://api.tristack.tech/v1/cpaas/voice \
 }
 ```
 
-`estimatedCostPaise` is 80: no recording charge, because the recording was paid for once, by
-the job that made it, plus 40 paise for each of the two recipients at the recording's length.
-The final `costPaise` is 40 paise per started 30 seconds of each answered call, and the rest of
+`estimatedCostPaise` is 68: no recording charge, because the recording was paid for once, by
+the job that made it, plus 34 paise for each of the two recipients at the recording's length.
+The final `costPaise` is 34 paise per started 30 seconds of each answered call, and the rest of
 the hold goes back to the wallet. The send needs a balance that covers the hold: on an empty
 wallet it is refused with `402 insufficient_balance`.
 
@@ -134,13 +134,13 @@ any money is held:
 curl https://api.tristack.tech/v1/cpaas/voice -H "Authorization: Bearer $TRISTACK_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"to":["+91XXXXXXXXXX"],"text":"Fees for term two are due on Friday. Please pay at the school office.","voice":"default"}'
-# -> audioId aud_9c11f0a5be7d2348e6c1044b, estimatedCostPaise 247  (69 characters at 3 paise, plus 40 for one call)
+# -> audioId aud_9c11f0a5be7d2348e6c1044b, estimatedCostPaise 241  (69 characters at 3 paise, plus 34 for one call)
 
 # Tuesday, a different list, the same sentence and voice
 curl https://api.tristack.tech/v1/cpaas/voice -H "Authorization: Bearer $TRISTACK_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"to":["+91YYYYYYYYYY"],"text":"Fees for term two are due on Friday. Please pay at the school office.","voice":"default"}'
-# -> audioId aud_9c11f0a5be7d2348e6c1044b, estimatedCostPaise 40   (the recording is already yours; only the call)
+# -> audioId aud_9c11f0a5be7d2348e6c1044b, estimatedCostPaise 34   (the recording is already yours; only the call)
 ```
 
 So why keep the id at all? Because the automatic match is exact, and "exact" is a stricter
@@ -182,7 +182,7 @@ Two consequences worth knowing:
 - **Another account's id is not readable.** It answers `404 audio_not_found`, exactly as a
   nonexistent id does. The two are answered identically on purpose: a different answer would
   confirm that a guessed id belongs to somebody.
-- **The Rs 200 activation fee is still per project.** Sharing recordings across projects does
+- **The Rs 169.49 activation fee is still per project.** Sharing recordings across projects does
   not share the activation: each project that turns Voice on pays its own. See
   [pricing](/cpaas/voice/pricing).
 
@@ -238,7 +238,7 @@ def send(to, audio_id, text, voice):
 ## What this is worth: 500 people, two ways
 
 One list of 500 mobile numbers, one thing to tell them, and 340 people answer. Speech is 3
-paise per character, each answered call is 40 paise (every message here plays inside one
+paise per character, each answered call is 34 paise (every message here plays inside one
 30-second step), and both scenarios place exactly the same 500 calls.
 
 <Tabs>
@@ -250,13 +250,13 @@ paise per character, each answered call is 40 paise (every message here plays in
     | Line | Working | Paise |
     |---|---|---:|
     | Speech, once | 65 chars x 3 paise | 195 |
-    | 340 answered calls | 340 x 40 | 13,600 |
+    | 340 answered calls | 340 x 34 | 11,560 |
     | 160 unanswered calls | 160 x 0 | 0 |
-    | **Total** | | **13,795** |
+    | **Total** | | **11,755** |
 
-    **Rs 137.95** to reach 340 of five hundred people. Send the same message again next month,
+    **Rs 117.55** to reach 340 of five hundred people. Send the same message again next month,
     by `audioId` or by sending the identical text, and the speech is not charged again: the
-    same 340 answers cost Rs 136.00, all of it calls.
+    same 340 answers cost Rs 115.60, all of it calls.
   </Tab>
 
   <Tab title="500 personalized sends">
@@ -267,11 +267,11 @@ paise per character, each answered call is 40 paise (every message here plays in
     | Line | Working | Paise |
     |---|---|---:|
     | Speech, 500 distinct recordings | 500 x 71 chars x 3 paise | 106,500 |
-    | 340 answered calls | 340 x 40 | 13,600 |
+    | 340 answered calls | 340 x 34 | 11,560 |
     | 160 unanswered calls | 160 x 0 | 0 |
-    | **Total** | | **120,100** |
+    | **Total** | | **118,060** |
 
-    **Rs 1,201.00**, of which Rs 1,065 is speech. The calls cost exactly what they cost in the
+    **Rs 1,180.60**, of which Rs 1,065 is speech. The calls cost exactly what they cost in the
     broadcast. Every rupee of the difference bought 500 recordings of nearly the same
     sentence.
   </Tab>
@@ -282,8 +282,8 @@ does not move that difference by a paisa:
 
 | Answered | One broadcast | 500 personalized |
 |---|---:|---:|
-| 500 of 500 | Rs 201.95 | Rs 1,265.00 |
-| 340 of 500 | Rs 137.95 | Rs 1,201.00 |
+| 500 of 500 | Rs 171.95 | Rs 1,235.00 |
+| 340 of 500 | Rs 117.55 | Rs 1,180.60 |
 | 0 of 500 | Rs 1.95 | Rs 1,065.00 |
 
 That is the part worth internalizing: **the calls cost the same whichever way you write the
@@ -296,18 +296,18 @@ speech before you know whether anybody will answer, and reaching nobody still co
 Personalization is not wrong, it is priced. The useful question is how many **distinct
 recordings** a campaign really needs, because the calls cost the same either way and that
 number is the part of the bill you choose. At about 70 characters a message (one 30-second
-step per call, 40 paise) and 500 calls all answered:
+step per call, 34 paise) and 500 calls all answered:
 
 | Distinct recordings | Speech | Calls | Total |
 |---:|---:|---:|---:|
-| 1 (one announcement) | Rs 2.10 | Rs 200.00 | **Rs 202.10** |
-| 4 (one per delivery slot) | Rs 8.40 | Rs 200.00 | **Rs 208.40** |
-| 25 (one per branch) | Rs 52.50 | Rs 200.00 | **Rs 252.50** |
-| 500 (one per person) | Rs 1,050.00 | Rs 200.00 | **Rs 1,250.00** |
+| 1 (one announcement) | Rs 2.10 | Rs 170.00 | **Rs 172.10** |
+| 4 (one per delivery slot) | Rs 8.40 | Rs 170.00 | **Rs 178.40** |
+| 25 (one per branch) | Rs 52.50 | Rs 170.00 | **Rs 222.50** |
+| 500 (one per person) | Rs 1,050.00 | Rs 170.00 | **Rs 1,220.00** |
 
 Bucketing recipients by what they actually need to hear ("your delivery is between 4 and 6")
-costs almost nothing over a single broadcast. Naming each person costs five times the whole
-campaign.
+costs almost nothing over a single broadcast. Naming each person adds about six times the cost
+of the whole campaign.
 
 <Tip>
   Practical shape for a recurring campaign: keep an `audioId` column on your message

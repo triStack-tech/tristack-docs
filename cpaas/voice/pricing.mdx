@@ -1,6 +1,6 @@
 ---
 title: "Voice pricing"
-description: "Answered calls cost Rs 0.40 per started 30 seconds, new speech 3 paise per character once, and a project pays Rs 200 the first time it switches Voice on. Unanswered calls cost nothing."
+description: "Answered calls cost Rs 0.34 per started 30 seconds, new speech 3 paise per character once, and a project pays Rs 169.49 the first time it switches Voice on. Unanswered calls cost nothing. Prices are without GST."
 ---
 
 <Tip>
@@ -9,22 +9,22 @@ description: "Answered calls cost Rs 0.40 per started 30 seconds, new speech 3 p
 
 Voice, the Tristack CPaaS calling channel, meters two things: **speech** and **answered
 calls**. Making a recording costs 3 paise per character, once. Every answered call costs
-40 paise per started 30 seconds of the call. A call nobody answers costs nothing.
+34 paise per started 30 seconds of the call. A call nobody answers costs nothing.
 
 | Charge | Amount | When |
 |---|---|---|
-| Activation | **20000 paise (Rs 200)** | Once, the first time Voice is switched on for a project |
+| Activation | **16949 paise (Rs 169.49)** | Once, the first time Voice is switched on for a project |
 | New speech | **3 paise per character** | Once, when a recording is prepared. Never again for that recording |
-| Answered call | **40 paise per started 30 seconds** | Every answered call, measured from answer to hang-up as the carrier reports it |
+| Answered call | **34 paise per started 30 seconds** | Every answered call, measured from answer to hang-up as the carrier reports it |
 | Call not answered | **Nothing** | Busy, rung out, failed or cancelled: a call nobody answered is not a charge |
 
-Every charge in this table includes 18% GST: an answered call's 40 paise is ₹0.339 + GST. There
-is no monthly fee, no charge for a call nobody answers, no charge for reading a job and no charge
-for listing voices.
+Prices are without GST. 18% GST is added when you top up the wallet, and each charge here is
+the amount taken from the wallet. There is no monthly fee, no charge for a call nobody answers,
+no charge for reading a job and no charge for listing voices.
 
 <Note>
   Renting a phone number of your own is separate, optional, and the only recurring charge on
-  the platform: **Rs 260 plus Rs 46.80 GST (Rs 306.80) per number per month**. See
+  the platform: **Rs 260 per number per month**. See
   [phone numbers](/cpaas/voice/numbers). Until a project rents a number of its own, its calls
   go out from a shared Tristack number, which has no rental charge. Its calls are charged like
   any other.
@@ -52,44 +52,44 @@ a Voice bill your code decides: see [reusing a recording](/cpaas/voice/reusing-a
   unanswered calls cost nothing. The recording was still made.
 </Warning>
 
-## 40 paise per started 30 seconds of an answered call
+## 34 paise per started 30 seconds of an answered call
 
 A call is charged only if it was answered, on its length from answer to hang-up as the
 carrier reports it, in steps of 30 seconds. A step that has started counts in full.
 
 | Answered call lasts | Steps | Paise |
 |---|---:|---:|
-| 1 to 30 seconds | 1 | 40 |
-| 31 to 60 seconds | 2 | 80 |
-| 61 to 90 seconds | 3 | 120 |
-| Every further 30 seconds, or part of it | 1 more | 40 more |
+| 1 to 30 seconds | 1 | 34 |
+| 31 to 60 seconds | 2 | 68 |
+| 61 to 90 seconds | 3 | 102 |
+| Every further 30 seconds, or part of it | 1 more | 34 more |
 
 The 65-character message above plays in about 6 seconds, so an answered call that carries it
-is one step: 40 paise.
+is one step: 34 paise.
 
 | Call status | Meaning | Charged |
 |---|---|---|
-| `Completed` | Answered | 40 paise per started 30 seconds of `durationSeconds` |
+| `Completed` | Answered | 34 paise per started 30 seconds of `durationSeconds` |
 | `Busy` | Engaged | Nothing |
 | `NoAnswer` | Rang out | Nothing |
 | `Failed` | The network or the provider refused it | Nothing |
 | `Cancelled` | Never placed | Nothing |
 
-Every call carries its own `costPaise` in the job body: its started 30-second steps times 40
+Every call carries its own `costPaise` in the job body: its started 30-second steps times 34
 when it was answered, and `0` otherwise. `GET /v1/cpaas/voice/voices` reports the rate as
-`pricePerCallPaise` (`40`) and the step as `callStepSeconds` (`30`). Read them rather than
+`pricePerCallPaise` (`34`) and the step as `callStepSeconds` (`30`). Read them rather than
 hardcoding either.
 
 **Every call has a time limit: the recording's length plus 30 seconds.** A call cannot run
 longer than that, which caps what any one call can cost. A 6-second recording can never make
-a call longer than 36 seconds, or cost more than two steps (80 paise).
+a call longer than 36 seconds, or cost more than two steps (68 paise).
 
 The dashboard's **test call** rings a real phone and replays a recording you already have, so
 it carries no recording charge. The call itself is charged like any answered call.
 
-## Activation: Rs 200, once, per project
+## Activation: Rs 169.49, once, per project
 
-Switching **Voice** on for a project charges 20000 paise the first time it happens for
+Switching **Voice** on for a project charges 16949 paise the first time it happens for
 that project. It buys the project its place on the outbound line and its registration with
 the carriers, both of which we are billed for monthly whether or not you place a single call.
 
@@ -105,7 +105,7 @@ the carriers, both of which we are billed for monthly whether or not you place a
     `relayActivationPaid` on the project tells you which projects have already paid.
   </Accordion>
 
-  <Accordion title="A second project is a second Rs 200" icon="folder-plus">
+  <Accordion title="A second project is a second Rs 169.49" icon="folder-plus">
     Each project is registered with the carriers on its own, so one project's standing is
     never another project's problem. If you do not need that separation, do not create a
     separate project: one project can serve several campaigns, and recordings are shared
@@ -114,7 +114,7 @@ the carriers, both of which we are billed for monthly whether or not you place a
 
   <Accordion title="It is charged before the switch flips" icon="wallet">
     If the wallet cannot cover the fee, the answer is `402 insufficient_balance` with
-    `requiredPaise: 20000` and the project is left exactly as it was, rather than switched on
+    `requiredPaise: 16949` and the project is left exactly as it was, rather than switched on
     for free. Top up and flip it again.
   </Accordion>
 
@@ -153,7 +153,7 @@ the carriers, both of which we are billed for monthly whether or not you place a
 
   <Step title="It settles at what the answered calls took">
     When the last call ends, the job is charged the recording charge, if it made the
-    recording, plus 40 paise per started 30 seconds of each answered call. The rest of the
+    recording, plus 34 paise per started 30 seconds of each answered call. The rest of the
     hold is returned, so every recipient who did not answer hands their share back.
   </Step>
 </Steps>
@@ -169,14 +169,14 @@ each answered call is one 30-second step.
 
     | Line | Working | Paise |
     |---|---|---:|
-    | Activation, once for this project | | 20,000 |
+    | Activation, once for this project | | 16,949 |
     | Recording, once for this wording | 65 x 3 | 195 |
-    | Two answered calls, one step each | 2 x 40 | 80 |
+    | Two answered calls, one step each | 2 x 34 | 68 |
     | One unanswered call | 1 x 0 | 0 |
-    | **Wallet spent** | | **20,275** |
+    | **Wallet spent** | | **17,212** |
 
-    **Rs 202.75**, of which Rs 200 never happens again for this project. The job's own
-    `costPaise` is 275: the activation fee is a separate wallet debit, not part of the job.
+    **Rs 172.12**, of which Rs 169.49 never happens again for this project. The job's own
+    `costPaise` is 263: the activation fee is a separate wallet debit, not part of the job.
     Had nobody answered, the job would have cost 195.
   </Tab>
 
@@ -185,15 +185,15 @@ each answered call is one 30-second step.
 
     | Line | Working | Paise |
     |---|---|---:|
-    | Held at send | 195 + 500 x 40 | 20,195 |
+    | Held at send | 195 + 500 x 34 | 17,195 |
     | Recording | 65 x 3 | 195 |
-    | 340 answered calls | 340 x 40 | 13,600 |
+    | 340 answered calls | 340 x 34 | 11,560 |
     | 160 unanswered calls | 160 x 0 | 0 |
-    | **Charged** | | **13,795** |
-    | Returned at settlement | 20,195 - 13,795 | 6,400 |
+    | **Charged** | | **11,755** |
+    | Returned at settlement | 17,195 - 11,755 | 5,440 |
 
-    **Rs 137.95** to reach 340 people. The 160 who did not answer cost nothing, and their
-    Rs 64 of the hold went back to the wallet.
+    **Rs 117.55** to reach 340 people. The 160 who did not answer cost nothing, and their
+    Rs 54.40 of the hold went back to the wallet.
   </Tab>
 
   <Tab title="The same broadcast again">
@@ -202,13 +202,13 @@ each answered call is one 30-second step.
 
     | Line | Working | Paise |
     |---|---|---:|
-    | Held at send | 500 x 40 | 20,000 |
+    | Held at send | 500 x 34 | 17,000 |
     | Recording | already yours | 0 |
-    | 340 answered calls | 340 x 40 | 13,600 |
+    | 340 answered calls | 340 x 34 | 11,560 |
     | 160 unanswered calls | 160 x 0 | 0 |
-    | **Charged** | | **13,600** |
+    | **Charged** | | **11,560** |
 
-    **Rs 136.00**, all of it calls. Reusing the recording saved the Rs 1.95 of speech; the
+    **Rs 115.60**, all of it calls. Reusing the recording saved the Rs 1.95 of speech; the
     calls cost what they cost the first time. The job is held, settled and on the ledger like
     any other, so the wallet has to cover the hold before the first phone rings.
   </Tab>
@@ -219,14 +219,14 @@ each answered call is one 30-second step.
     | Line | Working | Paise |
     |---|---|---:|
     | Recording, unique to this person | 71 x 3 | 213 |
-    | One answered call | 1 x 40 | 40 |
-    | **Charged** | | **253** |
+    | One answered call | 1 x 34 | 34 |
+    | **Charged** | | **247** |
 
-    **Rs 2.53**, or Rs 2.13 if nobody answers. Personalized sending is where a large Voice
+    **Rs 2.47**, or Rs 2.13 if nobody answers. Personalized sending is where a large Voice
     bill comes from: every message is different, so every message is a new recording. Five
-    hundred of these, all answered, cost Rs 1,265 (Rs 1,065 of speech and Rs 200 of calls);
+    hundred of these, all answered, cost Rs 1,235 (Rs 1,065 of speech and Rs 170 of calls);
     one 71-character message broadcast to the same five hundred, all answered, costs
-    Rs 202.13. The calls are the same either way. The recordings are the difference.
+    Rs 172.13. The calls are the same either way. The recordings are the difference.
   </Tab>
 </Tabs>
 
@@ -279,14 +279,14 @@ each answered call is one 30-second step.
 
 | Surface | Shows |
 |---|---|
-| The job body, `costPaise` | The final charge for that job: the recording charge if this job made it, plus every call's own `costPaise`. Each call's `costPaise` is 40 per started 30 seconds if it was answered, and `0` otherwise. |
+| The job body, `costPaise` | The final charge for that job: the recording charge if this job made it, plus every call's own `costPaise`. Each call's `costPaise` is 34 per started 30 seconds if it was answered, and `0` otherwise. |
 | `GET /api/v1/wallet/transactions` | The ledger. A Voice job appears as a `Hold` then a `Debit`, referenced by its `rvj_…` id. A job that replayed a recording appears too, because its calls cost money. The activation fee is a `Debit` referenced `relay-activation-<projectId>`; a number rental is referenced `relay-number-<numberId>`. |
 | `GET /api/v1/usage?product=relay_voice` | Per day, project and voice. `units` is calls placed, which is a volume rather than a bill: `costPaise` is the money, the recordings plus the answered calls. |
 
 <Tip>
   Estimating a campaign before you run it: `characters x 3`, once per **distinct** message,
-  plus `40 x started 30-second steps` for each call you expect to be answered, plus `20000`
-  if the project has never had Voice switched on, plus `30680` a month for each number you
+  plus `34 x started 30-second steps` for each call you expect to be answered, plus `16949`
+  if the project has never had Voice switched on, plus `26000` a month for each number you
   rent. Calls nobody answers add nothing. The wallet still has to cover the hold, which counts
   every recipient as answering.
 </Tip>
@@ -299,6 +299,6 @@ each answered call is one 30-second step.
   </Card>
 
   <Card title="Rent a number" icon="phone" href="/cpaas/voice/numbers">
-    Rent your own number for Rs 306.80 a month (Rs 260 plus GST). The project you rent it on calls from it straight away.
+    Rent your own number for Rs 260 a month. The project you rent it on calls from it straight away.
   </Card>
 </CardGroup>

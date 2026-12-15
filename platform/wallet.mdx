@@ -7,6 +7,9 @@ Tristack is prepaid. Your account holds one wallet, denominated in paise, and ev
 from Manifold AI, from every Tristack CPaaS channel and from every project comes out of it. There is no invoice at the end of the
 month and no credit: work that the balance cannot cover is refused before it starts.
 
+The wallet and every price are **without GST**. GST at 18% is collected once, when you pay for a
+top-up, and never on a charge: what a request costs is exactly what leaves the wallet.
+
 ## One balance, one account
 
 <Info>
@@ -37,11 +40,14 @@ anywhere in the API, in either direction.
 
 ## Adding money
 
-Top-ups go through the checkout flow in the dashboard.
+Top-ups go through the checkout flow in the dashboard. You choose what goes into the wallet,
+and you pay that amount plus 18% GST: Rs 1,000 to the wallet is paid as Rs 1,180, and the
+wallet gains Rs 1,000. The top-up form shows the sum before **Pay**, as
+"₹1,000 + ₹180 GST = ₹1,180". The GST is 18% of the wallet amount, rounded to the paisa.
 
 | Rule | Value |
 |---|---|
-| Minimum top-up | `minTopUpPaise`: `10000` paise (Rs 100), unless your account has its own minimum agreed with Tristack |
+| Minimum top-up | `minTopUpPaise`: `10000` paise (Rs 100 to the wallet, Rs 118 paid), unless your account has its own minimum agreed with Tristack |
 | Below that | `400 below_minimum_topup` |
 | Email not verified | `403 email_unverified` |
 | Payments not configured on the deployment | `503 razorpay_disabled` |
@@ -58,23 +64,42 @@ curl https://api.tristack.tech/api/v1/wallet \
   "balancePaise": 9997,
   "minTopUpPaise": 10000,
   "accountMinimum": null,
+  "gstRatePercent": 18,
   "recentTopups": [
-    { "id": "…", "amountPaise": 10000, "status": "Paid",
-      "razorpayOrderId": "order_…", "invoiceUrl": null,
-      "createdAt": "2026-08-21T09:04:11Z", "paidAt": "2026-08-21T09:04:39Z" }
+    { "id": "…", "amountPaise": 10000, "gstPaise": 1800, "paidPaise": 11800,
+      "status": "Paid", "razorpayOrderId": "order_…", "invoiceUrl": null,
+      "createdAt": "2026-12-15T09:04:11Z", "paidAt": "2026-12-15T09:04:39Z" }
   ]
 }
 ```
+
+On each top-up, `amountPaise` is what it adds to the wallet, `gstPaise` the GST on it and
+`paidPaise` what was paid. `gstRatePercent` is the GST added to every top-up, 18.
+
+The receipt emailed once a top-up is credited says the same: **Added to your wallet** and the
+taxable value (Rs 1,000), the GST as CGST 9% + SGST 9% for a buyer in Delhi or IGST 18% for a
+buyer in another state (Rs 180), and **Amount paid** (Rs 1,180). A GST invoice can be requested
+for any paid top-up from the dashboard's **Receipts** page.
 
 `status` is `Pending` until the payment is confirmed, then `Paid`. Confirmation is
 idempotent: the browser callback and the payment webhook can both arrive, and the money is
 credited once.
 
+<Note>
+  **Amounts before 15 December 2026 were restated.** Until then prices had GST inside, and the
+  whole payment went into the wallet. Every past balance, charge and top-up was restated on the
+  new basis, each amount divided by 1.18, so its value did not change. A past top-up now reads
+  as what was paid, less a GST line: Rs 1,180 paid shows Rs 1,000 to the wallet and Rs 180 GST,
+  the same split its receipt always printed. Receipts and GST invoices already issued do not
+  change.
+</Note>
+
 ### The minimum top-up
 
-`minTopUpPaise` is the smallest top-up your account may make, GST included. It is `10000`
-(Rs 100) unless your account has its own minimum top-up agreed with Tristack, in which case it
-is that minimum. Always read it rather than hard-coding Rs 100.
+`minTopUpPaise` is the smallest top-up your account may make, as a wallet amount without GST.
+It is `10000` (Rs 100 to the wallet, Rs 118 paid) unless your account has its own minimum
+top-up agreed with Tristack, in which case it is that minimum. Always read it rather than
+hard-coding Rs 100.
 
 When your account has its own minimum, the same response carries it as `accountMinimum`
 (`null` for an account without one):
@@ -82,7 +107,7 @@ When your account has its own minimum, the same response carries it as `accountM
 ```json
 {
   "balancePaise": 412000,
-  "minTopUpPaise": 590000,
+  "minTopUpPaise": 500000,
   "accountMinimum": {
     "paidPaise": 590000,
     "beforeGstPaise": 500000,
@@ -94,8 +119,8 @@ When your account has its own minimum, the same response carries it as `accountM
 
 | Field | Meaning |
 |---|---|
-| `paidPaise` | What a top-up must at least be, GST included. The same figure as `minTopUpPaise` |
-| `beforeGstPaise` | The same minimum before GST, as it was agreed: Rs 5,000 + GST here |
+| `beforeGstPaise` | The minimum itself, a wallet amount without GST, as it was agreed: Rs 5,000 + GST here. The same figure as `minTopUpPaise` |
+| `paidPaise` | What a top-up at the minimum pays, GST included: Rs 5,900 here |
 | `endsAt` | When the minimum stops applying, or `null` if it has no end date |
 
 Every way of adding money checks it before any payment starts: the dashboard's Wallet page,
@@ -107,12 +132,12 @@ A smaller amount answers `400 below_minimum_topup`, whose `error` names the mini
 {
   "error": "Your account's minimum top-up is ₹5,000 + GST (₹5,900).",
   "code": "below_minimum_topup",
-  "minTopUpPaise": 590000
+  "minTopUpPaise": 500000
 }
 ```
 
-Without an account minimum the sentence is `The minimum top-up is Rs. 100.` A payment made
-before a minimum was set is credited in full.
+Without an account minimum the sentence is `The minimum top-up is Rs. 100 + GST.` A payment
+started before a minimum was set still credits its whole wallet amount.
 
 ## Hold, then settle
 
@@ -166,12 +191,12 @@ estimate = (input_tokens  x paisePer1KTokensIn  / 1000)
 
 ```text Voice
 estimate = characters of NEWLY synthesized speech x 3 paise
-         + recipients x 40 paise x started 30-second steps of the recording
+         + recipients x 34 paise x started 30-second steps of the recording
            (an existing recording or upload by its known length,
             new text by an estimate from the length of the text)
 
 settled  = characters of NEWLY synthesized speech x 3 paise
-         + 40 paise x started 30-second steps of each ANSWERED call
+         + 34 paise x started 30-second steps of each ANSWERED call
 ```
 </CodeGroup>
 
@@ -190,7 +215,7 @@ The rates `GET /v1/manifold/models` reports are the rates you are charged. Use t
 stand: nothing is added on top of them at settlement.
 
 <Note>
-  The Rs 200 Voice activation fee goes through the same hold and settle, keyed to the
+  The Rs 169.49 Voice activation fee goes through the same hold and settle, keyed to the
   project rather than to a request. It is charged when the switch is turned on, not when the
   first call is made. [Why it exists →](/cpaas/voice/pricing)
 </Note>
@@ -214,7 +239,7 @@ stand: nothing is added on top of them at settlement.
   Manifold is deliberately not rate limited by us, so a tight retry loop against a `402` will
   spin as fast as your client can send.
 - The same code and shape come back from turning Voice on for a project when the
-  balance cannot cover the Rs 200 activation fee.
+  balance cannot cover the Rs 169.49 activation fee.
 
 <Tip>
   Watch `balancePaise` on a schedule and top up on a threshold rather than on a `402`. The
@@ -231,7 +256,7 @@ below zero, down to that limit, instead of stopping at zero.
   it gets the same `402 insufficient_balance` as an empty wallet. Where a `402` body carries
   `availablePaise`, it never goes below 0.
 - A negative `balancePaise` is money owed. The next top-up pays it first, by plain addition: an
-  account at minus Rs 600 that tops up Rs 1,000 holds Rs 400.
+  account at minus Rs 600 that tops up Rs 1,000 (paying Rs 1,180) holds Rs 400.
 - A limit may have an end date. After it, nothing new can be spent below zero, and any debt stays
   until a top-up pays it.
 - `GET /v1/wallet` and `GET /api/v1/wallet` add `creditLimitPaise` (and the dashboard API
@@ -265,7 +290,8 @@ from it. The response is a bare array.
 
 | `type` | Direction | Written when |
 |---|---|---|
-| `Topup` | Credit | A payment is confirmed. `reference` is the payment id |
+| `Topup` | Credit | A payment is confirmed. `amountPaise` is what was paid, GST included; `reference` is the payment id |
+| `Gst` | Charge | Right after a `Topup`, with the same `reference`: the 18% GST on that payment. Together the two lines move the balance by what the top-up adds |
 | `Hold` | Reserved | A request is admitted and its estimate is taken |
 | `HoldRelease` | Credit | A hold is handed back, in full on failure or as part of every settlement |
 | `Debit` | Charge | Real, settled cost |
@@ -274,7 +300,27 @@ from it. The response is a bare array.
 
 `amountPaise` is always positive. The direction is carried by `type`, never by a sign.
 `balanceAfterPaise` is the balance immediately after that row, which is the field to trust
-when you are reconstructing history.
+when you are reconstructing history. Every amount is without GST, except a `Topup` line, which
+is what was paid, and the `Gst` line that follows it.
+
+### One top-up, in two rows
+
+Rs 1,000 to the wallet, paid as Rs 1,180 by a buyer outside Delhi, on a wallet holding 9997 paise:
+
+```json Newest first
+[
+  { "type": "Gst",   "amountPaise": 18000,  "balanceAfterPaise": 109997,
+    "reference": "pay_…", "projectId": null, "description": "GST 18% (IGST 18%)" },
+  { "type": "Topup", "amountPaise": 118000, "balanceAfterPaise": 127997,
+    "reference": "pay_…", "projectId": null, "description": "Wallet top-up" }
+]
+```
+
+The dashboard's Wallet page shows each top-up as one entry with these lines: **Wallet top-up**
++₹1,180.00, then the GST as a minus line, then what went into the wallet and the balance after.
+The GST line reads **GST 18% (CGST 9% + SGST 9%)** for a buyer in Delhi, **GST 18% (IGST 18%)**
+for a buyer in another state, and **GST 18%** when no state is on the top-up. Top-ups made
+before 15 December 2026 show the same lines.
 
 ### One Manifold call, in three rows
 
@@ -301,8 +347,8 @@ balance is 3 paise, and all three rows share one `reference`.
 | `mfr_…` | A Manifold request. The same id is on the response as `id` |
 | `rvj_…` | A Voice job. The same id is the `jobId` from the `202` |
 | `relay-activation-…` | The one-time Voice activation fee for the project in `projectId` |
-| `relay-number-…` | A month's rental of a Voice phone number, base and GST as separate lines |
-| `pay_…` | A wallet top-up |
+| `relay-number-…` | A month's rental of a Voice phone number. Rentals charged before 15 December 2026 show the rent and its GST as separate lines |
+| `pay_…` | A wallet top-up: its `Topup` line and its `Gst` line |
 
 A Voice job produces its rows when the job finishes, not when it is accepted. A job
 still dialing shows only its `Hold`. A job that replayed an existing recording has rows too,
@@ -335,6 +381,10 @@ such as `provider_error`, `nothing_billable` when a job ended owing nothing, or
 
 `GET /api/v1/usage` reports consumption across Manifold AI and Tristack CPaaS, per day, project and item. It answers "what did we use", where the ledger
 answers "what moved in the wallet".
+
+Every cost there is what the wallet lost, without GST. Rows from before 15 December 2026 were
+restated like the ledger, each divided by 1.18, so an SMS code sent then at 40 paise now reads
+34 paise, not today's price of 25.
 
 Its `product=` filter takes exactly these values:
 

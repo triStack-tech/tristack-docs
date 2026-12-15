@@ -1,21 +1,22 @@
 ---
 title: "Email pricing"
-description: "2.5 paise per recipient, plus 2 paise per started MB of attachments above the first 100 KB, per recipient. What counts as a recipient, how a send is rounded, and what a failure costs."
+description: "2.119 paise per recipient, plus 1.695 paise per started MB of attachments above the first 100 KB, per recipient. What counts as a recipient, how a send is rounded, and what a failure costs."
 ---
 
 <Tip>
   **Bulk requirement?** Volume gets a discount. [Contact us for a quotation](https://tristack.tech/company#contact).
 </Tip>
 
-**2.5 paise per recipient**, plus **2 paise per started MB of attachments above the first
+**2.119 paise per recipient**, plus **1.695 paise per started MB of attachments above the first
 100 KB, for each recipient**. No monthly fee, no minimum, no charge for verifying a domain or
-for turning the product on. Both rates include 18% GST.
+for turning the product on. Prices are without GST. 18% GST is added when you top up your
+wallet.
 
 <Note>
   A wallet holds whole paise and cannot be debited a fraction of one, so the total for a
   message is rounded **up** to the next paise. A single-recipient email therefore settles at
-  **3 paise**, and larger sends average out to the true rate: ten recipients cost 25 paise,
-  a hundred cost 250.
+  **3 paise**, and larger sends average out to the true rate: ten recipients cost 22 paise,
+  a hundred cost 212.
 </Note>
 
 ## Per recipient, not per message
@@ -28,16 +29,16 @@ one delivery and is counted once.
 
 | What you send | Recipients | Cost |
 | --- | --- | --- |
-| One address in `to` | 1 | 3 paise (2.5, rounded up) |
-| Ten in `to` | 10 | 25 paise |
-| Five in `to`, three in `cc` | 8 | 20 paise |
+| One address in `to` | 1 | 3 paise (2.119, rounded up) |
+| Ten in `to` | 10 | 22 paise (21.19, rounded up) |
+| Five in `to`, three in `cc` | 8 | 17 paise (16.952, rounded up) |
 | One address in both `to` and `cc` | 1 | 3 paise |
 
 Every response tells you what it charged and over how many recipients, so you can always check
 the arithmetic:
 
 ```json
-{ "id": "rle_9f2c…", "messageId": "0109…", "costPaise": 20, "recipients": 8 }
+{ "id": "rle_9f2c…", "messageId": "0109…", "costPaise": 17, "recipients": 8 }
 ```
 
 ## When you are charged
@@ -66,7 +67,7 @@ never dearer than the same messages sent one at a time:
 | What you send | Recipients | Cost |
 | --- | --- | --- |
 | Three single-recipient messages, separately | 3 | 9 paise (3 + 3 + 3) |
-| The same three as one batch | 3 | 8 paise (7.5, rounded up) |
+| The same three as one batch | 3 | 7 paise (6.357, rounded up) |
 
 Only the messages that were accepted are billed. A message that failed inside a batch costs
 nothing, and the balance for the whole batch is held before any of it is sent: if it cannot be
@@ -74,14 +75,14 @@ covered, nothing goes out.
 
 ## Attachments
 
-A message whose attachments come to more than 100 KB adds **2 paise per started MB above the
+A message whose attachments come to more than 100 KB adds **1.695 paise per started MB above the
 first 100 KB, for each recipient**, and the send's total is rounded up once, as above:
 
 | What you send | Cost |
 | --- | --- |
-| One recipient, a 60 KB attachment | 3 paise (2.5, rounded up) |
-| One recipient, 1.5 MB of attachments | 7 paise: 2.5 + 2 x 2 started MB, 6.5 rounded up |
-| Four recipients, 1.5 MB of attachments | 26 paise: 4 x (2.5 + 2 x 2) |
+| One recipient, a 60 KB attachment | 3 paise (2.119, rounded up) |
+| One recipient, 1.5 MB of attachments | 6 paise: 2.119 + 1.695 x 2 started MB, 5.509 rounded up |
+| Four recipients, 1.5 MB of attachments | 23 paise: 4 x (2.119 + 1.695 x 2), 22.036 rounded up |
 
 The [send response](/api-reference/cpaas/email/send) says what each send cost, so the arithmetic
 can always be checked.
