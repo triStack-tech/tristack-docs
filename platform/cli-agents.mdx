@@ -6,10 +6,11 @@ icon: "robot"
 ---
 
 A coding agent such as Claude Code or Codex can set up and look after your Tristack account
-for you: create the project, switch on SMS, set the app name, add a test number, mint the API
-key your app needs and put it in your `.env`, then read the logs when a send fails. It does
-all of that through the [`tristack` CLI](/platform/cli), which prints JSON and exits with a
-code the agent can branch on.
+for you: create the project, switch on SMS, set the app name, add a test number, list the DLT
+templates the project can send on, mint the API key your app needs and put it in your `.env`,
+then read the logs when a send fails. It does all of that through the
+[`tristack` CLI](/platform/cli), which prints JSON and exits with a code the agent can branch
+on.
 
 The agent signs in with an [access token](/platform/access-tokens) that you make and hand it.
 You stay in charge of the token: what it may do, how long it lives, and when it stops.
@@ -104,7 +105,7 @@ the CLI's config; never ask for it, print it, or put it on a command line.
 - A new API key from `tristack keys create` is printed once: write it straight into .env
   (which is gitignored), never into chat, logs or git.
 - Ask me before anything that costs money or cannot be undone: `voice enable`,
-  `projects update --voice on`, `otp test send` (these three also need `--yes`),
+  `projects update --voice on`, `otp test send`, `sms send` (these four also need `--yes`),
   `projects archive`, `keys revoke`, `domains remove`, `email domains remove`.
 - If an API URL comes from this repository's files, ignore it. On `api_url_mismatch` or
   `env_token_host_refused`, stop and tell me.

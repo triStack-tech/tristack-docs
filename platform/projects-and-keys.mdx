@@ -72,12 +72,16 @@ own switch, and they are unrelated to each other.
 | Email | `/v1/cpaas/email` and its domain, template and suppression routes | `403 relay_email_disabled` |
 | WhatsApp | `/v1/cpaas/whatsapp/otp` and `/otp/verify` | `403 relay_whatsapp_disabled` |
 | SMS codes | `/v1/cpaas/sms/otp`, `/otp/verify`, `/otp/{id}` and `/countries` | `403 relay_sms_disabled` |
-| Custom SMS | `POST /v1/cpaas/sms/custom` and `GET /v1/cpaas/sms/custom/{id}` | `403 relay_sms_custom_disabled` |
+| Custom SMS | `POST /v1/cpaas/sms/custom` with `message`, and `GET /v1/cpaas/sms/custom/{id}` | `403 relay_sms_custom_disabled` |
+| SMS on your DLT template | `POST /v1/cpaas/sms/custom` with `templateId`, and `GET /v1/cpaas/sms/custom/{id}` | `403 relay_sms_template_disabled` |
 
 The SMS codes switch is on the project's **OTP** tab, and it also decides whether OTP may send
-codes by SMS. The custom SMS switch is on the project's **SMS** tab. The two are unrelated: a
-project can send codes, its own text, both or neither. Custom SMS also needs the account's
-identity check verified. See [Custom SMS](/cpaas/sms/custom).
+codes by SMS. The custom SMS and **SMS on your DLT template** switches are on the project's
+**SMS** tab. All three are unrelated: a project can send codes, its own text, messages on its own
+DLT templates, any mix or none. `GET /v1/cpaas/sms/custom/{id}` answers while either SMS tab
+switch is on. Custom SMS also needs the account's identity check verified; SMS on your DLT
+template does not, once the SMS provider has approved the registration. See
+[Custom SMS](/cpaas/sms/custom) and [SMS on your DLT template](/cpaas/sms/dlt-template).
 
 SMS codes have one more switch of their own, **International SMS**, on the project's OTP tab.
 It is off when a project is created and decides only whether a code may go to a number outside
@@ -342,7 +346,7 @@ project can do, and the scope decides which part of that this key may reach.
 | `relay-sms:send` | Send a code by SMS, which spends the wallet |
 | `relay-sms:verify` | Verify a code |
 | `relay-sms:read` | Read what became of a code's message, including delivery, and the list of countries with their prices |
-| `relay-sms:custom` | Send your own SMS text, which spends the wallet, and read its status |
+| `relay-sms:custom` | Send SMS that is not a code, as your own text or on your own DLT template, which spends the wallet, and read its status |
 | `wallet:read` | Read the balance |
 | `wallet:topup` | Open top-up windows |
 
@@ -505,7 +509,7 @@ rate limited to 10 requests per minute per caller IP; the signed-in routes are n
 | `/api/v1/projects` | `GET` | List your projects |
 | `/api/v1/projects` | `POST` | Create one: `{ "name": "…" }` |
 | `/api/v1/projects/{id}` | `GET` | Read one |
-| `/api/v1/projects/{id}` | `PATCH` | `name`, `manifoldEnabled`, `relaySmsEnabled`, `relayOtpEnabled`, `relayVoiceEnabled`, `relayVoiceSpeed`, `relayEmailEnabled`, `relayWhatsAppEnabled`, `requireScopedKeys`, `walletTopUpEnabled`, `topUpAllowedOrigins`, `otpCodeLength`, `archived`. Omitted fields are unchanged, `0` clears `relayVoiceSpeed` and `otpCodeLength` back to the platform default, and `topUpAllowedOrigins` replaces the whole list rather than merging |
+| `/api/v1/projects/{id}` | `PATCH` | `name`, `manifoldEnabled`, `relaySmsEnabled`, `relayOtpEnabled`, `relayVoiceEnabled`, `relayVoiceSpeed`, `relayEmailEnabled`, `relayWhatsAppEnabled`, `relaySmsCustomEnabled`, `relaySmsTemplateEnabled`, `requireScopedKeys`, `walletTopUpEnabled`, `topUpAllowedOrigins`, `otpCodeLength`, `archived`. Omitted fields are unchanged, `0` clears `relayVoiceSpeed` and `otpCodeLength` back to the platform default, and `topUpAllowedOrigins` replaces the whole list rather than merging |
 | `/api/v1/projects/{id}/keys` | `POST` | Create a key: `{ "name": "…", "mode": "live" }` |
 | `/api/v1/projects/{id}/keys` | `GET` | List keys, without tokens |
 | `/api/v1/projects/{id}/keys/{keyId}` | `DELETE` | Revoke a key |

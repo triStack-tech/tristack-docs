@@ -12,7 +12,7 @@ live.
   recognise.
 </Info>
 
-<Update label="2026-12-15" description="Prices without GST, GST collected at top-up, OTP by SMS at ₹0.25, unique project names, one mobile number per account">
+<Update label="2026-12-15" description="Prices without GST, GST collected at top-up, OTP by SMS at ₹0.25, SMS on your own DLT template at ₹0.25 a part, unique project names, one mobile number per account">
 
   **Prices and the wallet are without GST.** GST at 18% is now collected only when you pay for a
   top-up: you choose what goes into the wallet and pay that amount plus 18% GST, so Rs 1,000 to
@@ -56,6 +56,42 @@ live.
   billing details answers `409 phone_on_other_account` with that account's email masked, so you
   can sign in with it instead. Saving billing details is limited to 10 an hour per account
   (`429 rate_limited`). [Errors](/platform/errors)
+
+  **SMS on your own DLT template.** `POST /v1/cpaas/sms/custom` now also sends any message your
+  own approved DLT template allows, to Indian numbers: send `templateId`, `variables` and, when
+  the template is bound to more than one header, `header`, instead of `message`.
+  `GET /v1/cpaas/sms/custom/{id}` reads it back. Custom text is unchanged, at ₹10.17 a part.
+
+  - **Price:** ₹0.25 per SMS part, per recipient, without GST. A custom price agreed with
+    Tristack applies instead.
+  - **Which template:** one registered on the project's own DLT entity (the OTP tab), named by
+    its id from the SMS tab or by its DLT template id. Promotional templates are refused for now.
+  - **Before the first send:** the project's new **SMS on your DLT template** switch on (SMS tab,
+    `relaySmsTemplateEnabled`, off for every project), and a key created without scopes or with
+    `relay-sms:custom`, which covers both ways of sending.
+  - **No identity check needed** once the SMS provider has approved the entity, template and
+    header. Until the account's check is verified, only such a registration is sent, to at most
+    1,000 recipients a day; once it is verified, a submitted (`ready`) registration is sent too,
+    with no daily limit.
+  - **Limits:** 100 recipients a request, Indian numbers only, 10 parts filled in, each value at
+    most 30 characters on one line. The project's SMS send rate is shared with its codes.
+  - **How the money moves:** the full price is held when you send, and the whole request goes to
+    the network in one send: accepted, every recipient is charged; refused, nothing is. Nothing
+    is queued to try again later.
+  - **The answer** is the custom SMS object with `route`, `templateId`, `dltTemplateId` and
+    `header` added. A custom text send's answer has none of them, as before.
+  - **Usage and caps:** its own product, `relay_sms_template` (**SMS on your template**), with the
+    sender header as the item, and its own daily spending cap.
+  - **New codes:** `relay_sms_template_disabled`, `message_and_template`, `template_id_required`,
+    `template_not_found`, `template_ambiguous`, `template_promotional`, `template_not_approved`,
+    `header_required`, `header_not_bound`, `header_not_approved`, `template_india_only`,
+    `template_too_long` and `template_sms_daily_limit`, beside `template_variable_mismatch`,
+    `template_variable_empty`, `template_variable_too_long` and `template_variable_invalid`.
+  - **CLI:** `tristack sms send` (`--template` with `--var` and `--header`, or `--message`),
+    `sms dlt enable`, `sms dlt disable`, `sms dlt templates`, `projects update --sms-template`
+    and `--product sms-template`.
+
+  [SMS on your DLT template](/cpaas/sms/dlt-template) · [Send an SMS](/api-reference/cpaas/sms/custom)
 
 </Update>
 
