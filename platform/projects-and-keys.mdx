@@ -26,6 +26,11 @@ resolves to exactly one project, through the key it was authenticated with.
 One account can own as many projects as you like. Most teams run one per application, or one
 per environment (`checkout-prod`, `checkout-staging`).
 
+A project name is unique on Tristack: no two projects, in any account, share one. Names are
+compared ignoring capital letters, spaces at either end and repeated spaces, so `Checkout` and
+`checkout ` are the same name. Creating or renaming a project to a name already taken answers
+`409 project_name_taken`; renaming a project to its own name in another case is allowed.
+
 ## Why the boundary is the project
 
 Splitting work across projects buys you four things that an account alone cannot give:
