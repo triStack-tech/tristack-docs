@@ -12,6 +12,22 @@ live.
   recognise.
 </Info>
 
+<Update label="2026-12-15" description="Unique project names, one mobile number per account">
+
+  **Project names are unique on Tristack.** Creating or renaming a project to a name another
+  project already has, in any account, answers `409 project_name_taken`. Names are compared
+  ignoring capital letters, spaces at either end and repeated spaces.
+  [Projects and keys](/platform/projects-and-keys)
+
+  **One mobile number, one account.** A number used by another account, as its billing number or
+  as a WhatsApp sign-in number, is refused when saving billing details or adding WhatsApp to a
+  profile (`409 phone_in_use`). A WhatsApp sign-up with a number already in another account's
+  billing details answers `409 phone_on_other_account` with that account's email masked, so you
+  can sign in with it instead. Saving billing details is limited to 10 an hour per account
+  (`429 rate_limited`). [Errors](/platform/errors)
+
+</Update>
+
 <Update label="2026-12-13" description="Ergo 1.0, prompt caching on /v1/chat/completions, higher SMS code limits, one OTP product, history lists by date, credit limits">
 
   **Credit limits.** Tristack may give an account a credit limit (at most Rs 10,000): usage can

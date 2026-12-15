@@ -203,7 +203,7 @@ tristack account profile
 |---|---|
 | `projects list` | List your projects |
 | `projects get <id\|name>` | Show one project, its product switches and its settings (such as the OTP code length) |
-| `projects create <name>` | Create a project |
+| `projects create <name>` | Create a project. Names are unique on Tristack: a taken name is refused (`project_name_taken`) |
 | `projects update <id\|name>` | Rename a project or switch its products on and off |
 | `projects archive <id\|name>` | Archive a project (it stops serving and becomes read-only; restore undoes it) |
 | `projects restore <id\|name>` | Restore an archived project |

@@ -74,6 +74,9 @@ Two fields ride along on specific failures:
 | `invalid_text` | 400 | Dashboard API | A text field held a NUL character (U+0000), which cannot be stored. `field` names it. Nothing was saved | Remove the character. It usually comes from text read out of a binary file |
 | `invalid_date_range` | 400 | Dashboard API | A history list was asked for a window over 12 months, or one whose `from` is after its `to` | Ask for 12 months or less at a time. [History lists](/platform/wallet#history-lists-dates-and-pages) |
 | `invalid_cursor` | 400 | Dashboard API | `cursor` is not one this list returned | Start again without `cursor`, then pass each answer's `nextCursor`. [History lists](/platform/wallet#history-lists-dates-and-pages) |
+| `project_name_taken` | 409 | Dashboard API | Another project on Tristack already has this name. Names are compared ignoring capital letters, spaces at either end and repeated spaces, across every account. `fields.name` carries the message. Nothing was saved | Choose another name. [Projects and keys](/platform/projects-and-keys) |
+| `phone_in_use` | 409 | Dashboard API | The mobile number is already used by another Tristack account, as its billing number or as someone's WhatsApp sign-in number. Answered on saving billing details and on adding a WhatsApp number to your profile, before any code is sent | Use your own number. If that account is not yours, contact support@tristack.tech |
+| `phone_on_other_account` | 409 | Dashboard sign-in | A WhatsApp sign-up proved a number that another account already uses in its billing details. `maskedEmail` names that account's email, masked (`t•••@gmail.com`). No account was made | Sign in with that email, then add WhatsApp on its Profile page. If that account is not yours, contact support@tristack.tech |
 | `invalid_otp_code_length` | 400 | Dashboard API | `otpCodeLength` on a project is not a whole number from 4 to 10, or `0` to clear it. Nothing was saved | Send 4 to 10, or `0` to go back to the platform default. [Code length](/platform/projects-and-keys#one-time-code-length) |
 | `invalid_api_key` | 401 | All | Missing, malformed, unknown or revoked key. Unknown and revoked answer identically, so a leaked token cannot be confirmed as real | Check the header spelling and the value. If it was revoked, create a new key |
 | `account_disabled` | 403 | All | Tristack has disabled the account that owns the key. Every key the account owns is refused, before the project and product checks, so this is the answer even on an archived project. The dashboard refuses the account's sign-in the same way | Write to hello@tristack.tech. A new key will not help: it belongs to the same account |
@@ -359,6 +362,7 @@ Almost nothing, by design. The order of checks is deliberate:
 | `/v1/cpaas/email` | 5 per second per project, plus a platform ceiling | `429` with `rate_limited` and a `Retry-After` header |
 | Sign-in and account recovery: `/api/v1/account/register`, `/login`, `/google-login`, `/forgot-password`, `/reset-password`, `/verify-email` and `/resend-verification-link` | 10 per minute per IP, plus 120 per minute across the process | `429` with an empty body |
 | `/api/v1/contact` | 5 per minute per IP, plus 60 per minute across the process | `429` with an empty body |
+| Saving billing details, `PUT /api/v1/billing-profile` | 10 an hour per account and 30 an hour per IP address. Saves refused for their own fields do not count | `429` with `rate_limited`, `retryAfterSeconds` and a `Retry-After` header |
 | `/api/v1/*` called with an [access token](/platform/access-tokens) | 300 per minute per person, across all their tokens; and 30 failed token attempts per minute per IP address, after which that address is refused for the rest of the minute, valid tokens included | `429` with `rate_limited`, `retryAfter` and a `Retry-After` header |
 
 <Note>
@@ -369,7 +373,7 @@ Almost nothing, by design. The order of checks is deliberate:
   `recipient_rate_limited`).
 
   The rest of the dashboard API, including the signed-in account routes such as the profile,
-  is not rate limited when called from a signed-in session. Called with an access token, it
+  is not rate limited when called from a signed-in session, except saving billing details. Called with an access token, it
   is held to 300 requests a minute per person.
 
   Either way, a retry loop against a `402` or a `403` will spin as fast as you can send,
