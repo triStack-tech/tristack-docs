@@ -153,7 +153,7 @@ shop that refuses at the till.
 ```json 200 OK
 {
   "numbers": [
-    { "phoneNumber": "+911145XXXXXX", "region": "Delhi", "monthlyRentalPaise": 30680 }
+    { "phoneNumber": "+911145XXXXXX", "region": "Delhi", "monthlyRentalPaise": 26000 }
   ]
 }
 ```
@@ -180,15 +180,16 @@ curl -X POST https://api.tristack.tech/v1/cpaas/voice/numbers \
   "autoRenew": true,
   "currentPeriodEnd": "2027-01-02T09:20:00Z",
   "basePaise": 26000,
-  "taxPaise": 4680,
-  "totalPaise": 30680,
+  "taxPaise": 0,
+  "totalPaise": 26000,
   "releasedAt": null,
   "releaseReason": null
 }
 ```
 
-The base and the tax are published separately rather than as one total, which is the point of
-a pass-through: you can see the GST you are paying. `totalPaise` is what leaves the wallet.
+`totalPaise` is what leaves the wallet. Since 15 December 2026 `taxPaise` is `0` and
+`totalPaise` equals `basePaise`: like every price, the rental is without GST, and 18% GST is
+added when you top up the wallet. Rentals charged before then were restated the same way.
 
 **The rental is billed to the key's own project**, and every renewal after it lands there too,
 so a number shows up on one project's spend rather than floating on the account. Nothing in

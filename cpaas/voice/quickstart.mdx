@@ -58,7 +58,7 @@ export TRISTACK_API_KEY="tsk_live_your_key_here"
     }
     ```
 
-    **The first time this project goes from off to on, it costs Rs 200 (20000 paise), once.**
+    **The first time this project goes from off to on, it costs Rs 169.49 (16949 paise), once.**
     That fee buys the project its place on the outbound line and its registration with the
     carriers. It is not a subscription, it is not per call, and it is **not a phone number**:
     a number of your own is [rented separately](/cpaas/voice/numbers) and monthly, and is
@@ -66,7 +66,7 @@ export TRISTACK_API_KEY="tsk_live_your_key_here"
 
     - Switching the project off and back on again later is **free**. The fee is never charged
       twice for the same project.
-    - A **second project** pays its own Rs 200, because it is registered on its own, so one
+    - A **second project** pays its own Rs 169.49, because it is registered on its own, so one
       project's reputation with the carriers is not another's problem.
     - `relayActivationPaid` tells you which side of that line a project is on, so you can
       warn before a click spends money rather than after.
@@ -77,19 +77,20 @@ export TRISTACK_API_KEY="tsk_live_your_key_here"
     {
       "error": "Turning Voice on for this project costs a one-time activation fee, and the wallet balance cannot cover it. Top up and try again.",
       "code": "insufficient_balance",
-      "requiredPaise": 20000
+      "requiredPaise": 16949
     }
     ```
   </Step>
 
   <Step title="Fund the wallet" icon="wallet">
     One prepaid wallet serves the whole account, Manifold AI and every CPaaS channel. Top up in the
-    dashboard through the checkout flow. The minimum top-up is 10000 paise (Rs 100), unless your
+    dashboard through the checkout flow. You choose what goes into the wallet and pay that plus
+    18% GST. The minimum top-up is 10000 paise (Rs 100) to the wallet, Rs 118 paid, unless your
     account has its own minimum agreed with Tristack: `minTopUpPaise` below always says which. Your email
     has to be verified before you can sign in at all.
 
-    Budget for the charges you are about to incur: Rs 200 for activation, 3 paise per
-    character the first time each message is recorded, and 40 paise per started 30 seconds
+    Budget for the charges you are about to incur: Rs 169.49 for activation, 3 paise per
+    character the first time each message is recorded, and 34 paise per started 30 seconds
     of every answered call. Calls nobody answers cost nothing. Rs 300 is a comfortable start
     for testing.
 
@@ -106,11 +107,15 @@ export TRISTACK_API_KEY="tsk_live_your_key_here"
       "recentTopups": [
         { "id": "5c9b0f22-9d51-4a2e-9e4f-0d6f3a71b2c8", "amountPaise": 50000,
           "status": "Paid", "razorpayOrderId": "order_QxT8mJ2sV1kR7d",
-          "invoiceUrl": null, "createdAt": "2026-08-21T18:22:03Z",
-          "paidAt": "2026-08-21T18:22:41Z" }
-      ]
+          "invoiceUrl": null, "createdAt": "2026-12-15T18:22:03Z",
+          "paidAt": "2026-12-15T18:22:41Z", "gstPaise": 9000, "paidPaise": 59000 }
+      ],
+      "gstRatePercent": 18
     }
     ```
+
+    A top-up's `amountPaise` is what went into the wallet, `gstPaise` the GST on it and
+    `paidPaise` what was paid. Every other amount is without GST.
 
     Every amount in the API, everywhere, is an integer in paise. Rs 1.50 is `150`. There is
     no endpoint that accepts a rupee float.
@@ -202,7 +207,7 @@ export TRISTACK_API_KEY="tsk_live_your_key_here"
       "voice": "default",
       "language": "en-IN",
       "recipients": 3,
-      "estimatedCostPaise": 315,
+      "estimatedCostPaise": 297,
       "costPaise": 0,
       "reference": "diwali-notice-2026",
       "error": null,
@@ -225,7 +230,7 @@ export TRISTACK_API_KEY="tsk_live_your_key_here"
     |---|---|
     | `jobId` | The handle for every later read, and the reference in your wallet ledger. |
     | `audioId` | Send this instead of `text` next time and there is no recording charge, only the calls. See [reusing a recording](/cpaas/voice/reusing-audio). |
-    | `estimatedCostPaise` | What is held right now: 65 characters at 3 paise (195), plus 40 paise for each of the three recipients at the recording's length of about 6 seconds (120), so 315. The final bill is what the answered calls actually take. |
+    | `estimatedCostPaise` | What is held right now: 65 characters at 3 paise (195), plus 34 paise for each of the three recipients at the recording's length of about 6 seconds (102), so 297. The final bill is what the answered calls actually take. |
 
     No `voice` was sent, so the account default was used and reported back. To choose one,
     see [voices](/cpaas/voice/voices).
@@ -251,7 +256,7 @@ export TRISTACK_API_KEY="tsk_live_your_key_here"
       "voice": "default",
       "language": "en-IN",
       "recipients": 3,
-      "estimatedCostPaise": 315,
+      "estimatedCostPaise": 297,
       "costPaise": 0,
       "reference": "diwali-notice-2026",
       "error": null,
@@ -259,7 +264,7 @@ export TRISTACK_API_KEY="tsk_live_your_key_here"
       "completedAt": null,
       "calls": [
         { "callId": "rvc_800aecacce6d294c6f4fe17c", "to": "+91XXXXXXXXXX", "status": "Completed",
-          "attempts": 1, "durationSeconds": 11, "error": null, "costPaise": 40 },
+          "attempts": 1, "durationSeconds": 11, "error": null, "costPaise": 34 },
         { "callId": "rvc_332316e97ffbd94ba0039bb9", "to": "+91YYYYYYYYYY", "status": "Dialing",
           "attempts": 1, "durationSeconds": null, "error": null, "costPaise": 0 },
         { "callId": "rvc_f34ed1167c718dcead072599", "to": "+91ZZZZZZZZZZ", "status": "Queued",
@@ -278,26 +283,26 @@ export TRISTACK_API_KEY="tsk_live_your_key_here"
       "voice": "default",
       "language": "en-IN",
       "recipients": 3,
-      "estimatedCostPaise": 315,
-      "costPaise": 275,
+      "estimatedCostPaise": 297,
+      "costPaise": 263,
       "reference": "diwali-notice-2026",
       "error": null,
       "createdAt": "2026-08-21T18:30:00Z",
       "completedAt": "2026-08-21T18:31:47Z",
       "calls": [
         { "callId": "rvc_800aecacce6d294c6f4fe17c", "to": "+91XXXXXXXXXX", "status": "Completed",
-          "attempts": 1, "durationSeconds": 11, "error": null, "costPaise": 40 },
+          "attempts": 1, "durationSeconds": 11, "error": null, "costPaise": 34 },
         { "callId": "rvc_332316e97ffbd94ba0039bb9", "to": "+91YYYYYYYYYY", "status": "NoAnswer",
           "attempts": 1, "durationSeconds": null, "error": null, "costPaise": 0 },
         { "callId": "rvc_f34ed1167c718dcead072599", "to": "+91ZZZZZZZZZZ", "status": "Completed",
-          "attempts": 1, "durationSeconds": 12, "error": null, "costPaise": 40 }
+          "attempts": 1, "durationSeconds": 12, "error": null, "costPaise": 34 }
       ]
     }
     ```
 
-    Two people picked up and one did not. The bill is 195 paise for the recording plus 40 paise
-    for each answered call, both inside one 30-second step, so 275. The unanswered call cost
-    nothing, and its 40 paise share of the 315 held went back to the wallet.
+    Two people picked up and one did not. The bill is 195 paise for the recording plus 34 paise
+    for each answered call, both inside one 30-second step, so 263. The unanswered call cost
+    nothing, and its 34 paise share of the 297 held went back to the wallet.
 
     <Warning>
       `"status": "Completed"` on the **job** means every call reached a terminal state. It

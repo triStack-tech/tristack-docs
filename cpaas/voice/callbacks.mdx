@@ -45,15 +45,15 @@ it, so you can point the same parser at both.
   "voice": "default",
   "language": "en-IN",
   "recipients": 2,
-  "estimatedCostPaise": 275,
-  "costPaise": 235,
+  "estimatedCostPaise": 263,
+  "costPaise": 229,
   "reference": "diwali-notice-2026",
   "error": null,
   "createdAt": "2026-08-21T18:30:00Z",
   "completedAt": "2026-08-21T18:31:47Z",
   "calls": [
     { "callId": "rvc_800aecacce6d294c6f4fe17c", "to": "+91XXXXXXXXXX", "status": "Completed",
-      "attempts": 1, "durationSeconds": 11, "error": null, "costPaise": 40 },
+      "attempts": 1, "durationSeconds": 11, "error": null, "costPaise": 34 },
     { "callId": "rvc_332316e97ffbd94ba0039bb9", "to": "+91YYYYYYYYYY", "status": "NoAnswer",
       "attempts": 1, "durationSeconds": null, "error": null, "costPaise": 0 }
   ]
@@ -102,7 +102,7 @@ it, so you can point the same parser at both.
     <ResponseField name="attempts" type="integer">Dial attempts made.</ResponseField>
     <ResponseField name="durationSeconds" type="integer | null">Length of the answered call, from answer to hang-up. The call is charged on it.</ResponseField>
     <ResponseField name="error" type="string | null">A sentence about why this call did not connect.</ResponseField>
-    <ResponseField name="costPaise" type="integer">40 paise per started 30 seconds of `durationSeconds` on an answered call, and `0` on every other outcome.</ResponseField>
+    <ResponseField name="costPaise" type="integer">34 paise per started 30 seconds of `durationSeconds` on an answered call, and `0` on every other outcome.</ResponseField>
   </Expandable>
 </ResponseField>
 

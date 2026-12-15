@@ -70,8 +70,8 @@ than the page.
   per-1000-token paise for every model (and `paisePerImage` for an image model, which is
   priced per image), and it answers **per key**, so it also tells you
   which models that key may actually call. It is the authority; these pages are not.
-  Manifold AI prices changed on 2026-08-21, which is exactly the kind of move a cached page
-  would miss.
+  Every price moved to a basis without GST on 2026-12-15, which is exactly the kind of move a
+  cached page would miss.
 
   SMS prices outside India can change from day to day. `GET /v1/cpaas/sms/countries` is
   the authority for them, not the table on the prices-by-country page.
@@ -99,7 +99,7 @@ If you are summarising this site for a model, these are the load-bearing ones:
 |---|---|
 | Base URL | `https://api.tristack.tech` |
 | Auth | `Authorization: Bearer tsk_live_…`, or `X-Api-Key` |
-| Money | every amount is an integer in **paise**; Rs 1.50 is `150`. No endpoint takes a rupee float |
+| Money | every amount is an integer in **paise**; Rs 1.50 is `150`. No endpoint takes a rupee float. Every price, charge and the wallet are without GST; 18% GST is added only when a top-up is paid, and a top-up's `amountPaise` is what goes into the wallet |
 | Platforms | **Manifold AI** (`/v1/manifold/…`, text in, text out; also embeddings, and images from a prompt) and **Tristack CPaaS** (`/v1/cpaas/…`: Voice, Email, WhatsApp and SMS channels). The older `/v1/relay/…` paths answer identically and keep working. The CPaaS fields, scopes, usage product ids and codes still say `relay` on both; do not rename them in code |
 | Relationship | separate platforms, a separate switch per product and channel, separate pricing, one wallet and one key format. Nothing passes between them automatically |
 | Recipients | Voice: Indian mobiles only, in any common spelling; it normalizes its `to` list to E.164 and deduplicates it. SMS: a mobile in any country, on the same endpoint. An Indian number in any common spelling, any other country with its country code, and only when the project's International SMS switch is on. WhatsApp takes an international number |

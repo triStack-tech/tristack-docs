@@ -20,7 +20,7 @@ curl https://api.tristack.tech/v1/cpaas/voice/voices \
 ```json 200 OK (the catalog as shipped: the voices on offer are set by configuration, so read your own list from this endpoint)
 {
   "defaultVoice": "default",
-  "pricePerCallPaise": 40,
+  "pricePerCallPaise": 34,
   "callStepSeconds": 30,
   "voices": [
     { "voice": "default", "name": "Default voice", "language": "en-IN" }
@@ -37,7 +37,7 @@ curl https://api.tristack.tech/v1/cpaas/voice/voices \
 
 <ResponseField name="pricePerCallPaise" type="integer">
   What an answered call costs, in paise, for every started `callStepSeconds` of its length,
-  measured from answer to hang-up: `40`. A call that is not answered costs nothing.
+  measured from answer to hang-up: `34`. A call that is not answered costs nothing.
 
   It is on the response because it is an operator's rate rather than a constant of the API.
   Read it rather than hardcoding it, and a client will show the right figure on the day it

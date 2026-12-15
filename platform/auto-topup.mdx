@@ -17,6 +17,10 @@ wallet, and it must not also be able to put a card on file.
 The balance is checked against your threshold every fifteen minutes. Below it, a refill cycle
 starts and adds your refill amount to the wallet. Above it, nothing happens at all.
 
+Like every top-up, a refill charges its amount plus 18% GST: a Rs 500 refill charges Rs 590
+and adds Rs 500 to the wallet. The threshold and the refill amount are wallet amounts, without
+GST. The daily cap is a limit on what is charged, so it includes the GST.
+
 The threshold defaults to **Rs 100**, which is also the smallest the dashboard accepts, and
 it is tunable up to Rs 100,000.
 
@@ -49,8 +53,9 @@ it is tunable up to Rs 100,000.
     not stack up a second notice or a second charge.
   </Step>
   <Step title="A notice email goes out" icon="envelope">
-    Sent to the account owner. It names the amount, the last four digits of the payment
-    method, and the earliest moment the charge can happen. **Nothing has been charged at this
+    Sent to the account owner. It names the charge, what goes into the wallet and the GST
+    ("₹590.00 (₹500.00 + ₹90.00 GST)"), the last four digits of the payment method, and the
+    earliest moment the charge can happen. **Nothing has been charged at this
     point.**
   </Step>
   <Step title="Roughly 24 hours pass" icon="clock">
@@ -59,7 +64,8 @@ it is tunable up to Rs 100,000.
   </Step>
   <Step title="The charge is presented" icon="credit-card">
     The saved payment method is charged and the wallet is credited through the same path as a
-    manual top-up, so it appears in the ledger as an ordinary `Topup` row. Recurring payments
+    manual top-up, so it appears in the ledger as an ordinary top-up: a `Topup` line of what was
+    charged and a `Gst` line of the GST on it. Recurring payments
     settle asynchronously, so the credit can land a few minutes after the charge.
   </Step>
 </Steps>
@@ -77,9 +83,10 @@ that decides whether you stay online.
 | Rs 2,000 | Rs 3,000 |
 
 Raising the threshold means raising the other two amounts with it. The refill has to be
-**more** than the threshold, and it cannot exceed the daily cap, so a Rs 3,000 threshold
-needs a refill above Rs 3,000 and a cap at least as large as that refill. Left at the
-Rs 2,000 default cap, that arrangement will not save.
+**more** than the threshold, and the refill plus its GST cannot exceed the daily cap, so a
+Rs 3,000 threshold needs a refill above Rs 3,000 and a cap at least that refill plus 18%: a
+Rs 3,500 refill charges Rs 4,130, so the cap must be at least Rs 4,130. Left at the Rs 2,000
+default cap, that arrangement will not save.
 
 Remember that Manifold AI reserves `max_tokens` in full while a request is in flight, so the
 balance a threshold has to outlast is the held one, not the settled one.
@@ -128,9 +135,9 @@ as a failure:
     against a number the billing identity does not claim.
 
     An incomplete profile answers `403 billing_profile_incomplete`, and a complete one with no
-    mobile number answers `400 invalid_contact`. A refill above Rs 50,000 needs a PAN on the
-    profile as well, because the registration charge is that refill: without one it answers
-    `403 pan_required`.
+    mobile number answers `400 invalid_contact`. A refill whose charge, the amount plus GST, is
+    above Rs 50,000 needs a PAN on the profile as well, because the registration charge is that
+    refill: without one it answers `403 pan_required`.
     [Billing profile →](/platform/billing-profile)
   </Step>
   <Step title="Enable AutoPay" icon="credit-card">
@@ -152,8 +159,8 @@ as a failure:
 <Warning>
   **Registering a payment method is a real charge, not a token one.** Card networks will not
   authorise a mandate on a zero-value transaction, so the first refill doubles as the
-  registration payment: your refill amount is taken then and there, and it credits your wallet
-  like any other top-up.
+  registration payment: your refill amount plus its GST is charged then and there, and the
+  refill amount is credited to your wallet like any other top-up.
 
   It is not Rs 1 that gets reversed, and it is not an extra charge on top of your first
   automatic refill. Expect that amount on your card statement dated the day you set this up.
@@ -175,8 +182,8 @@ as a failure:
 | Amount | Default | Protects you against |
 |---|---|---|
 | **Threshold** | Rs 100 | Running out. It is the trigger point, and its real job is to cover the notice window |
-| **Refill amount** | Rs 500 | Topping up too little to matter. It is what lands in the wallet each time, and what the registration charge costs |
-| **Daily cap** | Rs 2,000 | A mistake. It is the ceiling on what automatic top-ups may spend in any rolling 24 hours |
+| **Refill amount** | Rs 500 | Topping up too little to matter. It is what lands in the wallet each time. Each refill, the registration charge included, charges it plus GST: Rs 590 |
+| **Daily cap** | Rs 2,000 | A mistake. It is the ceiling on what automatic top-ups may charge, GST included, in any rolling 24 hours |
 
 Those are the figures you type on the wallet page. The same three defaults reach
 `PATCH /api/v1/wallet/auto-topup` as `thresholdPaise: 10000`, `amountPaise: 50000` and
@@ -197,8 +204,8 @@ Every rule is checked when you save, so nothing here can be discovered later by 
 | Threshold between Rs 100 and Rs 100,000 | `400 invalid_threshold` |
 | Refill amount between Rs 100 and Rs 100,000 | `400 invalid_amount` |
 | Refill amount more than the threshold | `400 amount_below_threshold` |
-| Refill amount no larger than the daily cap | `400 amount_above_daily_cap` |
-| Refill amount no larger than the ceiling on the saved payment method | `400 amount_above_mandate_limit` |
+| Refill amount plus GST no larger than the daily cap | `400 amount_above_daily_cap` |
+| Refill amount plus GST no larger than the ceiling on the saved payment method | `400 amount_above_mandate_limit` |
 | Refill amount at least your account's minimum top-up, when it has its own | `400 below_minimum_topup` |
 
 ### When your account has its own minimum top-up
@@ -229,9 +236,16 @@ therefore allowed to run down and a manual top-up is the fix, which is the corre
 for a limit that exists to bound a mistake.
 
 The cap does one more thing: it is the per-charge ceiling written into the mandate at the card
-network when you register. Raising the refill amount past a ceiling already burned in needs
-the payment method added again, because raising the cap in the dashboard cannot move a limit
-the network is holding.
+network when you register, GST included. Raising the refill amount past a ceiling already
+burned in needs the payment method added again, because raising the cap in the dashboard
+cannot move a limit the network is holding.
+
+**A refill never charges more than the daily cap or that ceiling.** Amounts saved before
+15 December 2026 kept their figures, so a refill amount plus its GST can now be above the cap,
+or above the ceiling of a payment method registered earlier. Such a refill is not refused: it
+adds less to the wallet, the most whose amount plus GST fits. The Wallet page shows what each
+refill charges and adds. To refill the full amount, raise the cap, or add the payment method
+again.
 
 ## The four states
 

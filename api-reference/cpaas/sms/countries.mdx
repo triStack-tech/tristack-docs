@@ -7,7 +7,7 @@ description: "Every country outside India an SMS code can go to, with its price 
 Free. Requires the `relay-sms:read` scope, the same as [checking a message](/api-reference/cpaas/sms/status).
 
 Prices abroad can change from day to day, so read them here rather than hardcoding them. India is not
-in the list: an Indian number is always 40 paise. The International SMS switch itself is turned
+in the list: an Indian number is always 25 paise. The International SMS switch itself is turned
 on in the dashboard, never with an API key.
 
 ```bash
@@ -48,8 +48,8 @@ curl https://api.tristack.tech/v1/cpaas/sms/countries \
       that tell them apart, as in `1-268` for Antigua and Barbuda.
     </ResponseField>
     <ResponseField name="pricePaise" type="number">
-      The price of one message to this country, in paise, as it stands today. It is what
-      a send there is charged, as `costPaise`.
+      The price of one message to this country, in paise, as it stands today, without GST. It
+      is what a send there is charged, as `costPaise`.
     </ResponseField>
     <ResponseField name="available" type="boolean">
       Whether a message to this country can be sent now. It is `false` for every country while
@@ -69,9 +69,9 @@ curl https://api.tristack.tech/v1/cpaas/sms/countries \
   "enabled": true,
   "dailyLimit": 300,
   "countries": [
-    { "iso": "DE", "name": "Germany", "dialCode": "49", "pricePaise": 1600,
+    { "iso": "DE", "name": "Germany", "dialCode": "49", "pricePaise": 1350,
       "available": true, "needsRegistration": false },
-    { "iso": "SA", "name": "Saudi Arabia", "dialCode": "966", "pricePaise": 2900,
+    { "iso": "SA", "name": "Saudi Arabia", "dialCode": "966", "pricePaise": 2450,
       "available": false, "needsRegistration": true }
   ]
 }

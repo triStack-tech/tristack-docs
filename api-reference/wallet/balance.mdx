@@ -30,7 +30,8 @@ curl https://api.tristack.tech/v1/wallet \
 ```
 
 Every amount here is an integer number of **paise**, never rupees and never a float. Rs 100
-is `10000`, so the account above holds Rs 48.20 against a Rs 200 refill threshold.
+is `10000`, so the account above holds Rs 48.20 against a Rs 200 refill threshold. Every amount
+is without GST, like the wallet itself: GST is added only when a top-up is paid.
 [Wallet and billing →](/platform/wallet)
 
 ## Response
@@ -56,10 +57,11 @@ is `10000`, so the account above holds Rs 48.20 against a Rs 200 refill threshol
 </ResponseField>
 
 <ResponseField name="minTopUpPaise" type="integer">
-  The smallest top-up this account may make, in paise, GST included: `10000` (Rs 100), unless
-  the account has its own minimum top-up agreed with Tristack, in which case it is that
-  minimum (Rs 5,000 + GST would read `590000`). Always read it here rather than hard-coding
-  Rs 100: an account's minimum can be set, changed or end at any time.
+  The smallest top-up this account may make, in paise, as a wallet amount without GST: `10000`
+  (Rs 100 to the wallet, Rs 118 paid), unless the account has its own minimum top-up agreed
+  with Tristack, in which case it is that minimum (Rs 5,000 + GST reads `500000`). Always read
+  it here rather than hard-coding Rs 100: an account's minimum can be set, changed or end at
+  any time. Until 15 December 2026 this figure was the amount paid, GST included.
 
   It is the floor `amountPaise` is checked against when you mint a top-up window, and the
   floor applied to whatever the payer types when you let them choose the amount. Anything

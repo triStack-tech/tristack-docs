@@ -43,7 +43,7 @@ If you already send codes to Indian numbers, three things to know:
 2. **Turn on International SMS for the project.** It is one switch in the dashboard, on the
    project's **OTP** tab under **CPaaS**, and it is off until you turn it on. Indian numbers
    do not need it.
-3. **Each country has its own price.** India stays at 40 paise. Every other country has its own
+3. **Each country has its own price.** India stays at 25 paise. Every other country has its own
    price per message: see [SMS prices by country](/cpaas/sms/countries).
 
 <Warning>
@@ -77,7 +77,7 @@ receiving the code can tell which business asked for it. There are two to choose
 
 `{#number#}` is the code and `{#alphanumeric#}` is your app name. A project uses
 `TRISTKDEFAULT2` until you pick the other one under **SMS template** on the project's **OTP**
-tab. Both cost the same 40 paise, and both carry the same approved app name.
+tab. Both cost the same 25 paise, and both carry the same approved app name.
 
 The one thing to set is that app name, and Tristack reviews it before it reaches the public.
 See [Setting your app name](#setting-your-app-name), or skip the wait with
@@ -105,7 +105,7 @@ business it claims to be before any code carries it to the public.
    bodies, telecoms and large brands are refused on the spot and never reach review.
 2. **Test with your own numbers meanwhile.** Until the name is approved, codes go only to the
    account's test numbers: up to three Indian mobiles, added on the same tab and confirmed
-   with a code we send them. Each of those codes is charged at the SMS code rate, 40 paise.
+   with a code we send them. Each of those codes is charged at the SMS code rate, 25 paise.
    Those codes already carry the name waiting for review. Any other number
    answers `403 app_name_pending`.
 3. **Once approved, it goes to everyone.** Every code from the project carries the name from
@@ -220,8 +220,8 @@ curl https://api.tristack.tech/v1/cpaas/sms/otp \
 ```json 200 OK
 {
   "id": "sms_9f3c21a0b5e74d82c1a7f0de",
-  "expiresAt": "2026-09-21T09:10:18Z",
-  "costPaise": 40,
+  "expiresAt": "2026-12-15T09:10:18Z",
+  "costPaise": 25,
   "header": "TRISTK",
   "reused": false,
   "country": "IN",
@@ -239,8 +239,8 @@ country's price and no DLT header:
 ```json 200 OK, a number in Germany
 {
   "id": "sms_4b8e07d2f16a93c5e0b2d781",
-  "expiresAt": "2026-11-06T09:10:18Z",
-  "costPaise": 1600,
+  "expiresAt": "2026-12-15T09:10:18Z",
+  "costPaise": 1350,
   "header": null,
   "reused": false,
   "country": "DE",
@@ -305,7 +305,7 @@ waiting:
 `to` takes a mobile number in any country, and its country code decides the route.
 
 **`+91` goes through an Indian operator under DLT, as it always has.** Your own header if the
-project has one, at 40 paise per SMS segment of your template, otherwise Tristack's, at 40
+project has one, at 25 paise per SMS segment of your template, otherwise Tristack's, at 25
 paise a message. The International SMS switch has no effect
 on Indian numbers. `+91 98765 43210`, `91-9876543210`, `09876543210` and `9876543210` are all
 read as the same number.

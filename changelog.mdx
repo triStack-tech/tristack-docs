@@ -12,7 +12,38 @@ live.
   recognise.
 </Info>
 
-<Update label="2026-12-15" description="Unique project names, one mobile number per account">
+<Update label="2026-12-15" description="Prices without GST, GST collected at top-up, OTP by SMS at ₹0.25, unique project names, one mobile number per account">
+
+  **Prices and the wallet are without GST.** GST at 18% is now collected only when you pay for a
+  top-up: you choose what goes into the wallet and pay that amount plus 18% GST, so Rs 1,000 to
+  the wallet is paid as Rs 1,180. Every charge is taken from the wallet at the plain price, with
+  no GST on it. The top-up form and the embedded top-up window show "₹X + ₹G GST = ₹P" before
+  you pay, and the AutoPay card shows what each refill charges and adds. Field names do not
+  change; amounts now mean "without GST".
+  [Wallet and billing](/platform/wallet)
+
+  **New list prices, without GST.** OTP by SMS to an Indian number is **₹0.25** on every address,
+  and so is each SMS part on your own DLT template (it was ₹0.40 with GST inside). OTP by WhatsApp
+  is ₹0.17, OTP by voice call and each started 30 seconds of a Voice call ₹0.34, OTP by email and
+  speech per character stay at ₹0.03, Voice activation is ₹169.49, a custom SMS part in India
+  ₹10.17, email ₹0.02119 per recipient plus ₹0.01695 per recipient per started MB of attachments
+  above 100 KB, and SMS abroad from ₹1.69. A number of your own is ₹260 a month, with no GST taken
+  from the wallet on top of it. Every Manifold rate is its old rate divided by 1.18. Custom prices agreed
+  with Tristack are without GST too. [OTP](/cpaas/otp/index) · [SMS pricing](/cpaas/sms/pricing)
+
+  **History restated, value for value.** Every past balance, charge and top-up was restated on
+  the new basis, each amount divided by 1.18. A past top-up now reads as what was paid, less a
+  GST line, the same split its receipt always printed; receipts and GST invoices already issued
+  do not change. Credit limits, spending caps, low-balance alerts and AutoPay amounts kept their
+  figures in rupees.
+
+  **Top-ups in the API.** `amountPaise` on a top-up, an embedded window and AutoPay is the wallet
+  amount. Top-ups return `gstPaise` and `paidPaise` beside it, and `GET /api/v1/wallet` adds
+  `gstRatePercent`. `minTopUpPaise` is now the wallet amount: Rs 100 (`10000`), paid as Rs 118,
+  or the account's own minimum. The wallet history shows each top-up as a `Topup` line of what
+  was paid and a new `Gst` transaction type for the GST taken out of it. AutoPay charges its
+  amount plus GST and never more than the daily cap or the payment method's ceiling.
+  [The minimum top-up](/platform/wallet#the-minimum-top-up) · [Automatic top-ups](/platform/auto-topup)
 
   **Project names are unique on Tristack.** Creating or renaming a project to a name another
   project already has, in any account, answers `409 project_name_taken`. Names are compared

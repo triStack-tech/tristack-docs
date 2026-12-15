@@ -85,8 +85,10 @@ the refusal arrives when the order is created. Handle `billing_profile_incomplet
 
 ## PAN: only above Rs 50,000, in one payment
 
-A PAN is required for a **single payment strictly above Rs 50,000**. The threshold in the API
-is `5000000` paise.
+A PAN is required for a **single payment strictly above Rs 50,000**, GST included. The
+threshold in the API is `5000000` paise. A top-up's amount is what goes into the wallet, and the
+payment is that amount plus 18% GST, so the largest top-up without a PAN is Rs 42,372.88 to the
+wallet, paid as exactly Rs 50,000.
 
 <Warning>
   **Exactly Rs 50,000 does not need a PAN.** The comparison is strictly greater than, so a
@@ -95,12 +97,12 @@ is `5000000` paise.
   round number anybody types, so it is stated here rather than left to be inferred.
 </Warning>
 
-| Payment | In the dashboard form (rupees) | On the wire (paise) | PAN needed |
+| Payment, GST included | Wallet amount in the dashboard form (rupees) | `amountPaise` on the wire | PAN needed |
 |---|---|---|:---:|
-| Rs 10,000 | `10000` | `1000000` | No |
-| Rs 50,000 | `50000` | `5000000` | No, exactly the threshold is fine |
-| Rs 50,000.01 | `50000.01` | `5000001` | Yes |
-| Rs 1,00,000 | `100000` | `10000000` | Yes |
+| Rs 11,800 | `10000` | `1000000` | No |
+| Rs 50,000 | `42372.88` | `4237288` | No, exactly the threshold is fine |
+| Rs 50,000.01 | `42372.89` | `4237289` | Yes |
+| Rs 1,18,000 | `100000` | `10000000` | Yes |
 
 Two more things about the reading:
 
@@ -108,7 +110,8 @@ Two more things about the reading:
   of you. There is no cumulative figure and no financial-year boundary in it, because a
   per-payment rule is the shape a customer can predict from the number on their screen.
 - **The dashboard form takes rupees and the API takes paise.** Typing `50000` into the
-  dashboard is Rs 50,000, which needs no PAN. Sending `{ "amountPaise": 50000 }` is Rs 500.
+  dashboard is Rs 50,000 to the wallet, paid as Rs 59,000, which needs a PAN. Sending
+  `{ "amountPaise": 50000 }` is Rs 500 to the wallet, paid as Rs 590.
   [Money is always an integer in paise →](/platform/wallet)
 
 A PAN is ten characters: five letters, four digits, then one letter (`ABCDE1234F`). It is
@@ -206,7 +209,7 @@ Both are `403`, and both use the standard envelope. [Errors →](/platform/error
 | `code` | Status | What happened | What to do |
 |---|:---:|---|---|
 | `billing_profile_incomplete` | 403 | There is no profile, or one that is still missing a required field. Nothing to do with the amount | Fill the profile in from your name in the top right, then retry |
-| `pan_required` | 403 | The profile is complete, but this single payment is above Rs 50,000 and no PAN is on file | Add a PAN, or pay Rs 50,000 or less |
+| `pan_required` | 403 | The profile is complete, but this single payment, GST included, is above Rs 50,000 and no PAN is on file | Add a PAN, or pay Rs 50,000 or less |
 
 <Note>
   The `error` sentence is worded for the surface you hit it on: the embedded window points at
@@ -297,12 +300,12 @@ is blank before you are told that the GSTIN disagrees with the state.
 
 <CardGroup cols={2}>
   <Card title="Add money" icon="wallet" href="/platform/wallet">
-    With the profile complete, top-ups behave as documented: at least `minTopUpPaise` (Rs 100 unless your account has its own minimum),
-    paid through checkout, credited idempotently.
+    With the profile complete, top-ups behave as documented: at least `minTopUpPaise` (Rs 100 to the wallet unless your account has its own minimum),
+    paid with 18% GST on top through checkout, credited idempotently.
   </Card>
 
   <Card title="Set up automatic top-ups" icon="rotate" href="/platform/auto-topup">
     Registering a payment method needs a complete profile and a mobile number, and it needs a
-    PAN when the refill amount is above Rs 50,000.
+    PAN when the refill amount plus its GST is above Rs 50,000.
   </Card>
 </CardGroup>

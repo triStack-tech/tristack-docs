@@ -122,7 +122,7 @@ curl https://api.tristack.tech/v1/cpaas/sms/custom \
         charged, and its hold is released.
     </ResponseField>
     <ResponseField name="pricePaise" type="number">
-      This recipient's price: the parts times the price per part for its country, Rs 12 (1200
+      This recipient's price: the parts times the price per part for its country, Rs 10.17 (1017
       paise) a part in India.
     </ResponseField>
     <ResponseField name="error" type="string | null">
@@ -142,15 +142,15 @@ curl https://api.tristack.tech/v1/cpaas/sms/custom \
   "parts": 1,
   "encoding": "gsm7",
   "characters": 28,
-  "costPaise": 1200,
+  "costPaise": 1017,
   "heldPaise": 0,
-  "createdAt": "2026-12-01T10:15:00Z",
+  "createdAt": "2026-12-15T10:15:00Z",
   "recipients": [
     {
       "to": "+91 98•••••210",
       "country": "IN",
       "status": "sent",
-      "pricePaise": 1200,
+      "pricePaise": 1017,
       "error": null,
       "deliveredAt": null
     }
@@ -167,14 +167,14 @@ curl https://api.tristack.tech/v1/cpaas/sms/custom \
   "encoding": "gsm7",
   "characters": 214,
   "costPaise": 0,
-  "heldPaise": 4800,
-  "createdAt": "2026-12-01T10:20:00Z",
+  "heldPaise": 4068,
+  "createdAt": "2026-12-15T10:20:00Z",
   "recipients": [
     {
       "to": "+91 98•••••210",
       "country": "IN",
       "status": "queued",
-      "pricePaise": 2400,
+      "pricePaise": 2034,
       "error": null,
       "deliveredAt": null
     },
@@ -182,7 +182,7 @@ curl https://api.tristack.tech/v1/cpaas/sms/custom \
       "to": "+91 91•••••780",
       "country": "IN",
       "status": "queued",
-      "pricePaise": 2400,
+      "pricePaise": 2034,
       "error": null,
       "deliveredAt": null
     }

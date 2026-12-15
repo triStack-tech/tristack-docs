@@ -26,8 +26,8 @@ curl https://api.tristack.tech/v1/cpaas/voice/rvj_3f2a17c9d0be45a7104ef2b8 \
   "voice": "default",
   "language": "en-IN",
   "recipients": 2,
-  "estimatedCostPaise": 212,
-  "costPaise": 172,
+  "estimatedCostPaise": 200,
+  "costPaise": 166,
   "reference": "order-4417",
   "error": null,
   "createdAt": "2026-08-20T18:30:00Z",
@@ -40,7 +40,7 @@ curl https://api.tristack.tech/v1/cpaas/voice/rvj_3f2a17c9d0be45a7104ef2b8 \
       "attempts": 1,
       "durationSeconds": 9,
       "error": null,
-      "costPaise": 40
+      "costPaise": 34
     },
     {
       "callId": "rvc_2b8104ef3f2a17c9d0be45a7",
@@ -55,9 +55,9 @@ curl https://api.tristack.tech/v1/cpaas/voice/rvj_3f2a17c9d0be45a7104ef2b8 \
 }
 ```
 
-That job held 212 paise: 132 for preparing the 44-character recording, and 40 for each of the
-two recipients at the recording's length. It was charged 172: the recording, plus one answered
-call of 9 seconds, which is one 30-second step. The unanswered call cost nothing, and its 40
+That job held 200 paise: 132 for preparing the 44-character recording, and 34 for each of the
+two recipients at the recording's length. It was charged 166: the recording, plus one answered
+call of 9 seconds, which is one 30-second step. The unanswered call cost nothing, and its 34
 paise went back to the wallet.
 
 ## Response
@@ -159,7 +159,7 @@ paise went back to the wallet.
     </ResponseField>
 
     <ResponseField name="costPaise" type="integer">
-      40 paise per started 30 seconds of `durationSeconds` on an answered call (`Completed`),
+      34 paise per started 30 seconds of `durationSeconds` on an answered call (`Completed`),
       and `0` on every other status. The rate and the step are an operator's setting rather
       than constants of the API: `GET /v1/cpaas/voice/voices` reports them as
       `pricePerCallPaise` and `callStepSeconds`.
@@ -212,7 +212,7 @@ sits in one of them.
 | `Failed` | The provider refused the call, it dropped before it was answered, or the provider never reported its outcome. `error` says which. Silence from the provider is recorded as failed rather than as an outcome nobody confirmed. | Yes |
 | `Cancelled` | Never dialed at all: the service was shutting down before its turn came, or the account was disabled or the project archived first (see [When a whole job fails](#when-a-whole-job-fails)). `error` says which. | Yes |
 
-Only `Completed` is a charge: 40 paise per started 30 seconds of `durationSeconds`. Every
+Only `Completed` is a charge: 34 paise per started 30 seconds of `durationSeconds`. Every
 other status costs nothing.
 
 <Note>
