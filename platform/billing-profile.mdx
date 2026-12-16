@@ -64,8 +64,8 @@ and failed later. You can type it however you like (`+91 XXXXX XXXXX`, `0XXXXXXX
 
   <Card title="Refused until the profile is filled in" icon="lock">
     Starting a top-up in the dashboard. Paying through an embedded top-up window. Registering
-    a payment method for automatic top-ups, because the first refill is charged when the
-    method is added. Setting up a monthly top-up, because its first month is charged at setup.
+    a payment method for UPI AutoPay, because the first refill is charged when the method is
+    added. Setting up Card AutoPay, because its first month is charged at setup.
   </Card>
 </CardGroup>
 
@@ -213,8 +213,8 @@ Both are `403`, and both use the standard envelope. [Errors →](/platform/error
 
 <Note>
   The `error` sentence is worded for the surface you hit it on: the embedded window points at
-  the Tristack dashboard, automatic top-ups mention that the first refill is charged when the
-  method is added, and the monthly top-up names itself. The `code` is identical everywhere. Branch on `code`, never on `error`.
+  the Tristack dashboard, UPI AutoPay mentions that the first refill is charged when the
+  method is added, and Card AutoPay names itself. The `code` is identical everywhere. Branch on `code`, never on `error`.
 </Note>
 
 Neither is transient. Retrying without changing the profile or the amount produces the same
@@ -304,13 +304,13 @@ is blank before you are told that the GSTIN disagrees with the state.
     paid with 18% GST on top through checkout, credited idempotently.
   </Card>
 
-  <Card title="Set up automatic top-ups" icon="rotate" href="/platform/auto-topup">
-    Registering UPI AutoPay needs a complete profile and a mobile number, and it needs a
-    PAN when the refill amount plus its GST is above Rs 50,000.
+  <Card title="Set up Card AutoPay" icon="credit-card" href="/platform/monthly-topup">
+    The same amount charged to your card every month, plus GST. Setting it up needs a complete
+    profile, like any payment.
   </Card>
 
-  <Card title="Set up a monthly top-up" icon="calendar" href="/platform/monthly-topup">
-    The same amount every month, by card or UPI, plus GST. Setting it up needs a complete
-    profile, like any payment.
+  <Card title="Set up UPI AutoPay" icon="rotate" href="/platform/auto-topup">
+    Registering UPI AutoPay needs a complete profile and a mobile number, and it needs a
+    PAN when the refill amount plus its GST is above Rs 50,000.
   </Card>
 </CardGroup>
