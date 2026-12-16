@@ -51,6 +51,7 @@
               "manifold/models",
               "manifold/streaming",
               "manifold/tools",
+              "manifold/web-search",
               "manifold/prompt-caching",
               "manifold/thinking",
               "manifold/references",

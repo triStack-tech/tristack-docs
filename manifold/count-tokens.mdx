@@ -23,7 +23,9 @@ curl https://api.tristack.tech/v1/manifold/messages/count_tokens \
 { "input_tokens": 1834 }
 ```
 
-- Images and tool definitions are counted, as they are billed.
+- Images and tool definitions are counted, as they are billed. With the
+  [`web_search`](/manifold/web-search) tool, the count is the input of the first model call: the
+  searches and the calls after them are not in it.
 - `max_tokens` and `stream` are not needed and do not change the count.
 - **It is free.** Nothing is held or charged, and no usage row is written.
 - It runs the same checks as a call: a key with `manifold:invoke`, Manifold switched on, the

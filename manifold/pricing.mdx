@@ -1,6 +1,6 @@
 ---
 title: "Manifold AI pricing"
-description: "How a Manifold AI call is priced end to end: the token estimate, the wallet hold, settlement at real usage, and the release, worked through in paise. Images are priced per image."
+description: "How a Manifold AI call is priced end to end: the token estimate, the wallet hold, settlement at real usage, and the release, worked through in paise. Images are priced per image, web searches per search."
 sidebarTitle: "Pricing"
 icon: "wallet"
 ---
@@ -13,8 +13,9 @@ import ImageCatalog from '/snippets/image-catalog.mdx';
 
 A Manifold AI message is metered per token against a prepaid wallet. Nothing is invoiced monthly and
 nothing is charged by the request: you pay for the tokens a call actually used, at the
-model's own rate, and the response tells you what that came to. Image generation is the one
-surface priced differently, per image: see [Images](#images).
+model's own rate, and the response tells you what that came to. Image generation is priced
+differently, per image: see [Images](#images). A [web search](#web-search) a model runs is
+charged per search, on top of its tokens.
 
 ## The short version
 
@@ -30,6 +31,8 @@ surface priced differently, per image: see [Images](#images).
   model's cache prices.
 - `cost.paise` on every response is the settled amount, not the estimate.
 - An **image** is priced per image, not per token, and charged only when one comes back.
+- A **web search** costs Rs 1.00 a search, without GST, on top of the tokens. A search that
+  fails is not charged.
 
 ## What a token costs
 
@@ -192,6 +195,7 @@ amount actually taken. On a funded wallet the two always agree.
 | `model_busy`, from an image model whose one-a-minute slot is taken | 0. Refused before the hold. |
 | `content_filtered`, an image prompt or image the safety filter blocked | 0. The hold is released in full. |
 | A stream that fails mid-way with an `error` event | The output that reached you, billed as for an abort below. 0 if no output had arrived, with the hold released in full. |
+| A web search that failed, was refused or went over `max_uses` | 0 for that search. The request goes on, and its tokens are charged as usual. |
 | You aborted before any output arrived | 0. The hold is released in full. |
 | You aborted after part of a stream arrived | Your whole input at 4 characters per token, plus the output that reached you, also at 4 characters per token and capped at `max_tokens`. |
 | Success | The real token cost. |
@@ -226,6 +230,23 @@ them from the endpoint rather than from this page.
 
 Each image model makes one image per minute for the whole platform, so a busy answer is normal
 and waiting it out costs nothing. [Images](/manifold/images#one-image-a-minute-per-model).
+
+## Web search
+
+A request with the [`web_search`](/manifold/web-search) tool pays **Rs 1.00 for each search
+that ran**, without GST, whatever it found, on top of the tokens of every model call it made.
+
+- The results a model reads are input tokens of its next call, so they are charged at the
+  model's input price as well.
+- The hold covers the worst case: `max_uses` searches (5 unless you set it, at most 20) and every
+  model call they could cause, each reading the request and every result so far, plus the whole
+  `max_tokens` of output. Set `max_uses` to what the question needs and the hold is smaller.
+- A search that failed, was refused or went over `max_uses` is not charged.
+- `usage.server_tool_use.web_search_requests` on the response counts the searches charged, and
+  `cost.paise` includes them. The wallet line names them: "2 web searches".
+
+A request with one search, 2,140 input tokens and 96 output tokens across its two model calls
+costs Rs 1.00 for the search plus those tokens at the model's rates.
 
 ## Reading what you spent
 

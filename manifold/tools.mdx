@@ -11,6 +11,11 @@ use the answer, and JSON mode lets you get a parseable object instead of prose.
 Both are on `POST /v1/manifold/messages`. Neither changes how you authenticate, how you are
 billed, or how the response is shaped.
 
+<Tip>
+  To let a model search the web, you do not write a tool: add Manifold's own `web_search` tool
+  and Manifold runs the searches for you. [Web search](/manifold/web-search)
+</Tip>
+
 ## Tool use, turn by turn
 
 You describe your functions, the model decides when to call one, you run it, and you send the

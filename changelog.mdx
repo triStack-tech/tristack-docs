@@ -12,6 +12,23 @@ live.
   recognise.
 </Info>
 
+<Update label="2026-12-16" description="Web search on every Manifold AI chat model, at Rs 1.00 a search">
+
+  **Web search.** Add the `web_search` tool to a request on `POST /v1/manifold/messages` and the
+  model can search the web while it answers, on every chat model. Manifold runs each search,
+  gives the model the results, and returns its answer with `server_tool_use` and
+  `web_search_tool_result` blocks and text whose `citations` name the sources. `max_uses` is 1 to
+  20 (5 when absent), with optional `allowed_domains` or `blocked_domains` and
+  `user_location.country`. Each search costs Rs 1.00, without GST, on top of the model's tokens;
+  a search that fails is not charged. Streaming works, `stop_reason` may be `pause_turn`, and
+  `usage.server_tool_use.web_search_requests` counts the searches charged. Also new:
+  `capabilities.webSearch` on `GET /v1/manifold/models`, `webSearchMaxUses` on
+  `GET /v1/manifold/limits`, and the code `503 web_search_unavailable`. Wherever you show end
+  users an answer built from search results, show its sources and their links with it.
+  [Web search](/manifold/web-search)
+
+</Update>
+
 <Update label="2026-12-16" description="Card AutoPay and UPI AutoPay, side by side on the Wallet page">
 
   **Card AutoPay.** Add the same amount to the wallet every month, charged to your card, from the

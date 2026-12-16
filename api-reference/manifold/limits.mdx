@@ -20,10 +20,12 @@ description: "GET /v1/manifold/limits: the per-request limits on images, body si
   "maxTools": 128,
   "maxTokensCap": 65536,
   "countTokensPerMinute": 60,
-  "referenceMaxLength": 128
+  "referenceMaxLength": 128,
+  "webSearchMaxUses": 20
 }
 ```
 
 Every limit is checked before the wallet hold; what each refusal looks like is on
 [Request limits](/manifold/limits). `documents: false` means PDF and other document blocks are not
-accepted on Manifold.
+accepted on Manifold. `webSearchMaxUses` is the largest `max_uses` a
+[`web_search`](/manifold/web-search) tool may ask for.
