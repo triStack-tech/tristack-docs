@@ -1,16 +1,22 @@
 ---
 title: "Automatic top-ups"
-description: "Refill the wallet from a saved payment method before it runs dry: why a charge is never immediate, how to size the threshold around that, and what the four states mean."
+description: "Refill the wallet with UPI AutoPay before it runs dry: why a charge is never immediate, how to size the threshold around that, and what the four states mean."
 ---
 
 Automatic top-ups are a standing instruction. When the wallet falls below a threshold you
-set, Tristack refills it from a payment method you have saved, so a call is never refused at
-three in the morning because nobody was watching the balance.
+set, Tristack refills it through UPI AutoPay, so a call is never refused at three in the
+morning because nobody was watching the balance.
 [Wallet and billing →](/platform/wallet)
+
+<Note>
+  **UPI AutoPay only.** Card AutoPay is no longer offered. To be charged automatically on a
+  card, set up a [monthly top-up](/platform/monthly-topup), which takes cards and UPI and adds
+  the same amount every month instead of watching the balance.
+</Note>
 
 Everything below is set up on the **Wallet** page in the dashboard, under your account
 session. It is deliberately not on the API-key surface: a leaked key can already spend the
-wallet, and it must not also be able to put a card on file.
+wallet, and it must not also be able to put a payment method on file.
 
 ## What it does
 
@@ -54,8 +60,8 @@ it is tunable up to Rs 100,000.
   </Step>
   <Step title="A notice email goes out" icon="envelope">
     Sent to the account owner. It names the charge, what goes into the wallet and the GST
-    ("₹590.00 (₹500.00 + ₹90.00 GST)"), the last four digits of the payment method, and the
-    earliest moment the charge can happen. **Nothing has been charged at this
+    ("₹590.00 (₹500.00 + ₹90.00 GST)"), the payment method (part of your UPI ID, never all of
+    it), and the earliest moment the charge can happen. **Nothing has been charged at this
     point.**
   </Step>
   <Step title="Roughly 24 hours pass" icon="clock">
@@ -63,7 +69,7 @@ it is tunable up to Rs 100,000.
     has to be big enough to survive.
   </Step>
   <Step title="The charge is presented" icon="credit-card">
-    The saved payment method is charged and the wallet is credited through the same path as a
+    Your UPI AutoPay mandate is charged and the wallet is credited through the same path as a
     manual top-up, so it appears in the ledger as an ordinary top-up: a `Topup` line of what was
     charged and a `Gst` line of the GST on it. Recurring payments
     settle asynchronously, so the credit can land a few minutes after the charge.
@@ -140,42 +146,50 @@ as a failure:
     refill: without one it answers `403 pan_required`.
     [Billing profile →](/platform/billing-profile)
   </Step>
-  <Step title="Enable AutoPay" icon="credit-card">
-    One button. Checkout opens offering every recurring method your bank supports, UPI AutoPay
-    and cards together, and you authorise a mandate on whichever you prefer: a standing
-    permission for Tristack to charge that instrument later, up to a ceiling, without you
-    being present. Read the warning below before you click through this step.
+  <Step title="Set up UPI AutoPay" icon="mobile">
+    One button, **Set up UPI AutoPay**. Checkout opens for UPI AutoPay, and you approve a
+    mandate in your UPI app, usually in one step: a standing permission for Tristack to charge
+    your UPI account later, up to a ceiling, without you being present. Read the warning below
+    before you click through this step.
 
-    UPI AutoPay is approved inside your UPI app, usually in one step. A card goes out to your
-    bank's own OTP page, which is slower and is the part of this flow most likely to stall.
+    Setting up AutoPay with a card is refused with `400 card_autopay_unavailable`. To pay by
+    card, set up a [monthly top-up](/platform/monthly-topup) instead.
   </Step>
   <Step title="Check that it reads On" icon="circle-check">
-    The panel then shows the last four digits of the instrument, the per-charge ceiling it was
+    The panel then shows the payment method (part of your UPI ID), the per-charge ceiling it was
     registered with, and when the mandate itself expires. Mandates are registered for five
     years, so re-registration is rare.
   </Step>
 </Steps>
 
 <Warning>
-  **Registering a payment method is a real charge, not a token one.** Card networks will not
-  authorise a mandate on a zero-value transaction, so the first refill doubles as the
-  registration payment: your refill amount plus its GST is charged then and there, and the
-  refill amount is credited to your wallet like any other top-up.
+  **Registering a payment method is a real charge, not a token one.** The first refill doubles
+  as the registration payment: your refill amount plus its GST is charged then and there, and
+  the refill amount is credited to your wallet like any other top-up.
 
   It is not Rs 1 that gets reversed, and it is not an extra charge on top of your first
-  automatic refill. Expect that amount on your card statement dated the day you set this up.
+  automatic refill. Expect that amount in your bank statement dated the day you set this up.
 </Warning>
 
 <Note>
   Occasionally the payment succeeds and the bank returns no usable mandate. **The money is not
   lost**: it is credited to the wallet exactly like a manual top-up. Only the automatic part
-  failed, so the panel stays on "setup unfinished" and you can register again or use a
-  different card. Do not read that message as a failed payment.
-
-  When the card could not be saved for automatic charges, your bank may still have told you a
-  mandate was registered. Tristack never charges it, and you get one email saying what
-  happened and what to do next: set up UPI AutoPay or try a different card.
+  failed, so the panel stays on "setup unfinished" and you can set up UPI AutoPay again, or set
+  up a [monthly top-up](/platform/monthly-topup) instead. Do not read that message as a failed
+  payment.
 </Note>
+
+### Card AutoPay has ended
+
+Card AutoPay is no longer offered. A card AutoPay set up before 16 December 2026 has ended: it
+never made an automatic charge, and never will. The Wallet page shows it as **Ended**,
+`GET /v1/wallet` reports its `autoTopUpState` as `Disabled`, and switching it back on is refused
+with `400 card_autopay_unavailable`. Nothing about it is deleted, and a refill you paid while
+setting it up is in your wallet.
+
+If your bank told you a mandate was registered for your card, you can cancel it in your card
+issuer's app. To keep topping up automatically, set up UPI AutoPay, or a
+[monthly top-up](/platform/monthly-topup), which takes cards and UPI.
 
 ## The three amounts, and what each protects
 
@@ -192,7 +206,7 @@ Those are the figures you type on the wallet page. The same three defaults reach
 <Warning>
   **The refill amount must be more than the threshold.** Refill Rs 100 against a Rs 100
   threshold and the balance lands straight back in the trigger zone: the next check trips
-  again, another notice goes out, and the card is charged over and over for a wallet that is
+  again, another notice goes out, and you are charged over and over for a wallet that is
   never above water. The dashboard refuses that combination rather than letting you find it on
   your statement. A refill worth several times the threshold is the comfortable shape.
 </Warning>
@@ -235,10 +249,10 @@ part-refill would land back under the threshold and trigger again immediately. T
 therefore allowed to run down and a manual top-up is the fix, which is the correct behaviour
 for a limit that exists to bound a mistake.
 
-The cap does one more thing: it is the per-charge ceiling written into the mandate at the card
-network when you register, GST included. Raising the refill amount past a ceiling already
-burned in needs the payment method added again, because raising the cap in the dashboard
-cannot move a limit the network is holding.
+The cap does one more thing: it is the per-charge ceiling written into the mandate when you
+register, GST included. Raising the refill amount past a ceiling already registered needs the
+payment method added again, because raising the cap in the dashboard cannot move a limit the
+mandate itself holds.
 
 **A refill never charges more than the daily cap or that ceiling.** Amounts saved before
 15 December 2026 kept their figures, so a refill amount plus its GST can now be above the cap,
@@ -262,18 +276,16 @@ again.
 declines is a dead instrument rather than a bad afternoon, and a fourth attempt would only add
 another line to your statement without adding a rupee to your wallet.
 
-The two usual causes, in order:
+The two usual causes:
 
-- **The card expired.** Easily the most common, and invisible until the first charge after the
-  expiry date.
-- **The mandate was cancelled at the bank.** Someone revoked the standing instruction in the
-  banking app, or the issuer reissued the card with a new number and did not carry the mandate
-  across.
+- **The mandate was cancelled in the UPI app.** Someone revoked the standing instruction, so
+  there is nothing left to charge.
+- **Not enough money in the bank account** when the charge came due.
 
 Any successful charge resets the streak to zero. Switching automatic top-ups back on also
 clears it, deliberately: an arrangement you have looked at and re-armed on purpose deserves a
-full set of attempts rather than one. If the instrument itself is dead, re-arming against it
-simply fails again, so add the payment method afresh instead.
+full set of attempts rather than one. If the mandate itself is gone, re-arming against it
+simply fails again, so set up UPI AutoPay afresh instead.
 
 Suspended is kept separate from Off for one reason: you did not ask for it, so you have to be
 told about it.
@@ -290,11 +302,11 @@ Two different levers, and the difference matters:
 | A cycle already in its notice window | Stood down, nothing charged | Stood down, nothing charged |
 
 <Warning>
-  **Removing the payment method does not cancel the mandate at your bank.** It removes our
-  reference to it, so Tristack can no longer present it and never will again. The mandate
-  itself is an instruction registered at the card network, and only your card issuer can
-  revoke it. Do that in your bank's app or by asking them, the same way you would end any
-  other standing instruction.
+  **Removing the payment method does not cancel the mandate itself.** It removes our
+  reference to it, so Tristack can no longer present it and never will again. The mandate is
+  an instruction registered with your bank, and only you can revoke it, in your UPI app, the
+  same way you would end any other AutoPay. An old card mandate is cancelled with the card
+  issuer instead.
 </Warning>
 
 Nothing here is destructive to your money. Switching off, removing the instrument and being

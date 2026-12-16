@@ -124,7 +124,8 @@ When your account has its own minimum, the same response carries it as `accountM
 | `endsAt` | When the minimum stops applying, or `null` if it has no end date |
 
 Every way of adding money checks it before any payment starts: the dashboard's Wallet page,
-[the embedded top-up window](/platform/embedded-topup) and [automatic top-ups](/platform/auto-topup).
+[the embedded top-up window](/platform/embedded-topup), [automatic top-ups](/platform/auto-topup)
+and [the monthly top-up](/platform/monthly-topup).
 A smaller amount answers `400 below_minimum_topup`, whose `error` names the minimum and whose
 `minTopUpPaise` carries it, so a client can pre-fill the amount:
 
@@ -477,8 +478,13 @@ The dashboard's lists work the same way: **Last 1 month** (the default), **Last 
   </Card>
 
   <Card title="Automatic top-ups" icon="rotate" href="/platform/auto-topup">
-    Refill from a saved payment method whenever the balance falls below a threshold you set,
-    with about a day's notice by email before every charge.
+    Refill through UPI AutoPay whenever the balance falls below a threshold you set, with about
+    a day's notice by email before every charge.
+  </Card>
+
+  <Card title="Monthly top-up" icon="calendar" href="/platform/monthly-topup">
+    Add the same amount every month, by card or UPI, plus GST. Each charge is credited like any
+    top-up, and you can cancel it from the Wallet page at any time.
   </Card>
 </CardGroup>
 

@@ -129,6 +129,7 @@
               "platform/billing-profile",
               "platform/embedded-topup",
               "platform/auto-topup",
+              "platform/monthly-topup",
               "platform/access-tokens",
               "platform/cli",
               "platform/cli-agents",

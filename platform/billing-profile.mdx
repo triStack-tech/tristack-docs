@@ -65,11 +65,11 @@ and failed later. You can type it however you like (`+91 XXXXX XXXXX`, `0XXXXXXX
   <Card title="Refused until the profile is filled in" icon="lock">
     Starting a top-up in the dashboard. Paying through an embedded top-up window. Registering
     a payment method for automatic top-ups, because the first refill is charged when the
-    method is added.
+    method is added. Setting up a monthly top-up, because its first month is charged at setup.
   </Card>
 </CardGroup>
 
-Every way money starts passes the same check, so there is no fourth surface that skips it.
+Every way money starts passes the same check, so there is no other surface that skips it.
 
 <Warning>
   **Existing accounts are asked the next time they add money, and never before.** An account
@@ -214,7 +214,7 @@ Both are `403`, and both use the standard envelope. [Errors →](/platform/error
 <Note>
   The `error` sentence is worded for the surface you hit it on: the embedded window points at
   the Tristack dashboard, automatic top-ups mention that the first refill is charged when the
-  method is added. The `code` is identical everywhere. Branch on `code`, never on `error`.
+  method is added, and the monthly top-up names itself. The `code` is identical everywhere. Branch on `code`, never on `error`.
 </Note>
 
 Neither is transient. Retrying without changing the profile or the amount produces the same
@@ -305,7 +305,12 @@ is blank before you are told that the GSTIN disagrees with the state.
   </Card>
 
   <Card title="Set up automatic top-ups" icon="rotate" href="/platform/auto-topup">
-    Registering a payment method needs a complete profile and a mobile number, and it needs a
+    Registering UPI AutoPay needs a complete profile and a mobile number, and it needs a
     PAN when the refill amount plus its GST is above Rs 50,000.
+  </Card>
+
+  <Card title="Set up a monthly top-up" icon="calendar" href="/platform/monthly-topup">
+    The same amount every month, by card or UPI, plus GST. Setting it up needs a complete
+    profile, like any payment.
   </Card>
 </CardGroup>
