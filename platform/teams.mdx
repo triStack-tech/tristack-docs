@@ -1,0 +1,330 @@
+---
+title: "Teams"
+description: "Add people to your Tristack account and give each one exactly the access they need: ready-made roles, or areas and levels you choose for the whole account or for chosen projects. Invitations by email or WhatsApp number, switching accounts, changing and removing members, API keys and access tokens in a team, the activity record, and who receives billing email."
+icon: "users"
+---
+
+An account has one **owner** and can have **members**: a colleague, a developer, an accountant.
+Each member gets exactly the access you give them, for the whole account or for chosen
+projects. Members are included with the account: there is no charge per member.
+
+This page covers the dashboard and the [`tristack` CLI](/platform/cli). API keys still belong to
+their projects, and a key calls `/v1` the same way whoever made it.
+
+## Owner and members
+
+- **The owner** is the person who made the account when they signed up. The owner holds every
+  area at the highest level, on every project.
+- **A member** is anyone else in the account. A member holds only the access they were given.
+- A person is either the owner of an account or one of its members. Everyone who signs up has an
+  account of their own, and joining another account does not change it. A person can be a member
+  of any number of accounts.
+- **Some things are the owner's alone** and are never given to a member: the account's identity
+  check (KYC), transferring the account's ownership and deleting the account. The identity check
+  answers a member `403 owner_only`.
+
+An account can have 50 people besides the owner, counting members and waiting invitations
+together.
+
+## Access: areas and levels
+
+A member's access is a set of grants. Each grant gives one **area** at one **level**, on **all
+projects** (the whole account, projects made later included) or on **one project**.
+
+| Level | Allows |
+|---|---|
+| **No access** | Nothing. The area is not shown, and its requests are refused |
+| **View** | Seeing it |
+| **Edit** | Seeing and changing it: switching, setting, sending and paying. For the Team area this level is called **Manage** |
+
+There are twelve areas:
+
+| Area | What it covers |
+|---|---|
+| Project settings | Creating projects (Edit on all projects), renaming, archiving and restoring them, the [top-up window](/platform/embedded-topup) settings, [spending caps](/platform/spending-caps) |
+| OTP | The project's OTP tab: the SMS codes switch, the code length and codes per phone number, the SMS template and app name, International SMS, test sends |
+| SMS | The project's SMS tab: custom SMS and SMS on your DLT template (switches, sends and history), DLT registrations |
+| WhatsApp | The WhatsApp switch, your own WhatsApp number's credentials, the WhatsApp inbox |
+| Email | The Email switch and reports address, sending domains, templates, the webhook, suppression, analytics, test sends |
+| Voice | The Voice switch and tempo, numbers, recordings, test calls. The number compliance application is the whole account's, so it needs Voice on all projects |
+| Manifold | The Manifold switch, the allowed models, the image test |
+| API keys and access tokens | A project's API keys (creating, listing, revoking) and its **Require scoped keys** setting; making [access tokens](/platform/access-tokens) that act in the account (Edit on at least one project); on the Team page, the access tokens members made for the account (all projects) |
+| Usage and API logs | The Usage and Analytics pages, spend per project, a project's [API logs](/platform/projects-and-keys#api-logs) |
+| Billing and top-up | The wallet balance and history, top-ups, receipts and GST invoice requests, [UPI AutoPay](/platform/auto-topup), [Card AutoPay](/platform/monthly-topup), the [low balance alert](/platform/wallet#low-balance-alert), the [billing details](/platform/billing-profile) |
+| Account settings | The account's verified domains and SMS test numbers, which every project shares |
+| Team | View: the members and invitations. Manage: inviting, changing and removing members, revoking invitations, and reading the [activity record](#activity) |
+
+The first nine apply to all projects or to the projects you choose. **Billing and top-up**,
+**Account settings** and **Team** belong to the whole account and take no project.
+
+A member's level in an area on a project is the higher of their grant on all projects and their
+grant on that project.
+
+### What a member sees
+
+A member sees a project when they hold any of the first nine areas on it. A member limited to
+some projects sees only those projects, and no account-wide usage, spend, wallet or billing
+unless they also hold Billing and top-up.
+
+The dashboard offers each person only what their access covers: the Usage and Analytics pages
+need Usage and API logs on all projects, the Wallet page and the balance need Billing and top-up,
+and the Team page needs Team, each at View. The API refuses the rest whatever a screen shows:
+
+- something in a project the member does not see answers `404`, exactly like something that does
+  not exist;
+- something they see without the level it needs answers `403 permission_denied`, naming the
+  `area`, `level` and `projectId` it needed.
+
+## Roles
+
+Pick a ready-made role, or **Custom** to choose the areas yourself.
+
+| Area | Admin | Developer | Billing | Viewer |
+|---|:---:|:---:|:---:|:---:|
+| Project settings, OTP, SMS, WhatsApp, Email, Voice, Manifold | Edit | Edit | No access | View |
+| API keys and access tokens | Edit | Edit | No access | View |
+| Usage and API logs | Edit | View | View | View |
+| Billing and top-up | Edit | No access | Edit | View |
+| Account settings | Edit | Edit | No access | View |
+| Team | Manage | View | No access | View |
+
+- **Admin**: everything except what is the owner's alone.
+- **Developer**: every product and API keys, usage to view, account settings. No billing; sees
+  the team.
+- **Billing**: the wallet, top-ups, receipts, AutoPay and the billing details, and usage to view.
+- **Viewer**: sees everything, changes nothing.
+- **Custom**: the areas and levels you choose. Each row gives one area at a level, on all
+  projects or on one project; add rows to give different levels on different projects.
+
+The ready-made roles cover all projects. To limit a member to some projects, give them a custom
+role.
+
+## Who can give access
+
+Inviting, changing and removing members needs **Team** at **Manage**, and:
+
+- You can give only access you hold yourself. An area, a level or a project beyond your own
+  answers `403 permission_denied`, and the dashboard does not offer it.
+- You can change or remove a member, and send again or revoke an invitation, only when its access
+  is within your own.
+- You cannot change your own access or remove yourself (`400 not_yourself`). Ask the owner or an
+  Admin, or [leave the account](#leaving-an-account).
+
+The owner holds everything, and so does an Admin, so either can manage every member.
+
+## Inviting someone
+
+<Steps>
+  <Step title="Open the Team page">
+    In the dashboard, open [Team](https://tristack.tech/team) and choose **Invite someone**.
+  </Step>
+  <Step title="Say who">
+    Invite by **Email address**, or by **WhatsApp number** with its country code.
+  </Step>
+  <Step title="Choose their access">
+    Pick a role, or **Custom** and its areas.
+  </Step>
+  <Step title="Send it">
+    Choose **Send invitation**.
+  </Step>
+</Steps>
+
+What the person receives depends on the address:
+
+- **An email address.** Tristack emails them, saying who invited them to which account and asking
+  them to sign in or sign up at tristack.tech with that address.
+- **A WhatsApp number.** Tristack sends nothing. Tell the person yourself: they sign in or sign up
+  at tristack.tech with WhatsApp on that number.
+
+The names in the email (yours and the account's) are shown as plain text: a web address in a name
+is not made into a link.
+
+### Accepting
+
+The person signs in, or signs up, with that email address or WhatsApp number, verified. The
+invitation shows in a banner and on the **Invitations** page, where they accept or decline it. No
+secret link is involved: the verified address or number is the proof, and an address or number
+that is not verified sees no invitation.
+
+Accepting adds them to the account with the access the invitation gives, and the dashboard
+switches to that account. Their own account stays theirs.
+
+### Rules
+
+| Rule | What it means |
+|---|---|
+| **Valid for** | 7 days from when it was last sent. Accepting it later answers `409 invitation_expired` |
+| **Send again** | On the Team page. It is good for 7 more days, and an email address gets the email again. At most once a minute, and 5 sends in all; beyond either, `429 rate_limited`. After the fifth send, revoke it and invite again |
+| **Revoke** | On the Team page. It can no longer be accepted |
+| **One per address** | One waiting invitation per email address or number in an account. Inviting the same address again answers `409 invitation_pending`: send it again instead. An expired one is replaced by the new invitation |
+| **Already in** | An address that is the owner's or a member's answers `409 already_in_account` |
+| **People** | 50 besides the owner, counting members and waiting invitations together. Beyond that, `409 team_full` |
+| **Per day** | 20 invitations sent or sent again per account in 24 hours, and 20 per person sending, in all their accounts together. Beyond either, `429 rate_limited` with `limit` `account` or `person` |
+| **New accounts** | An account in its first 7 days that has not yet paid a top-up sends at most 5 invitation emails in 24 hours, sending again included (`429 rate_limited`, `limit` `new_account`). Invitations by WhatsApp number are not counted here. On a day when unusually many invitation emails go out across Tristack, such an account may send none until the volume falls (`limit` `everyone`); every other account keeps its own limits |
+| **Email needs the owner's email** | Invitations by email go out only from an account whose owner has a verified email address. Otherwise `403 owner_email_unverified`: invite by WhatsApp number, or ask the owner to verify an email address on their Profile page |
+
+### An invitation is only as good as its sender
+
+You can invite only while you manage the team, and only to access you hold. That is checked again
+when the invitation is accepted: if the person who sent it has been removed, has left, or no
+longer holds everything it gives, it cannot be accepted (`409 invitation_void`). It is never
+accepted with less than it gives. Ask the account for a new one.
+
+Removing a member, or their leaving, withdraws every waiting invitation they sent; lowering their
+access withdraws those it no longer covers. People who already accepted keep their membership:
+from then on it is managed like any other.
+
+## Switching accounts
+
+A person in more than one account picks the account in **Acting in**, in the dashboard's sidebar.
+Your own account comes first. An account Tristack has disabled is marked unavailable.
+
+- Each browser tab keeps its own choice, so two tabs can work in two accounts. A new tab opens in
+  the last account chosen. Signing in or out goes back to your own account.
+- If your access to an account ends while you are working in it, or the account becomes
+  unavailable, the tab switches back to your own account and says why.
+
+## Changing and removing members
+
+**Changing.** On the Team page, change a member's role or areas. The change applies from their
+next request.
+
+**Removing.** Removing a member ends their access to the account at once: their next request in
+it answers `403 not_a_member`, and the dashboard takes them back to their own account. In the same
+step:
+
+- the access tokens they made for the account are revoked;
+- the invitations they sent are withdrawn;
+- the API keys they made **keep working**, because a key belongs to its project and revoking it
+  would stop the integration it serves. The removal dialog lists those still active, on projects
+  whose keys you can see, and revokes them in the same step if you choose, on projects where you
+  hold API keys and access tokens at Edit.
+
+**Who made each key.** A project's list of API keys shows who made each key, and warns when that
+person has left the account or their access no longer covers what the key may do, so you can
+decide whether to revoke it. In the dashboard API, each key from `GET /api/v1/projects/{id}/keys`
+carries `createdBy`, with the maker's `userId` and `name`, `formerMember` and `beyondAccess`. It is
+`null` on keys made before teams were introduced.
+
+**AutoPay a member set up.** If the member set up [UPI AutoPay](/platform/auto-topup) or
+[Card AutoPay](/platform/monthly-topup) for the account, it keeps running after the removal, paid
+from their own UPI or card, because it is the account's way of topping up. The Team page says so
+right after the removal, for example "Asha's UPI AutoPay is still active", with a button to cancel
+it if you hold Billing and top-up at Edit. Tristack also emails the person how to stop it from their
+side. In the dashboard API, the removal's answer lists it in `autoPayLeft`, each with `kind` (`upi`
+or `card`) and `active` (`false` for a UPI AutoPay that is switched off but whose mandate is still
+saved). It is empty when there is none.
+
+### Leaving an account
+
+A member can leave an account from its Team page, with **Leave this account**. Their own account
+is not touched. Leaving ends their access like a removal: their access tokens for that account
+are revoked, and their waiting invitations are withdrawn. AutoPay they set up for the account keeps
+running, and Tristack emails them how to stop it. The owner cannot leave their own account
+(`400 owner_cannot_leave`).
+
+## API keys
+
+A key belongs to its project: it keeps working whoever made it, and it reaches every product its
+scopes name. So when a member creates a key, its scopes are checked against the member's own
+access.
+
+- Creating a key needs **API keys and access tokens** at Edit on its project.
+- A member gives a new key only the scopes their access covers on that project. A scope that
+  sends, spends or changes something needs its product's area at Edit; a scope that only reads
+  needs View.
+
+| Scope | Needs |
+|---|---|
+| `manifold:read` | Manifold, View |
+| `manifold:invoke`, `manifold:embed`, `manifold:image` | Manifold, Edit |
+| `relay-email:send`, `relay-email:templates`, `relay-email:domains`, `relay-email:suppression` | Email, Edit |
+| `relay-sms:custom` | SMS, Edit |
+| `verify:send`, `verify:check`, and the older `relay-sms:send`, `relay-sms:verify`, `relay-whatsapp:send`, `relay-whatsapp:verify` | OTP, Edit |
+| `verify:read`, `relay-sms:read` | OTP, View |
+| `relay-voice:read` | Voice, View, on all projects |
+| `relay-voice:send`, `relay-voice:numbers` | Voice, Edit, on all projects |
+| `wallet:read` | Billing and top-up, View |
+| `wallet:topup` | Billing and top-up, Edit |
+
+- The Voice scopes need Voice on all projects because their API reaches the account's Voice as a
+  whole: its numbers, its compliance application, and recordings every project shares. The wallet
+  scopes need Billing and top-up because the wallet is the account's.
+- A key with every scope (no `scopes`, or **Everything** in the dashboard) needs all of it: OTP,
+  SMS, Email and Manifold at Edit on the project, Voice at Edit on all projects, and Billing and
+  top-up at Edit.
+- Anything beyond your access answers `403 permission_denied`, naming the `scope` and the `area`
+  and `level` it needs, with `projectId` `null` when it needs all projects or the whole account.
+  The dashboard offers only the scopes your access covers.
+
+The owner is never checked: the owner holds everything.
+
+## Access tokens and the CLI
+
+An [access token](/platform/access-tokens) acts in the account it was made in, with its maker's
+access there, read on every request. It stops working when its maker is removed from that
+account or leaves it.
+
+To use the CLI in another account:
+
+1. In the dashboard, switch to that account in **Acting in**.
+2. Open [Profile](https://tristack.tech/profile#access-tokens), **Access tokens**, and create the
+   token there. That needs API keys and access tokens at Edit on at least one project of the
+   account.
+3. Save it in a profile of its own with `tristack configure --profile <name>`, and run commands
+   with `--profile <name>`. See [profiles](/platform/cli#profiles).
+
+No CLI change is needed: Tristack records the account a token acts in, and `tristack whoami`
+shows it. Your Profile page lists all your tokens, whichever account each acts in. Tokens made
+before teams act in your own account, as they always did.
+
+On the Team page, whoever also holds API keys and access tokens on all projects sees the access
+tokens members made for the account. At Edit they can revoke one, when its maker's access is
+within their own.
+
+Team changes need you signed in to the dashboard: inviting, sending again or revoking an
+invitation, changing or removing a member, revoking a member's access token, accepting or
+declining an invitation, and leaving an account. A token gets `403 session_required` on them.
+With Team at View, a token can read the members and invitations.
+
+## Activity
+
+Every change a person makes in the account, from the dashboard or with an access token (the
+CLI), is recorded: who made it and their role at the time, what they changed (the names of the
+fields, never their values), which project, when, and from which IP address. Team changes are
+recorded too: invitations, joins, changes, removals and leaving. The IP address is shown to the
+owner only.
+
+The owner and members who manage the team read it on the Team page: the last month by default,
+**Last 3 months** or **Custom**, up to 12 months at a time. See
+[history lists](/platform/wallet#history-lists-dates-and-pages). It is kept for one year.
+
+The owner reads every change. A member who manages the team reads only the changes in areas they
+hold, at View or Edit: a change on a project, when they hold its area on that project or on all
+projects, and a change to the whole account (or to several projects at once), when they hold its
+area on all projects. So billing changes need **Billing and top-up**, and a member limited to some
+projects reads nothing of the others. A project change in several areas is shown as one change per
+area, each with only its own fields. Changes to the identity check (KYC) are the owner's alone.
+
+Requests made with API keys are not in it. They are in each project's
+[API logs](/platform/projects-and-keys#api-logs).
+
+## Money and billing email
+
+- **Who pays.** Topping up, setting up or changing UPI AutoPay or Card AutoPay, asking for a GST
+  invoice and changing the billing details need **Billing and top-up** at Edit. Seeing the wallet,
+  its history and the receipts needs View.
+- **It stays the account's.** A UPI AutoPay mandate or a Card AutoPay subscription belongs to the
+  account, not to the member who set it up, and keeps running when they leave or are removed. See
+  [AutoPay a member set up](#changing-and-removing-members).
+- **The account's own prices.** Every member sees the prices of what they use. A custom price agreed
+  for the account, and one waiting for a top-up, show only to the owner and to members with Billing and
+  top-up on all projects.
+- **Receipts and invoices** always carry the account's billing details, never a member's.
+- **Email.** Receipts, low balance alerts and AutoPay notices go to the owner and to every member
+  with Billing and top-up, at View or Edit, who has a verified email address. Identity check (KYC)
+  notices go to the owner only. Notifications in the dashboard stay the owner's.
+
+## Errors
+
+Every code a team adds, with what to do about it, is on [Errors](/platform/errors#team-codes).

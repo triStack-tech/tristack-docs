@@ -154,7 +154,9 @@ than a second copy of it. The extra `cost` field is ignored by OpenAI clients.
 | `reference` | Your own identifier, echoed on reads. Max 128 characters. |
 
 The reply carries a job id and a status. Poll the `GET` until the status is terminal; the
-vectors are on the completed response.
+vectors are on the completed response. A job is read only with a key of the project that started
+it: a key of another project in the same account gets `404 embedding_job_not_found`, as for an
+unknown id.
 
 A job that has not finished within **90 minutes** is failed with `embedding_job_timeout` and
 its reservation is returned in full, so a job that never completes does not hold your balance

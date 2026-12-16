@@ -125,6 +125,7 @@
             "icon": "gear",
             "pages": [
               "platform/projects-and-keys",
+              "platform/teams",
               "platform/wallet",
               "platform/spending-caps",
               "platform/billing-profile",

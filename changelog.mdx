@@ -12,6 +12,61 @@ live.
   recognise.
 </Info>
 
+<Update label="2026-12-16" description="Team members with roles, invitations by email or WhatsApp number, and an account switcher">
+
+  **Team members.** Add people to your account and give each one exactly the access they need: a
+  ready-made role (Admin, Developer, Billing or Viewer) or a custom one, built from twelve areas at
+  No access, View or Edit, for the whole account or for chosen projects. Members are included with
+  the account, with no charge per member. A member limited to some projects sees only those. The
+  account's identity check (KYC) stays with the owner. [Teams](/platform/teams)
+
+  **Invitations by email or WhatsApp number.** Tristack emails an invitation to an email address;
+  for a WhatsApp number nothing is sent, so you tell the person. They accept by signing in, or
+  signing up, with that verified address or number and opening **Invitations**. An invitation is
+  good for 7 days from when it was last sent, and an account can have 50 people besides the owner.
+  An account sends at most 20 invitations a day and a person 20; an account in its first week
+  without a paid top-up sends at most 5 invitation emails a day; and only an account whose owner has
+  a verified email address sends invitation emails. [Inviting someone](/platform/teams#inviting-someone)
+
+  **The account switcher.** A person in more than one account picks one in **Acting in**, in the
+  dashboard's sidebar, and each browser tab keeps its own choice. An access token acts in the
+  account it was made in, with its maker's access there: to use the CLI in another account, make a
+  token while acting in it. [Switching accounts](/platform/teams#switching-accounts)
+
+  **The activity record.** Every change a person makes in an account, from the dashboard or with an
+  access token, is recorded with who made it, their role, the fields changed (never their values),
+  the project, the time and the IP address. The owner and members who manage the team read it on
+  the Team page; it is kept for one year. [Activity](/platform/teams#activity)
+
+  **Billing email goes to billing members.** Receipts, low balance alerts and AutoPay notices go to
+  the owner and to every member with Billing and top-up access at a verified email address. Identity
+  check notices go to the owner only. [Money and billing email](/platform/teams#money-and-billing-email)
+
+  **AutoPay a member set up keeps running.** Removing a member, or their leaving, never cancels the
+  UPI AutoPay or Card AutoPay they set up for the account. The Team page says so with a button to
+  cancel it, the removal's answer lists it in `autoPayLeft`, and Tristack emails the person how to stop
+  it from their side. [Changing and removing members](/platform/teams#changing-and-removing-members)
+
+  **Key scopes for members.** A member gives a new API key only the scopes their own access covers
+  on that project: the Voice scopes need Voice on all projects, the wallet scopes need Billing and
+  top-up, and a key with every scope needs all of it. Anything more answers `403 permission_denied`
+  naming the `scope`. Keys keep working when their maker leaves, and the keys list says who made
+  each one. [API keys](/platform/teams#api-keys)
+
+  **New error codes** on the dashboard API: `403 not_a_member`, `403 account_unavailable`,
+  `403 owner_only`, `403 permission_denied`, `409 invitation_void`, `409 invitation_expired`,
+  `404 invitation_not_found`, `409 already_in_account`, `409 invitation_pending`, `409 team_full`,
+  `429 rate_limited` on invitations (with `limit`), `403 owner_email_unverified`, `401 no_account`,
+  `400 not_yourself`, `400 owner_cannot_leave`, `404 member_not_found` and
+  `409 audio_in_other_project`. [Team codes](/platform/errors#team-codes)
+
+  **An embedding job is read by its own project.** `GET /v1/manifold/embeddings/jobs/{id}` answers
+  only a key of the project that started the job. A key of another project in the same account gets
+  `404 embedding_job_not_found`, as for an unknown id.
+  [Video and audio jobs](/api-reference/manifold/embeddings#video-and-audio-jobs)
+
+</Update>
+
 <Update label="2026-12-16" description="Web search on every Manifold AI chat model, at Rs 1.00 a search">
 
   **Web search.** Add the `web_search` tool to a request on `POST /v1/manifold/messages` and the
