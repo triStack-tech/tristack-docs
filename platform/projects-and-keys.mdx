@@ -68,15 +68,16 @@ own switch, and they are unrelated to each other.
 | Switch | Gates | Refusal when off |
 |---|---|---|
 | Manifold AI | `POST /v1/manifold/messages`, `GET /v1/manifold/models`, `/v1/manifold/embeddings`, `POST /v1/manifold/images`, and the OpenAI-compatible routes under `/v1` | `403 manifold_disabled` |
-| Voice | `POST /v1/cpaas/voice` and the other `/v1/cpaas/voice` routes | `403 relay_voice_disabled` |
-| Email | `/v1/cpaas/email` and its domain, template and suppression routes | `403 relay_email_disabled` |
-| WhatsApp | `/v1/cpaas/whatsapp/otp` and `/otp/verify` | `403 relay_whatsapp_disabled` |
-| SMS codes | `/v1/cpaas/sms/otp`, `/otp/verify`, `/otp/{id}` and `/countries` | `403 relay_sms_disabled` |
+| Voice | `POST /v1/cpaas/voice` and the other `/v1/cpaas/voice` routes, and OTP's voice channel | `403 relay_voice_disabled`; on OTP, `403 product_not_enabled` |
+| Email | `/v1/cpaas/email` and its domain, template and suppression routes, and OTP's email channel | `403 relay_email_disabled`; on OTP, `403 product_not_enabled` |
+| WhatsApp | OTP's WhatsApp channel: `POST /v1/cpaas/otp` with `"channel": "whatsapp"` | `403 product_not_enabled` |
+| SMS codes | OTP's SMS channel: `POST /v1/cpaas/otp` with `"channel": "sms"` | `403 product_not_enabled` |
 | Custom SMS | `POST /v1/cpaas/sms/custom` with `message`, and `GET /v1/cpaas/sms/custom/{id}` | `403 relay_sms_custom_disabled` |
 | SMS on your DLT template | `POST /v1/cpaas/sms/custom` with `templateId`, and `GET /v1/cpaas/sms/custom/{id}` | `403 relay_sms_template_disabled` |
 
-The SMS codes switch is on the project's **OTP** tab, and it also decides whether OTP may send
-codes by SMS. The custom SMS and **SMS on your DLT template** switches are on the project's
+OTP has no switch of its own: it sends a code on every channel that is on for the project, and
+[`GET /v1/cpaas/otp/channels`](/api-reference/cpaas/otp/channels) says which ones can send now.
+The SMS codes switch is on the project's **OTP** tab. The custom SMS and **SMS on your DLT template** switches are on the project's
 **SMS** tab. All three are unrelated: a project can send codes, its own text, messages on its own
 DLT templates, any mix or none. `GET /v1/cpaas/sms/custom/{id}` answers while either SMS tab
 switch is on. Custom SMS also needs the account's identity check verified; SMS on your DLT
@@ -111,15 +112,14 @@ survives, and nothing reads it yet: no endpoint is gated on it.
 ## One-time code length
 
 Every one-time code has **6 digits** unless the project chooses otherwise. A project can choose
-any length from **4 to 10**, and that one setting covers every product that sends codes:
-[SMS](/cpaas/sms/index), [WhatsApp](/cpaas/whatsapp/index) and OTP, on every channel OTP sends
-on (SMS, WhatsApp, a voice call or email).
+any length from **4 to 10**, and that one setting covers every code [OTP](/cpaas/otp/index)
+sends, on every channel: SMS, WhatsApp, a voice call or email.
 
 The first one that is set wins:
 
 | Where | Applies to | How |
 |---|---|---|
-| The request | One code | `codeLength` on `POST /v1/cpaas/sms/otp`, `POST /v1/cpaas/whatsapp/otp` or `POST /v1/cpaas/otp` |
+| The request | One code | `codeLength` on `POST /v1/cpaas/otp` |
 | The project | Every code from that project | The project's **OTP** tab, under **CPaaS**, or `otpCodeLength` on the project |
 | The platform | Everything else | 6 digits, reported on the project as `otpCodeLengthDefault` |
 
@@ -145,15 +145,14 @@ What the length changes:
 - **Every send response carries `codeLength`**, the number of digits in that code. A code keeps
   the length it was sent with, whatever the setting says later.
 - **Asking again inside the one-minute resend window reuses the live code only if it has the
-  length asked for.** Otherwise a new code of that length is sent and charged, and it replaces
-  the live one. On OTP this covers a start too: `POST /v1/cpaas/otp` for the same recipient, by
-  the same channel and at the same length, within a minute of the live code's last delivery,
-  returns the same verification, with the same `id` and `reused: true`, and sends and charges
-  nothing. A different channel or length starts a new verification. A normal start answers
-  `reused: false`.
-- **A guess with the wrong number of digits cannot be the code**, so it uses no attempt. SMS and
-  WhatsApp answer `reason: "wrong_length"`; OTP's check answers `400 wrong_code` with "That is
-  not a 6-digit code.", naming the code's own length.
+  length asked for.** `POST /v1/cpaas/otp` for the same recipient, by the same channel and at the
+  same length, within a minute of the live code's last delivery, returns the same verification,
+  with the same `id` and `reused: true`, and sends and charges nothing. A different channel or
+  length starts a new verification, which is sent and charged and replaces the live one. A normal
+  start answers `reused: false`.
+- **A guess with the wrong number of digits cannot be the code**, so it uses no attempt. The
+  check answers `400 wrong_code` with "That is not a 6-digit code.", naming the code's own
+  length.
 - **A resend keeps the code it has.** `POST /v1/cpaas/otp/{id}/send` does not take `codeLength`.
 - **Every length costs the same.**
 - **Previews follow it.** The message previews on the project's SMS and OTP tabs show the code at
@@ -172,7 +171,7 @@ On the project's OTP tab, **Codes per phone number** sets how many SMS codes one
 sent in a minute, from 1 to 10. Empty means 2. It applies once the account's identity check is
 verified, and is then the only limit per number: there is no hourly or daily one. Without a
 verified check, a number gets at most 3 codes an hour and 10 a day, whatever is set here. Over
-the limit answers `429 recipient_rate_limited`.
+the limit answers `429 rate_limited`, with a `Retry-After` header.
 
 The dashboard API takes it as `otpPerRecipientPerMinute` on `PATCH /api/v1/projects/{id}`: 1 to
 10 sets it, 0 clears it back to the default.
@@ -185,8 +184,8 @@ template in India, or on the text sent abroad. The refusal is `400 code_too_long
 before anything is charged, and its `error` names the longest length that fits. Lengths of 4 to 6
 always fit.
 
-It applies wherever a code goes out by SMS: `POST /v1/cpaas/sms/otp`, OTP on SMS (the start, and
-`POST /v1/cpaas/otp/{id}/send` when it sends by SMS), the dashboard's Try it and
+It applies wherever a code goes out by SMS: the start of a code by SMS,
+`POST /v1/cpaas/otp/{id}/send` when it sends by SMS, the dashboard's Try it and
 `tristack otp test send`. Setting the project's `otpCodeLength` to a length its template cannot
 fit is refused the same way. WhatsApp, voice and email codes are not affected.
 
@@ -341,17 +340,16 @@ project can do, and the scope decides which part of that this key may reach.
 | `relay-voice:send` | Place calls, which spends the wallet |
 | `relay-voice:read` | Read voices and job status |
 | `relay-voice:numbers` | Rent, list and release numbers |
-| `relay-whatsapp:send` | Send a code, which spends the wallet |
-| `relay-whatsapp:verify` | Verify a code |
-| `relay-sms:send` | Send a code by SMS, which spends the wallet |
-| `relay-sms:verify` | Verify a code |
-| `relay-sms:read` | Read what became of a code's message, including delivery, and the list of countries with their prices |
+| `verify:send` | Send a one-time code on any channel, and send it again, which spends the wallet |
+| `verify:check` | Check a one-time code |
+| `verify:read` | Read which channels the project can send codes on, and the SMS prices abroad |
 | `relay-sms:custom` | Send SMS that is not a code, as your own text or on your own DLT template, which spends the wallet, and read its status |
+| `relay-whatsapp:send`, `relay-whatsapp:verify`, `relay-sms:send`, `relay-sms:verify`, `relay-sms:read` | Kept for existing SMS and WhatsApp code integrations. A new integration needs only the three `verify:` scopes |
 | `wallet:read` | Read the balance |
 | `wallet:topup` | Open top-up windows |
 
-Send and verify are separate for WhatsApp on purpose. A front end that checks codes needs one
-and not the other, and the one that spends money is the one worth withholding.
+Sending and checking codes are separate scopes on purpose. A front end that checks codes needs
+`verify:check` and not `verify:send`, and the one that spends money is the one worth withholding.
 
 ```bash A key that can only read the model catalog
 curl -X POST https://api.tristack.tech/api/v1/projects/$PROJECT_ID/keys \
@@ -408,7 +406,7 @@ Each request records:
 - the API key that made it, by name;
 - the client's IP address and user agent;
 - on a refusal, the `code` and the `error` sentence it was answered with;
-- the id of what it made or read, such as `sms_…` or `ver_…`, when it has one.
+- the id of what it made or read, such as `ver_…` or `smsc_…`, when it has one.
 
 **Request and response bodies are never stored**, so the log says what was called and how it
 ended, never what was sent. Each request is kept for 30 days.

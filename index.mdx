@@ -26,15 +26,15 @@ delivers messages to people. You can use one without ever touching the other.
 ## Tristack CPaaS is a set of channels, not a single endpoint
 
 Each CPaaS channel has its own endpoint, request shape and price. They share a key, a wallet
-and a project, and nothing else. The older `/v1/relay/...` paths, from the product's earlier
-name, still work unchanged: see [Tristack CPaaS](/cpaas/index).
+and a project, and nothing else.
 
 | Channel | Status | Endpoint | Billed |
 | --- | --- | --- | --- |
+| [OTP](/cpaas/otp/index) | Available | `POST /v1/cpaas/otp` | Per code sent, by channel |
 | [Voice](/cpaas/voice/quickstart) | Available | `POST /v1/cpaas/voice` | Per character of speech |
 | [Email](/cpaas/email/quickstart) | Available | `POST /v1/cpaas/email` | Per recipient |
-| [WhatsApp](/cpaas/whatsapp/index) | Available | `POST /v1/cpaas/whatsapp/otp` | Per code sent |
-| [SMS codes](/cpaas/sms/index) | Available | `POST /v1/cpaas/sms/otp` | Per code sent |
+| [WhatsApp codes](/cpaas/whatsapp/index) | Available | `POST /v1/cpaas/otp` with `"channel": "whatsapp"` | Per code sent |
+| [SMS codes](/cpaas/sms/index) | Available | `POST /v1/cpaas/otp` with `"channel": "sms"` | Per code sent |
 | [SMS on your DLT template](/cpaas/sms/dlt-template) | Available | `POST /v1/cpaas/sms/custom` | Per SMS part per recipient |
 
 ## They are separate platforms, not halves of one

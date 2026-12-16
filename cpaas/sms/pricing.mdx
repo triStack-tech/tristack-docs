@@ -31,7 +31,7 @@ segment, so a code under Tristack's header is always 25 paise.
 
 A message on **your own DLT template** is charged **25 paise per SMS segment**, so a template
 long enough to need two segments costs 50 paise, and one that needs three costs 75 paise. This holds
-on every code address, `POST /v1/cpaas/otp` and its resend included, with your custom price first.
+on the start and on a send again alike, with your custom price first.
 
 A code that confirms one of the account's **SMS test numbers** is charged at the same rate,
 25 paise.
@@ -45,7 +45,7 @@ Sending abroad needs the project's **International SMS** switch on; see
 No country costs less than Rs 1.69 a message.
 
 **Prices abroad can change from day to day.** The dashboard and
-[`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries) always show the current
+[`GET /v1/cpaas/otp/sms-countries`](/api-reference/cpaas/otp/sms-countries) always show the current
 price. The price is fixed when you send, and `costPaise` on the response is what that message
 cost.
 
@@ -55,7 +55,7 @@ cost.
 </Card>
 
 The live list at today's rate is in the dashboard, on the project's **OTP** tab under
-**CPaaS**, and at [`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries). Read
+**CPaaS**, and at [`GET /v1/cpaas/otp/sms-countries`](/api-reference/cpaas/otp/sms-countries). Read
 the endpoint rather than hardcoding a price.
 
 ## What is not charged
@@ -75,16 +75,16 @@ the endpoint rather than hardcoding a price.
 ## What is charged even when it does not arrive
 
 A message that is accepted and then dropped by the operator **is** charged. Delivery is
-reported honestly rather than quietly refunded: `GET /v1/cpaas/sms/otp/{id}` shows
-`delivery.status` as `failed` or `blocked`, and the usage view reports the cost of those
+reported honestly rather than quietly refunded: the dashboard's **Usage** page shows its
+delivery as failed, with the operator's reason, and the usage view reports the cost of those
 messages separately so it is visible rather than buried.
 
 The commonest cause on your own header is a template mismatch, which is why Tristack checks the
 rendered message against your registered text before spending anything. See
 [Using your own header](/cpaas/sms/dlt-setup).
 
-Abroad there are no delivery reports yet, so `delivery.status` reads `unknown` for every
-message there. A message abroad is charged once it is accepted, as in India.
+Abroad there are no delivery reports yet: a code abroad shows as delivered once the person
+types it in. A message abroad is charged once it is accepted, as in India.
 
 ## Unlike WhatsApp, there is no second bill
 
@@ -99,13 +99,13 @@ itself. That is between you and them and does not reach your Tristack wallet.
 
 ## Seeing what you spent
 
-Per-message lines appear in **Usage**, with the sender header as the item, so traffic on your
-own header and traffic on Tristack's are told apart. Messages on your DLT template are a product
-of their own there, **SMS on your template** (`relay_sms_template`), apart from codes and from
-custom SMS. A message abroad has no header, so its
-item names the country instead, as in `Abroad (DE)`. The Indian rate is also published at
-`GET /api/v1/usage/rates`, and the prices abroad at `GET /v1/cpaas/sms/countries`, so nothing
-has to hardcode them.
+Every code appears in **Usage** under OTP, with its channel as the item, and in the wallet
+ledger as "Verification code by Sms", with the country for a number abroad ("Verification code
+by Sms to DE"). Messages on your DLT template are a product of their own there, **SMS on your
+template** (`relay_sms_template`), with the sender header as the item, apart from codes and from
+custom SMS, whose item is `India` or the country abroad, as in `Abroad (DE)`. The Indian rate is
+also published at `GET /api/v1/usage/rates`, and the prices abroad at
+`GET /v1/cpaas/otp/sms-countries`, so nothing has to hardcode them.
 
 ## SMS on your DLT template
 
@@ -138,7 +138,7 @@ charged for twenty parts.
 | Where | Price per SMS part, per recipient |
 | --- | --- |
 | India | **Rs 10.17** (1017 paise) |
-| Abroad | The country's price per message, on [SMS prices by country](/cpaas/sms/countries) and as `pricePaise` in [`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries). It can change from day to day |
+| Abroad | The country's price per message, on [SMS prices by country](/cpaas/sms/countries) and as `pricePaise` in [`GET /v1/cpaas/otp/sms-countries`](/api-reference/cpaas/otp/sms-countries). It can change from day to day |
 
 One part holds 160 characters of the standard SMS alphabet, or 153 each when the text needs
 more; one character outside it, such as a Hindi letter or an emoji, makes it 70, or 67 each. A

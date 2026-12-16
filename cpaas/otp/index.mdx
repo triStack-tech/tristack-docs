@@ -1,6 +1,6 @@
 ---
 title: "OTP"
-description: "The one home for one-time codes, by SMS, WhatsApp, voice call and email. Which call sends which code, and where the SMS code setup is in the dashboard."
+description: "One API for one-time codes, by SMS, WhatsApp, voice call and email: send a code, check what the person typed, and send it again on another channel."
 icon: "shield-halved"
 ---
 
@@ -9,27 +9,108 @@ person: **by SMS, by WhatsApp, by a voice call or by email**. Tristack makes the
 it and checks what the person types. You never see the code and never store it.
 
 <Note>
-  **For a new integration, use `POST /v1/cpaas/otp` for every channel.** The older code addresses,
-  `POST /v1/cpaas/sms/otp` and `POST /v1/cpaas/whatsapp/otp` with their verify and status calls,
-  keep working for good, exactly as they do today: the same requests, responses, scopes, keys and
-  error codes, at the same price per channel. There is nothing to change in an integration that
-  uses them. See [The older addresses](#the-older-addresses-supported-for-good).
-
-  SMS itself is now for your own messages, on your own DLT template or as custom text. See
+  SMS itself is for your own messages, on your own DLT template or as custom text. See
   [SMS on your DLT template](/cpaas/sms/dlt-template) and [Custom SMS](/cpaas/sms/custom).
 </Note>
 
-## Which call sends which code
+## Send a code and check it
 
-| You want | Call |
-| --- | --- |
-| A code on the channel you choose: SMS, WhatsApp, a voice call or email | `POST /v1/cpaas/otp` with `channel`, then `POST /v1/cpaas/otp/{id}/check` with what the person typed |
-| The same code again, on the same channel or another | `POST /v1/cpaas/otp/{id}/send` |
-| Which channels this project can send on now | `GET /v1/cpaas/otp/channels` |
+Send a code on the channel you choose. The key needs the `verify:send` scope:
 
-Every one of them follows the project's
+```bash
+curl https://api.tristack.tech/v1/cpaas/otp \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "channel": "sms", "phone": "+91 xxxxxxxxxx" }'
+```
+
+```json 200 OK
+{
+  "id": "ver_6e1f0a9c3b72d4e58a0c91f2",
+  "channel": "sms",
+  "expiresAt": "2026-12-16T09:10:18.4821930Z",
+  "costPaise": 25,
+  "reused": false,
+  "codeLength": 6
+}
+```
+
+Keep the `id`. When the person types the code, check it. This needs `verify:check`, and is free:
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/otp/ver_6e1f0a9c3b72d4e58a0c91f2/check \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "code": "483920" }'
+```
+
+```json 200 OK
+{ "verified": true, "remainingAttempts": 4 }
+```
+
+A wrong code answers `400 wrong_code` with the attempts left, and a code that can no longer be
+used (expired, five wrong guesses, already verified) answers `409`. See
+[Check a code](/api-reference/cpaas/otp/check).
+
+If the code does not arrive, send the same code again, on the same channel or another one:
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/otp/ver_6e1f0a9c3b72d4e58a0c91f2/send \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "channel": "whatsapp", "phone": "+91 xxxxxxxxxx" }'
+```
+
+<Tip>
+  Send both `phone` and `email` on the start when you have both. A send again goes only to a
+  recipient the verification already holds, so a fallback from email to SMS needs the phone number
+  from the start.
+</Tip>
+
+## The calls
+
+| You want | Call | Scope |
+| --- | --- | --- |
+| A code on the channel you choose | [`POST /v1/cpaas/otp`](/api-reference/cpaas/otp/start) with `channel` | `verify:send` |
+| To check what the person typed | [`POST /v1/cpaas/otp/{id}/check`](/api-reference/cpaas/otp/check) | `verify:check` |
+| The same code again, on the same channel or another | [`POST /v1/cpaas/otp/{id}/send`](/api-reference/cpaas/otp/send) | `verify:send` |
+| Which channels this project can send on now | [`GET /v1/cpaas/otp/channels`](/api-reference/cpaas/otp/channels) | `verify:read` |
+| SMS prices abroad, and whether International SMS is on | [`GET /v1/cpaas/otp/sms-countries`](/api-reference/cpaas/otp/sms-countries) | `verify:read` |
+
+A key created without scopes may do all of them. Every code follows the project's
 [one-time code length](/platform/projects-and-keys#one-time-code-length), 6 digits unless you
-choose 4 to 10, and every code by SMS goes out under the same setup, whichever call sent it.
+choose 4 to 10, and a start may ask for another length with `codeLength`.
+
+## How a code lives
+
+- **Ten minutes.** A code expires ten minutes after the start (`expiresAt`). Sending it again
+  does not make it last longer.
+- **Five guesses.** The fifth wrong guess ends the code. A guess with the wrong number of digits
+  cannot be the code and uses no guess.
+- **Used once.** A right code is used up on the spot, and cannot be checked again.
+- **One live code per person.** A new code to the same phone number or address replaces the
+  earlier one, which then answers `409 already_finished`.
+- **Four deliveries.** One verification can be sent at most four times, on any channels, and at
+  most once by a voice call.
+- **No double sends.** The same start repeated within a minute, while its code is on its way,
+  returns the same verification with `reused: true`, and nothing is sent or charged.
+
+## Which channels a project can use
+
+Each channel has its own switch on the project, and its own setup. A channel that is off or not
+set up answers `403` on a start, with a code that says which. Ask
+[`GET /v1/cpaas/otp/channels`](/api-reference/cpaas/otp/channels) to see every channel's state
+at once.
+
+| Channel | Switch | What it needs |
+| --- | --- | --- |
+| SMS | **SMS**, on the project's **OTP** tab | Nothing in India: codes go under Tristack's DLT header once your app name is approved. See [SMS codes](/cpaas/sms/index) |
+| WhatsApp | **WhatsApp**, on the project's **WhatsApp** tab | Your own WhatsApp Business number, connected on that tab. See [WhatsApp](/cpaas/whatsapp/index) |
+| Voice call | **Voice**, on the project's **Voice** tab | Nothing: the call reads the code aloud, to Indian mobiles |
+| Email | **Email**, on the project's **Email** tab | A verified sending domain. See [Domains](/cpaas/email/domains) |
+
+A switch takes effect on the next request, with no new key. See
+[Product switches](/platform/projects-and-keys#product-switches).
 
 ## What a code costs
 
@@ -48,63 +129,47 @@ Prices are without GST. 18% GST is added when you top up your wallet.
 
 Sending the same code again with `POST /v1/cpaas/otp/{id}/send` is a new delivery, and is
 charged on the channel it uses. A code by SMS on your own DLT template that needs 2 or more SMS
-parts is charged per part, on every address (`POST /v1/cpaas/otp`, its resend, and the older
-`POST /v1/cpaas/sms/otp`): the price of one part, your custom price first, times the parts.
-`costPaise` and the wallet line say the whole figure. Tristack's own templates fit one part. See
-[SMS pricing](/cpaas/sms/pricing).
+parts is charged per part, on the start and on a send again alike: the price of one part, your
+custom price first, times the parts. `costPaise` and the wallet line say the whole figure.
+Tristack's own templates fit one part. See [SMS pricing](/cpaas/sms/pricing). Checking a code is
+free.
 
 <Tip>
   **Sending large volumes of SMS?** Write to us from the support chat in your Tristack dashboard
   or at hello@tristack.tech for a bulk quotation.
 </Tip>
 
-## The older addresses, supported for good
+The SMS checks (the identity check's daily allowance, the send rate, the app name and your own
+sender) run before the wallet check. A request that fails one of them and also finds the wallet
+empty gets that refusal, not `402 insufficient_balance`.
 
-These keep working for good, exactly as today, at the same price per channel. Nothing redirects.
-Moving to `POST /v1/cpaas/otp` is optional; when you do, the key needs the `verify:*` scopes, and the
-project's switches, template, sender header and limits stay the same.
+## Did the code arrive?
 
-| Older call | OTP call |
-| --- | --- |
-| `POST /v1/cpaas/sms/otp` `{ to }` | `POST /v1/cpaas/otp` `{ phone: to, channel: "sms" }` |
-| `POST /v1/cpaas/whatsapp/otp` `{ to }` | `POST /v1/cpaas/otp` `{ phone: to, channel: "whatsapp" }` |
-| `POST .../otp/verify` `{ id, code }` | `POST /v1/cpaas/otp/{id}/check` `{ code }` |
-| `GET /v1/cpaas/sms/otp/{id}` | No status call; the project's **API logs** tab shows each code and when it reached the phone |
-
-`/v1/relay/otp` and `/v1/verify` are older names for `/v1/cpaas/otp`, and every `/v1/relay/sms` and
-`/v1/relay/whatsapp` spelling of the older addresses answers the same.
-
-Underneath, every address is the same OTP service: a code sent on an older address is sent, limited
-and charged by OTP, and answers in that address's own words. Codes and ids from before keep working:
-an older `sms_` or `otp_` id is still found and checked.
-
-On `POST /v1/cpaas/otp`, the SMS checks (the identity check's daily allowance, the send rate, the app
-name and your own sender) run before the wallet check. A request that fails one of them and also
-finds the wallet empty gets that refusal, not `402 insufficient_balance`, as the older SMS address
-always did. No refusal's text changed.
+There is no status call. The person typing the right code is the proof that it arrived, and the
+check marks the delivery as delivered. For a code by SMS to an Indian number, the project's
+**API logs** tab and the **Usage** page show when the operator says it reached the phone, and
+each delivery's state. See [API logs](/platform/projects-and-keys#api-logs).
 
 ## Usage, keys and the dashboard
 
-- **Usage** shows one product, OTP, with the channel (SMS, WhatsApp, voice call, email) on every row
-  and the address only as a detail. `GET /api/v1/usage` and `GET /api/v1/usage/events` take
-  `product=otp` for every code, or `otp.sms`, `otp.whatsapp`, `otp.voice` or `otp.email` for one
-  channel on every address. The rows keep their ids (`relay_sms`, `relay_whatsapp`, `verify`), so a
-  client that reads them needs no change.
-- **API keys**: the key picker has one OTP group. The scopes are the same: `verify:*` for
-  `POST /v1/cpaas/otp`, `relay-sms:*` and `relay-whatsapp:*` for the older addresses.
-- **Limits**: for an account whose identity check is verified, SMS codes no longer count against
-  the hourly and daily project limits of OTP's WhatsApp, voice and email channels, so a burst of SMS
+- **Usage** shows one product, OTP, with the channel (SMS, WhatsApp, voice call, email) on every
+  row. `GET /api/v1/usage` and `GET /api/v1/usage/events` take `product=otp` for every code, or
+  `otp.sms`, `otp.whatsapp`, `otp.voice` or `otp.email` for one channel.
+- **API keys**: the key picker has one OTP group, with `verify:send`, `verify:check` and
+  `verify:read`.
+- **Limits**: for an account whose identity check is verified, SMS codes do not count against
+  the hourly and daily project limits of the WhatsApp, voice and email channels, so a burst of SMS
   codes never blocks a fallback to another channel.
 
 ## The SMS code setup is on the OTP tab
 
 Everything that decides how a code by SMS goes out is on the project's **OTP** tab, under
-**CPaaS**, in the dashboard. It used to be on the SMS tab, which is now for
+**CPaaS**, in the dashboard. The **SMS** tab is for
 [SMS on your DLT template](/cpaas/sms/dlt-template) and [custom SMS](/cpaas/sms/custom).
 
 | On the OTP tab | What it decides |
 | --- | --- |
-| **SMS** | OTP's SMS channel, beside WhatsApp, voice call and email: the switch for codes by SMS, on `POST /v1/cpaas/otp` and the older `POST /v1/cpaas/sms/otp`. While it is off, `POST /v1/cpaas/sms/otp` answers `403 relay_sms_disabled` |
+| **SMS** | OTP's SMS channel, beside WhatsApp, voice call and email: the switch for codes by SMS. While it is off, a code by SMS answers `403 product_not_enabled` |
 | **SMS template** | Which of Tristack's approved templates an Indian code arrives in. [Templates](/cpaas/sms/index#in-india-you-do-not-need-a-dlt-registration) |
 | **App name** | The name of your business every code carries, reviewed by Tristack. [Setting your app name](/cpaas/sms/index#setting-your-app-name) |
 | **Verified domains** | Your website's domain, which approves a matching app name at once. [Instant approval](/cpaas/sms/index#instant-approval-through-your-domain) |
@@ -115,19 +180,17 @@ Everything that decides how a code by SMS goes out is on the project's **OTP** t
 | **Codes per phone number** | How many SMS codes one number may get in a minute, 1 to 10, once your identity check is verified. [Limits](/cpaas/sms/index#limits) |
 | **Try it** | One real code to your own phone, typed back on the same screen. Charged like any send |
 
-Only the dashboard moved. The project's fields and the error codes are the same as before.
-
 ## Where to go next
 
 <CardGroup cols={2}>
+  <Card title="Send a code" icon="code" href="/api-reference/cpaas/otp/start">
+    The full reference: every field, every answer and every refusal.
+  </Card>
   <Card title="SMS codes" icon="message-sms" href="/cpaas/sms/index">
-    One-time codes by SMS, in India under Tristack's header or your own, and abroad.
+    Codes by SMS, in India under Tristack's header or your own, and abroad.
   </Card>
   <Card title="WhatsApp" icon="whatsapp" href="/cpaas/whatsapp/index">
-    One-time codes over WhatsApp, from your own WhatsApp Business number.
-  </Card>
-  <Card title="Custom SMS" icon="pen-to-square" href="/cpaas/sms/custom">
-    Your own text by SMS, to up to 100 numbers in one request.
+    Codes over WhatsApp, from your own WhatsApp Business number.
   </Card>
   <Card title="Projects and keys" icon="key" href="/platform/projects-and-keys">
     The switches, the code length and the scopes each call needs.

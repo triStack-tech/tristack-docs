@@ -8,16 +8,11 @@ settles against the same wallet, and is switched on per project, but each one ha
 endpoint, its own request shape and its own price.
 
 <Note>
-  **Already calling `/v1/relay/...`? Nothing needs to change.** The product was called
-  Tristack Relay until 21 October 2026. Its API now answers at `/v1/cpaas/...`, and the
-  dashboard API at `/api/v1/cpaas/...`, as these pages show. The older `/v1/relay/...` and
-  `/api/v1/relay/...` paths still work, exactly as before, and will keep working. Either
-  prefix behaves identically, and a `Location` header in a response uses the prefix you
-  called.
-
-  Request fields, scopes, usage product ids and error codes still say `relay`
-  (`relayVoiceEnabled`, `relay-voice:send`, `relay_voice`, `relay_voice_disabled`) on both
-  prefixes, and they are not changing.
+  The product was called Tristack Relay until 21 October 2026. Its API answers at
+  `/v1/cpaas/...`, and the dashboard API at `/api/v1/cpaas/...`, as these pages show. Some
+  request fields, scopes, usage product ids and error codes still say `relay`
+  (`relayVoiceEnabled`, `relay-voice:send`, `relay_voice`, `relay_voice_disabled`), and they are
+  not changing.
 </Note>
 
 ## The channels
@@ -43,7 +38,7 @@ endpoint, its own request shape and its own price.
     **Available.** Any message your own approved DLT template allows, to Indian numbers, or
     your own text, to up to 100 numbers in one request, billed per SMS part per recipient.
     One-time codes by SMS, under Tristack's registered header or your own
-    DLT registration, now live under OTP on the same endpoint as before. Switch SMS on in the
+    DLT registration, are sent by OTP. Switch SMS on in the
     project's SMS tab; your own text without a template needs your identity check (KYC) verified.
   </Card>
 </CardGroup>
@@ -58,7 +53,7 @@ no per-channel or per-project balance to top up separately.
 
 **One switch each.** Every channel is enabled per project, independently. Turning Email on does
 nothing to Voice, and a key on a project with the channel off is refused with that channel's
-own `..._disabled` code.
+own `..._disabled` code (on OTP, `product_not_enabled`).
 
 ## What they do not share
 
@@ -76,8 +71,8 @@ have one bill: ours.
 
 **Request shapes differ.** They all use `camelCase` on the wire, unlike Manifold's
 `snake_case`, but the fields themselves have nothing in common: Voice takes phone numbers and a
-voice alias, Email takes addresses and a verified sending domain, WhatsApp and SMS codes take
-one number and return an id to verify against, and an SMS takes up to 100 numbers and either
+voice alias, Email takes addresses and a verified sending domain, OTP takes a channel and one
+number or address and returns an id to check the code against, and an SMS takes up to 100 numbers and either
 your own text or a DLT template id with the values for its blanks.
 
 ## Tristack CPaaS and Manifold AI

@@ -214,7 +214,7 @@ tristack account profile
 verified, and `--sms-template` SMS on your DLT template), `--require-scoped-keys on|off`,
 `--wallet-topup on|off`, `--topup-origins a,b` (replaces the list; `""` clears it),
 `--voice-speed 0.7-1.2` (0 restores the default), `--otp-code-length 4-10|default` (the digits
-in every SMS, WhatsApp and OTP code; `default` goes back to the platform's, 6, and a length the
+in every one-time code, on every channel; `default` goes back to the platform's, 6, and a length the
 project's SMS template cannot fit is refused with `code_too_long_for_template`) and
 `--notify-email <address>` (`""` sends reports to the account owner). There is no delete:
 archive a project instead.
@@ -242,9 +242,10 @@ tristack projects update "My app" --sms on --otp on
 Leave out `--scopes` for a key with full access. The scopes are `manifold:read`,
 `manifold:invoke`, `manifold:embed`, `manifold:image`, `relay-email:send`, `relay-email:templates`,
 `relay-email:domains`, `relay-email:suppression`, `relay-voice:send`, `relay-voice:read`,
-`relay-voice:numbers`, `relay-whatsapp:send`, `relay-whatsapp:verify`, `relay-sms:send`,
-`relay-sms:verify`, `relay-sms:read`, `relay-sms:custom`, `verify:send`, `verify:check`, `verify:read`,
-`wallet:read` and `wallet:topup`. `--mode` defaults to `live`. The new key is the `token`
+`relay-voice:numbers`, `verify:send`, `verify:check`, `verify:read`, `relay-sms:custom`,
+`wallet:read` and `wallet:topup`, and `relay-whatsapp:send`, `relay-whatsapp:verify`,
+`relay-sms:send`, `relay-sms:verify` and `relay-sms:read`, kept for existing SMS and WhatsApp code
+integrations. `--mode` defaults to `live`. The new key is the `token`
 field of the output; `tristack keys create --help` shows a one-liner that writes it straight
 into `.env`.
 
@@ -435,7 +436,7 @@ day, and the answer writes it as the start of that day). `usage events` and `log
 and `--search`. An unknown `--product`, `--status` or `--window` is refused (exit code `2`,
 `invalid_value`) rather than quietly read as a default.
 
-SMS, WhatsApp and OTP rows in `usage events` and `logs` carry `to`, where the code went, masked
+One-time code rows in `usage events` and `logs` carry `to`, where the code went, masked
 (`+91 98•••••321`), or `null` for a code sent before 23 Nov 2026. `--recipient` finds the codes
 sent to one phone number or email address. Only a hash of it is stored, so give the whole number
 with its country code, or the whole address. See

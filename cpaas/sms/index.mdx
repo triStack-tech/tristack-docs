@@ -1,57 +1,36 @@
 ---
 title: "SMS codes"
-description: "One-time codes by SMS to mobiles in India and in other countries, on one endpoint, now part of OTP. No DLT registration of your own required: in India Tristack sends under its own registered header unless you bring yours."
+description: "One-time codes by SMS to mobiles in India and in other countries, sent through OTP. No DLT registration of your own required: in India Tristack sends under its own registered header unless you bring yours."
 icon: "message-sms"
 ---
 
-SMS codes are one-time codes by SMS, to mobiles in India and in other countries. Two calls.
-`POST /v1/cpaas/sms/otp` sends a code, and `POST /v1/cpaas/sms/otp/verify` checks what the
-person typed. You write no expiry, no attempt cap, no resend throttle and no storage.
+SMS codes are one-time codes by SMS, to mobiles in India and in other countries, sent by
+[OTP](/cpaas/otp/index) with `"channel": "sms"`. Two calls. `POST /v1/cpaas/otp` sends a code,
+and `POST /v1/cpaas/otp/{id}/check` checks what the person typed. You write no expiry, no
+attempt cap, no resend throttle and no storage.
 
 <Note>
-  **For a new integration, use [`POST /v1/cpaas/otp`](/cpaas/otp/index) with `channel: "sms"`.**
-  This page's address keeps working for good, at the same price.
+  In the dashboard, the code setup (the SMS switch, the SMS template, the app name, test numbers,
+  International SMS and your own sender) is on the project's **OTP** tab, under **CPaaS**. Until
+  the SMS switch is on, a code by SMS answers `403 product_not_enabled` and nothing is charged.
 
-  **One-time codes now live under [OTP](/cpaas/otp/index), and nothing changes in your
-  integration.** `POST /v1/cpaas/sms/otp`, its verify call and its status call keep working
-  exactly as before, with the same fields, scopes, prices and error codes, and so does
-  everything on this page. The OTP API sends codes by SMS under the same setup.
-
-  In the dashboard, the code setup (the SMS template, the app name, test numbers, International
-  SMS and your own sender) is on the project's **OTP** tab, under **CPaaS**. The **SMS** tab is
-  now for your own messages, on your own DLT template or as custom text: see
+  The **SMS** tab is for your own messages, on your own DLT template or as custom text: see
   [SMS on your DLT template](/cpaas/sms/dlt-template) and [Custom SMS](/cpaas/sms/custom).
-</Note>
-
-The API still says `relay` in its fields, scopes and error codes, from the channel's earlier
-name. Those are unchanged, and so are the older paths under `/v1/relay/sms`, which work
-exactly like `/v1/cpaas/sms`. See [Tristack CPaaS](/cpaas/index).
-
-<Note>
-  Switch SMS codes on in the project's **OTP** tab. Until they are on, a send is refused and
-  nothing is charged.
 </Note>
 
 ## Sending to other countries
 
 If you already send codes to Indian numbers, three things to know:
 
-1. **Your integration does not change.** The same `POST /v1/cpaas/sms/otp`, the same
-   `{ "to": "..." }` body, the same verify and status calls. Write the number in international
-   format, with its country code, and the country code decides where the message goes.
-   Indian numbers are sent exactly as before.
+1. **Your integration does not change.** The same `POST /v1/cpaas/otp` with
+   `"channel": "sms"`, and the same check call. Write the number in international format, with
+   its country code, and the country code decides where the message goes. Indian numbers are
+   sent exactly as before.
 2. **Turn on International SMS for the project.** It is one switch in the dashboard, on the
    project's **OTP** tab under **CPaaS**, and it is off until you turn it on. Indian numbers
    do not need it.
 3. **Each country has its own price.** India stays at 25 paise. Every other country has its own
    price per message: see [SMS prices by country](/cpaas/sms/countries).
-
-<Warning>
-  **Tristack is not sending SMS outside India yet.** The route abroad is waiting for approval
-  from the provider that carries it. Until it opens, every number outside India answers
-  `503 international_sms_unavailable`, even with the switch on, and nothing is charged. You
-  can turn the switch on now. Indian numbers are not affected.
-</Warning>
 
 What changes for a number abroad, and why, is under
 [Numbers in India and abroad](#numbers-in-india-and-abroad).
@@ -107,7 +86,7 @@ business it claims to be before any code carries it to the public.
    account's test numbers: up to three Indian mobiles, added on the same tab and confirmed
    with a code we send them. Each of those codes is charged at the SMS code rate, 25 paise.
    Those codes already carry the name waiting for review. Any other number
-   answers `403 app_name_pending`.
+   answers `502 app_name_pending`, and nothing is charged.
 3. **Once approved, it goes to everyone.** Every code from the project carries the name from
    then on. A rejected name shows its reason on the tab; enter a different one to try again.
 
@@ -123,7 +102,7 @@ An approved name is fixed. A different name is a new request, and the approved o
 going out until the new one is approved, so a rename never stops your codes.
 
 A project with no approved name and none waiting for review answers
-`400 app_name_required`. Nothing is charged for either refusal. App names already in use
+`502 app_name_required`. Nothing is charged for either refusal. App names already in use
 before review began were kept as approved. Indian codes sent under your own DLT header do
 not use the app name; codes abroad always do.
 
@@ -178,7 +157,7 @@ optional: it defaults to your domain.
 
 Tristack still sees every name approved this way and can revoke it. Removing a domain later
 does not undo a name it approved. Nothing changes in the API: once the name is approved,
-sends simply stop answering `403 app_name_pending`.
+sends simply stop answering `app_name_pending`.
 
 ### Identity check (KYC)
 
@@ -202,8 +181,8 @@ through a short identity check.
   daily limit then applies again. The [privacy policy](https://tristack.tech/privacy) says how
   long the rest is kept.
 
-Over the limit, a send answers `429 kyc_daily_limit` with a `Retry-After` header saying when the
-next code can go. Nothing is charged.
+Over the limit, a code by SMS answers `502 kyc_daily_limit`, and nothing is charged. A code on
+another channel (WhatsApp, a voice call or email) is not limited by this.
 
 [Custom SMS](/cpaas/sms/custom) needs the same check verified before its first send, with no
 30 days of grace: until then it answers `403 kyc_required`.
@@ -214,55 +193,58 @@ recipients a day.
 ## Sending a code
 
 ```bash
-curl https://api.tristack.tech/v1/cpaas/sms/otp \
+curl https://api.tristack.tech/v1/cpaas/otp \
   -H "Authorization: Bearer $TRISTACK_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "to": "+91 xxxxxxxxxx" }'
+  -d '{ "channel": "sms", "phone": "+91 xxxxxxxxxx" }'
 ```
 
 ```json 200 OK
 {
-  "id": "sms_9f3c21a0b5e74d82c1a7f0de",
-  "expiresAt": "2026-12-15T09:10:18Z",
+  "id": "ver_6e1f0a9c3b72d4e58a0c91f2",
+  "channel": "sms",
+  "expiresAt": "2026-12-16T09:10:18.4821930Z",
   "costPaise": 25,
-  "header": "TRISTK",
   "reused": false,
-  "country": "IN",
   "codeLength": 6
 }
 ```
 
-The code is **never returned**. The `id` is your only handle on it, `header` tells you
-which sender the recipient saw, and `country` which country the number belongs to.
+The code is **never returned**. The `id` is your only handle on it. The key needs the
+`verify:send` scope.
 
 A number abroad is the same call with its country code, for example
-`{ "to": "+49 xxxx xxxxxxx" }` for Germany. The answer has the same shape, with that
-country's price and no DLT header:
+`{ "channel": "sms", "phone": "+49 xxxx xxxxxxx" }` for Germany. The answer has the same shape,
+with that country's price:
 
 ```json 200 OK, a number in Germany
 {
-  "id": "sms_4b8e07d2f16a93c5e0b2d781",
-  "expiresAt": "2026-12-15T09:10:18Z",
+  "id": "ver_4b8e07d2f16a93c5e0b2d781",
+  "channel": "sms",
+  "expiresAt": "2026-12-16T09:10:18.4821930Z",
   "costPaise": 1350,
-  "header": null,
   "reused": false,
-  "country": "DE",
   "codeLength": 6
 }
 ```
+
+If you also have the person's email address, send it too, as `email`. A code that does not
+arrive by SMS can then be sent again by email, or by WhatsApp or a voice call to the same number,
+with [`POST /v1/cpaas/otp/{id}/send`](/api-reference/cpaas/otp/send). See
+[Send a code](/api-reference/cpaas/otp/start) for every field and refusal.
 
 ### Code length
 
 A code has 6 digits unless the project chooses 4 to 10 on its **OTP** tab under **CPaaS**, one
-setting for SMS, WhatsApp and OTP codes alike. See
+setting for every channel. See
 [One-time code length](/platform/projects-and-keys#one-time-code-length). One send can ask for
 its own length with `codeLength`:
 
 ```bash
-curl https://api.tristack.tech/v1/cpaas/sms/otp \
+curl https://api.tristack.tech/v1/cpaas/otp \
   -H "Authorization: Bearer $TRISTACK_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "to": "+91 xxxxxxxxxx", "codeLength": 4 }'
+  -d '{ "channel": "sms", "phone": "+91 xxxxxxxxxx", "codeLength": 4 }'
 ```
 
 `codeLength` in the response is the number of digits the code has. A value that is not a whole
@@ -278,34 +260,34 @@ project's OTP tab shows the longest its template fits, and the previews of the S
 the code at the project's length. See
 [A code must fit the SMS template](/platform/projects-and-keys#a-code-must-fit-the-sms-template).
 
-## Verifying it
+## Checking it
 
 ```bash
-curl https://api.tristack.tech/v1/cpaas/sms/otp/verify \
+curl https://api.tristack.tech/v1/cpaas/otp/ver_6e1f0a9c3b72d4e58a0c91f2/check \
   -H "Authorization: Bearer $TRISTACK_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "id": "sms_9f3c21a0b5e74d82c1a7f0de", "code": "483920" }'
+  -d '{ "code": "483920" }'
 ```
 
 ```json 200 OK
-{ "verified": true }
+{ "verified": true, "remainingAttempts": 4 }
 ```
 
-A failure says what went wrong, because each needs something different said to the person
-waiting:
+The key needs the `verify:check` scope, and checking is free. A failure says what went wrong,
+because each needs something different said to the person waiting:
 
-| `reason` | Means |
-| --- | --- |
-| `incorrect` | Wrong digits. `attemptsRemaining` says how many guesses are left. |
-| `wrong_length` | Not as many digits as the code has (its `codeLength`), so it cannot be right. No attempt is used. |
-| `expired` | Past `expiresAt`. Send a new one. |
-| `exhausted` | The attempt cap was reached and the code is dead, even for the right digits. |
-| `superseded` | A newer code was issued for this number, so this one stopped being valid. |
-| `already_verified` | It was used. A code verifies exactly once. |
+| Status | `code` | Means |
+| --- | --- | --- |
+| 400 | `wrong_code` | Wrong digits. `remainingAttempts` says how many guesses are left. A guess with the wrong number of digits cannot be right, and uses no attempt. |
+| 409 | `code_expired` | Past `expiresAt`. Send a new one. |
+| 409 | `too_many_attempts` | The attempt cap was reached and the code is dead, even for the right digits. |
+| 409 | `already_finished` | It was used, or a newer code was issued for this number. A code verifies exactly once. |
+
+See [Check a code](/api-reference/cpaas/otp/check).
 
 ## Numbers in India and abroad
 
-`to` takes a mobile number in any country, and its country code decides the route.
+`phone` takes a mobile number in any country, and its country code decides the route.
 
 **`+91` goes through an Indian operator under DLT, as it always has.** Your own header if the
 project has one, at 25 paise per SMS segment of your template, otherwise Tristack's, at 25
@@ -321,7 +303,7 @@ read as Indian, so a number abroad written without its country code does not rea
 you meant.
 
 Only mobiles can receive a code. Landlines, and premium-rate, toll-free and shared-cost
-numbers, are refused with `invalid_phone_number` before anything is charged.
+numbers, are refused with `400 invalid_recipient` before anything is charged.
 
 ### Why the switch is off by default
 
@@ -339,32 +321,32 @@ the switch off answers `403 international_sms_disabled`, and costs nothing.
   > 123456 is your YourApp verification code. It is valid for 10 minutes. Do not share it with anyone.
 
   As in India, it is the approved name. A project with none is refused with
-  `400 app_name_required`, and while a name waits for review every number abroad answers
-  `403 app_name_pending`, because test numbers are Indian mobiles. See
+  `502 app_name_required`, and while a name waits for review every number abroad answers
+  `502 app_name_pending`, because test numbers are Indian mobiles. See
   [Setting your app name](#setting-your-app-name).
 - **The sender depends on the country.** The recipient sees a shared sender that the networks
-  in that country accept, not a header, so `header` in the response is `null`.
+  in that country accept, not a DLT header.
 - **The price depends on the country.** Each country has its own price per message, which
   can change from day to day. See [SMS prices by country](/cpaas/sms/countries).
-- **No delivery reports yet.** `delivery.status` for a number abroad reads `unknown`. The
-  code's own status (`pending`, `verified`, `expired`) works exactly as in India.
+- **No delivery reports yet.** A code abroad shows as delivered once the person types it in.
+  Checking it works exactly as in India.
 - **A daily ceiling of its own.** 300 messages outside India per project in any 24 hours, on
   top of the limits below.
 - **Some countries are not reachable yet.** A country that needs a sender registration
-  Tristack has not made answers `400 sms_country_unavailable`.
+  Tristack has not made answers `403 sms_country_unavailable`.
   [The list](/cpaas/sms/countries#countries-not-available-yet).
 - **A reply of STOP is honoured.** A recipient abroad who replied STOP to an earlier message
   is refused with `502 recipient_opted_out`, and nothing is charged.
 
 Everything else is the same: the code length, ten minutes, five attempts, one live code per
-number, the resend window, and the same verify call.
+number, the resend window, and the same check call.
 
 A number abroad is checked in this order, and each refusal is decided before any money moves:
-the number itself (`invalid_phone_number`), the project's switch
-(`international_sms_disabled`), whether Tristack is sending outside India
-(`international_sms_unavailable`), the country (`sms_country_unavailable`), the limits
-(`project_volume_capped` and the others), and then the price against your balance
-(`insufficient_balance`).
+the number itself (`invalid_recipient`), the project's switch
+(`403 international_sms_disabled`), whether Tristack is sending outside India
+(`503 international_sms_unavailable`), the country (`403 sms_country_unavailable`), the daily
+ceiling abroad (`429 rate_limited`), the app name, the other limits, and then the price against
+your balance (`402 insufficient_balance`).
 
 ## What protects the code
 
@@ -410,36 +392,33 @@ total messages.
 
 The per-project ceilings exist because a flood of codes is not only a cost. Under DLT rules,
 messages sent abusively under a header are the registered entity's problem to answer for, and
-that is worth stopping early rather than explaining afterwards. A refusal answers `429` with
-`rate_limited`, `recipient_rate_limited` or `project_volume_capped`, and the first carries a
-`Retry-After`. These limits apply to SMS codes on `POST /v1/cpaas/sms/otp` and to the SMS
-channel of `POST /v1/cpaas/otp` alike. Sends on [your DLT template](/cpaas/sms/dlt-template)
-share the project's sends per second with its codes.
+that is worth stopping early rather than explaining afterwards. A refusal answers
+`429 rate_limited`, with a `Retry-After` header saying when the next code can go. A burst that
+waited its 10 seconds without a free slot answers `503 rate_limited`, with no `Retry-After`: try
+again in a few seconds. Sends on [your DLT template](/cpaas/sms/dlt-template) share the project's
+sends per second with its codes.
 
 Numbers abroad count towards all of these, and have one more ceiling of their own: **300
 messages outside India per project in any 24 hours**. A message to the dearest country costs
 more than two hundred times an Indian one, so a run of pumped codes is stopped while it is still
-small. Going over it also answers `429 project_volume_capped`.
+small. Going over it also answers `429 rate_limited`.
 
 An account past its 30 days without a verified identity check has one more ceiling: 200 codes
 under Tristack's header and abroad in any 24 hours, across the account, answered with
-`429 kyc_daily_limit`. See [Identity check (KYC)](#identity-check-kyc).
+`502 kyc_daily_limit`. See [Identity check (KYC)](#identity-check-kyc).
 
 If a ceiling is wrong for your traffic, ask and it will be raised. It is not a pricing tier.
 
 ## Did it arrive?
 
-`GET /v1/cpaas/sms/otp/{id}` reports delivery separately from the code's own status, because
-they answer different questions. A code can be `verified` while delivery still reads `pending`:
-people type a code in faster than operators report on it.
+There is no status call to ask. The person typing the right code is the proof that it arrived,
+and the check marks it delivered. Until then, the dashboard's **Usage** page shows each code's
+delivery: pending, delivered, failed with the operator's reason, or unknown. For an Indian
+number, the Usage page and the project's **API logs** tab also show when the operator says it
+reached the phone. See [API logs](/platform/projects-and-keys#api-logs).
 
-`delivery.status` is one of `pending`, `delivered`, `failed`, `blocked` or `unknown`.
-`blocked` means an operator refused it outright, most often DLT scrubbing against the content
-template. `unknown` means the report was no longer available by the time we asked, which is a
-gap in what we can tell you rather than a lost message.
-
-For a number abroad, `delivery.status` is always `unknown`, with the detail "Delivery reports
-are not available for SMS outside India yet." The code's own status is reported as usual.
+Unknown means the report was no longer available by the time we asked, which is a gap in what we
+can tell you rather than a lost message.
 
 ## What is not in this yet
 

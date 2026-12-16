@@ -20,8 +20,7 @@ money moves.
 Requires the `relay-sms:custom` scope (a key created without scopes has it) for both. Custom
 text needs the project's custom SMS switch on and an account whose identity check (KYC) is
 verified. A send on your DLT template needs the project's **SMS on your DLT template** switch on,
-and no identity check once the SMS provider has approved the registration. The older path
-`/v1/relay/sms/custom` works the same.
+and no identity check once the SMS provider has approved the registration.
 
 ## Request
 
@@ -32,7 +31,7 @@ and no identity check once the SMS provider has approved the registration. The o
   An Indian number can be written as 10 bare digits (`9876543210`) or with `+91`. Any other
   country needs its country code, starting `+`. A number abroad goes only to a country that is
   available and needs no sender registration in
-  [`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries). **A send on your DLT
+  [`GET /v1/cpaas/otp/sms-countries`](/api-reference/cpaas/otp/sms-countries). **A send on your DLT
   template takes Indian numbers only**: a number abroad refuses it with `template_india_only`.
 
   One number that cannot be reached refuses the whole request with `invalid_phone_number`,

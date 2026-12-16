@@ -396,12 +396,12 @@ Its `product=` filter takes exactly these values:
 | `manifold_images` | Manifold AI image generation, counted in images, reported apart from chat and embeddings |
 | `relay_voice` | Voice, counted in calls placed |
 | `relay_email` | Email, counted in recipients |
-| `otp` | Every one-time code, on every address |
-| `otp.sms`, `otp.whatsapp`, `otp.voice`, `otp.email` | One OTP channel, on every address |
-| `relay_sms` | OTP by SMS sent on the older `POST /v1/cpaas/sms/otp`, counted in messages sent |
+| `otp` | Every one-time code |
+| `otp.sms`, `otp.whatsapp`, `otp.voice`, `otp.email` | One OTP channel |
+| `relay_sms` | OTP by SMS from an existing SMS code integration, counted in messages sent |
 | `relay_sms_custom` | Custom SMS, your own text, counted in recipients the network accepted, with `India` or the country abroad (`Abroad (DE)`) as the item |
 | `relay_sms_template` | SMS on your DLT template, counted in recipients the network accepted, with the sender header as the item |
-| `relay_whatsapp` | OTP by WhatsApp sent on the older `POST /v1/cpaas/whatsapp/otp`, one per code |
+| `relay_whatsapp` | OTP by WhatsApp from an existing WhatsApp code integration, one per code |
 | `verify` | OTP sent on `POST /v1/cpaas/otp`, counted in deliveries, one per channel a code was sent on |
 | `all`, or no `product` | Every product |
 
@@ -417,8 +417,8 @@ than product consumption, so it appears in the ledger as a `Debit` and nowhere i
 ### Where a one-time code went
 
 `GET /api/v1/usage/events` lists the charges behind those totals, one row each, newest first,
-and the dashboard's **Usage** page shows the same rows. SMS, WhatsApp and OTP rows say where the
-code went, masked, in `to`:
+and the dashboard's **Usage** page shows the same rows. One-time code rows say where the code
+went, masked, in `to`:
 
 | Recipient | `to` |
 |---|---|
@@ -440,11 +440,12 @@ nor an email address is refused with `400 invalid_recipient`. On the Usage page,
 is the **Find sends to a number or email** box, and the **To** column shows `to`. With the CLI:
 `tristack usage events --recipient +919876543210`.
 
-A WhatsApp row (`relay_whatsapp`) is one code sent, its `eventId` the send's `otp_…` id. Its
-`status` is the message's delivery: `pending` once WhatsApp accepted it, and `delivered` once
-its code is verified. Codes go out from your own WhatsApp Business number, whose delivery
-reports go to you rather than to Tristack, so a code that is never verified stays `pending`.
-A sent code keeps its charge whatever became of it.
+A code by WhatsApp is one row per delivery. Its `status` is the message's delivery: `pending`
+once WhatsApp accepted it, and `delivered` once its code is verified, or as WhatsApp reports it
+when the project's [inbox](/cpaas/whatsapp/inbox) is connected. Codes go out from your own
+WhatsApp Business number, whose delivery reports otherwise go to you rather than to Tristack, so
+a code that is never verified stays `pending`. A sent code keeps its charge whatever became of
+it.
 
 ## History lists: dates and pages
 

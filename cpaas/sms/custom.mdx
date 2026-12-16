@@ -8,9 +8,6 @@ Custom SMS sends **your own text** by SMS. One call, `POST /v1/cpaas/sms/custom`
 message to one number or to up to 100, and `GET /v1/cpaas/sms/custom/{id}` tells you what
 became of it, recipient by recipient.
 
-The older paths under `/v1/relay/sms/custom` work exactly like `/v1/cpaas/sms/custom`. See
-[Tristack CPaaS](/cpaas/index).
-
 <Tip>
   **Sending a one-time code? Use [OTP](/cpaas/otp/index) instead.** A code by SMS costs
   25 paise in India, and Tristack makes the code, sends it in an approved template and checks
@@ -131,7 +128,7 @@ three is refused with `400 unsupported_field`, rather than ignored.
 A number outside India is sent only to a country Tristack can reach with no sender
 registration: one listed as available, and not as needing registration, on
 [SMS prices by country](/cpaas/sms/countries) and in
-[`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries). Any other country answers
+[`GET /v1/cpaas/otp/sms-countries`](/api-reference/cpaas/otp/sms-countries) (a key with `verify:read`). Any other country answers
 `400 sms_country_unavailable`.
 
 <Warning>
@@ -174,7 +171,7 @@ you what your text came to: `encoding`, `characters` (as the network counts them
 - **Abroad: the country's price per message, per SMS part, per recipient.** It is the same
   price a one-time code to that country costs, listed on
   [SMS prices by country](/cpaas/sms/countries) and in
-  [`GET /v1/cpaas/sms/countries`](/api-reference/cpaas/sms/countries) as `pricePaise`. It can
+  [`GET /v1/cpaas/otp/sms-countries`](/api-reference/cpaas/otp/sms-countries) as `pricePaise`. It can
   change from day to day.
 
 A two-part message to 50 Indian numbers is 2 × 50 × Rs 10.17 = Rs 1,017. Prices are without

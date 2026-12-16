@@ -8,9 +8,7 @@ the domain by publishing three DNS records, and after that any API key on that p
 from any address at it.
 
 The API still says `relay` in its fields, scopes and error codes (`relay-email:send`,
-`relay_email_disabled`), from the channel's earlier name. Those are unchanged, and so is the
-older path `/v1/relay/email`, which works exactly like `/v1/cpaas/email`. See
-[Tristack CPaaS](/cpaas/index).
+`relay_email_disabled`), from the channel's earlier name. See [Tristack CPaaS](/cpaas/index).
 
 ```bash One request, one email
 curl https://api.tristack.tech/v1/cpaas/email \
