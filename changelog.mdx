@@ -12,6 +12,32 @@ live.
   recognise.
 </Info>
 
+<Update label="2026-12-16" description="Monthly top-up by card or UPI; AutoPay is UPI only">
+
+  **Monthly top-up.** Add the same amount to the wallet every month, by card or UPI, from the
+  new **Monthly top-up** panel on the Wallet page. You choose the amount in whole rupees, from
+  Rs 100 (or your account's own minimum top-up, if higher) to Rs 12,711, and GST at 18% is added
+  on top: at most Rs 14,998.98 a month, inside the Rs 15,000 limit for automatic charges. The
+  first month is charged when you set it up, then once a month. Each charge is credited like any
+  top-up, with its `Gst` line, its receipt and a GST invoice on request. Razorpay sends a notice
+  before each charge and, if one fails, a link to pay it. One per account; cancel it from the
+  Wallet page at any time and nothing more is charged. To change the amount, cancel it and set
+  up a new one. Dashboard API: `GET`, `POST`, `POST /confirm` and `POST /cancel` under
+  `/api/v1/wallet/monthly-topup`, the three writes session only. New codes:
+  `invalid_monthly_amount`, `monthly_topup_exists`, `no_monthly_topup`, `invalid_signature`,
+  `razorpay_unreachable` and `monthly_topup_unavailable`.
+  [Monthly top-up](/platform/monthly-topup)
+
+  **AutoPay is UPI only.** Automatic top-ups (a refill when the balance runs low) now take UPI
+  AutoPay only, and card AutoPay is no longer offered. Setting up AutoPay with a card answers
+  `400 card_autopay_unavailable`, and any `method` other than `upi` answers
+  `400 invalid_mandate_method`. A card AutoPay set up earlier has ended: it never made an
+  automatic charge and never will, the Wallet page shows it as **Ended**, and
+  `GET /v1/wallet` reports `autoTopUpState: "Disabled"` for it. To pay automatically by card,
+  set up a monthly top-up. [Automatic top-ups](/platform/auto-topup)
+
+</Update>
+
 <Update label="2026-12-15" description="Prices without GST, GST collected at top-up, OTP by SMS at ₹0.25, SMS on your own DLT template at ₹0.25 a part, unique project names, one mobile number per account">
 
   **OTP and SMS are available to everyone.** They are no longer marked early access: switch OTP

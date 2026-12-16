@@ -451,9 +451,10 @@ payer to get a new payment window from your app. The permit is not spent by that
 the fix is still a fresh session with an amount at or above `minTopUpPaise`.
 
 <ResponseField name="autoTopUpState" type="string">
-  `Disabled`, `AwaitingMandate`, `Active` or `Suspended`. Auto top-up itself is a dashboard
+  `Disabled`, `AwaitingMandate`, `Active` or `Suspended`. A card AutoPay from before
+  16 December 2026, which has ended, reads `Disabled`. Auto top-up itself is a dashboard
   feature, deliberately out of reach of an API key: a leaked key must not be able to put a
-  card on file.
+  payment method on file.
 </ResponseField>
 
 **Tristack holds the balance, and your copy is a cache.** Refresh it on a schedule, refresh

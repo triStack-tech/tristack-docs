@@ -1,0 +1,202 @@
+---
+title: "Monthly top-up"
+description: "Add the same amount to the wallet every month, by card or UPI: what each month charges, the limits, the states, and how to cancel or change the amount."
+---
+
+A monthly top-up adds the same amount to the wallet once a month, paid by card or UPI. You
+choose the amount once on the **Wallet** page in the dashboard. Razorpay charges it every month
+after that, and each charge lands in the wallet like any other top-up.
+[Wallet and billing →](/platform/wallet)
+
+It runs on a calendar, not on the balance. To refill only when the balance runs low, use
+[automatic top-ups](/platform/auto-topup) instead, which are UPI AutoPay only. To be charged
+automatically on a card, use a monthly top-up. The two are independent, and you can have both.
+
+| | Monthly top-up | Automatic top-ups |
+|---|---|---|
+| When it charges | Once a month | When the balance falls below your threshold |
+| Pays with | Card or UPI | UPI AutoPay |
+| Notice before each charge | From Razorpay | From Tristack, by email, about 24 hours ahead |
+| Amount, without GST | Rs 100 to Rs 12,711 a month | Rs 100 to Rs 100,000 a refill |
+
+Everything here is done under your account session in the dashboard. It is not on the API-key
+surface, and an [access token](/platform/access-tokens) can read it but not change it.
+
+## What each month charges
+
+The amount you choose is what goes into the wallet. GST at 18% is added on top, as on every
+top-up: Rs 1,000 a month is charged as Rs 1,180, and the wallet gains Rs 1,000. The Wallet page
+shows the sum before you set it up, as "₹1,000 + ₹180 GST = ₹1,180 a month".
+
+Each charge is credited exactly like a top-up you make by hand:
+
+- a `Topup` line of what was charged and a `Gst` line of the GST on it, in the wallet history;
+- the receipt email, once the money is in the wallet;
+- a receipt on the dashboard's **Receipts** page, where you can request a GST invoice for it.
+  The receipt names the payment as Razorpay AutoPay.
+
+A charge usually reaches the wallet within a few minutes of being taken, and is credited once.
+[Reading the ledger →](/platform/wallet#reading-the-ledger)
+
+## Limits
+
+| Rule | Value |
+|---|---|
+| Amount | Whole rupees, without GST |
+| Smallest | Rs 100 a month (Rs 118 charged), or your account's own minimum top-up when it is higher |
+| Largest | Rs 12,711 a month, charged as Rs 14,998.98 with GST |
+| How many | One monthly top-up per account |
+
+The largest amount comes from RBI's limit for automatic charges: at most Rs 15,000 a charge,
+GST included, without you approving each one. Rs 12,711 is the largest whole-rupee amount whose
+charge with GST stays within it.
+
+If your account has its own minimum top-up above Rs 12,711, a monthly top-up cannot be set up,
+and the Wallet page says so: top up by hand instead. The minimum is checked when you set one up,
+so a minimum set later does not change a monthly top-up that is already running.
+[The minimum top-up →](/platform/wallet#the-minimum-top-up)
+
+## Setting it up
+
+<Steps>
+  <Step title="Complete your billing profile" icon="id-card">
+    A monthly top-up is a payment like any other, so it needs a complete billing profile.
+    Without one, setting up answers `403 billing_profile_incomplete`.
+    [Billing profile →](/platform/billing-profile)
+  </Step>
+  <Step title="Choose the amount" icon="indian-rupee-sign">
+    On the **Wallet** page, the **Monthly top-up** panel sits below **Automatic top-ups**. Type
+    the amount to add each month in rupees: `1000` for Rs 1,000. The panel shows what each month
+    charges with GST.
+  </Step>
+  <Step title="Set up monthly top-up" icon="credit-card">
+    Razorpay Checkout opens. Choose a card or UPI and authorise the monthly charge. **The first
+    month is charged then and there** and added to your wallet.
+  </Step>
+  <Step title="Check that it reads On" icon="circle-check">
+    The panel then shows what each month charges and adds, the date of the next charge, and
+    whether it pays by card, UPI or bank mandate.
+  </Step>
+</Steps>
+
+If you close Checkout without authorising, nothing is charged. The panel shows **Setup
+unfinished**: set it up again with the same or another amount, or choose **Discard the
+unfinished one**. A setup nobody authorises is closed by itself after about an hour.
+
+It runs for up to 120 months (ten years) unless you cancel it first.
+
+## Every month after that
+
+Razorpay sends you a notice before each charge, then charges the month's amount plus GST. Once
+the charge is in the wallet, Tristack sends the usual receipt email. No other email is added.
+
+If a charge does not go through, Razorpay tries again and emails you a link to pay it yourself.
+The wallet is topped up as soon as it goes through.
+
+| Dashboard | `status` | What it means |
+|---|---|---|
+| **Off** | none, or an ended one | Nothing is running. The panel shows the setup form |
+| **Setup unfinished** | `Created` | Started, not yet authorised in Checkout. Nothing has been charged |
+| **Starting** | `Authenticated` | Authorised. The first month is being charged and reaches the wallet within a few minutes |
+| **On** | `Active` | Charging once a month |
+| **Retrying** | `Pending` | A charge did not go through. Razorpay tries again and has emailed you a link to pay it |
+| **Stopped** | `Halted` | The charge failed on every retry, so nothing more is charged. Pay with the link in Razorpay's email to start it again, or cancel it and set up a new one |
+| **Paused** | `Paused` | Paused at Razorpay. Nothing is charged while it is paused |
+
+An ended one reads `Cancelled` or `Completed`, whether you cancelled it here, it was cancelled
+outside Tristack, or it ran its full term, and `Expired` when a setup was never authorised. The
+panel says when it ended.
+
+## Cancelling
+
+On the Wallet page, choose **Cancel monthly top-up**, then **Yes, cancel it**. It is cancelled at
+Razorpay at once, so nothing further is charged. Money already added stays in your wallet, and a
+charge taken just before you cancelled is still credited.
+
+If Razorpay cannot be reached, nothing changes and the panel asks you to try again in a minute.
+
+If you cancel it outside Tristack, in your UPI app for example, it ends here too, and the panel
+says it ended at Razorpay.
+
+## Changing the amount
+
+Cancel the monthly top-up, then set up a new one with the new amount. The amount of a running
+one cannot be changed, and only one can run at a time. The new one charges its first month when
+you set it up, like every monthly top-up.
+
+## In the dashboard API
+
+The panel is built on `/api/v1/wallet/monthly-topup`, which answers to your account session.
+Amounts are integer paise, as everywhere on the platform; the Wallet page takes rupees. An access
+token can read it, and gets `403 session_required` on the three `POST` routes. Setting up needs
+Razorpay Checkout in a browser anyway, because that is where the first charge is authorised.
+
+| Route | What it does |
+|---|---|
+| `GET /api/v1/wallet/monthly-topup` | This account's limits and its monthly top-up |
+| `POST /api/v1/wallet/monthly-topup` | Starts a setup for `{ "amountPaise": 100000 }` and returns what Checkout needs. A setup still unfinished for the same amount is opened again; another amount replaces it |
+| `POST /api/v1/wallet/monthly-topup/confirm` | Takes Checkout's signed answer. Returns `status` `confirmed` when the first month is in the wallet, or `pending` when it reaches the wallet within minutes. `pending` is not a failed payment: do not pay again |
+| `POST /api/v1/wallet/monthly-topup/cancel` | Cancels it at once and returns the same answer as the `GET` |
+
+```bash Read the monthly top-up
+curl https://api.tristack.tech/api/v1/wallet/monthly-topup \
+  -H "Authorization: Bearer $TRISTACK_JWT"
+```
+
+```json
+{
+  "available": true,
+  "minWalletPaise": 10000,
+  "maxWalletPaise": 1271100,
+  "maxPaidPaise": 1500000,
+  "gstPercent": 18,
+  "accountMinimum": null,
+  "current": {
+    "id": "…",
+    "status": "Active",
+    "walletPaise": 100000,
+    "gstPaise": 18000,
+    "paidPaise": 118000,
+    "paymentMethod": "upi",
+    "nextChargeAt": "2027-01-16T05:30:00Z",
+    "paidCount": 1,
+    "createdAt": "2026-12-16T05:28:41Z",
+    "authorisedAt": "2026-12-16T05:29:10Z",
+    "endedAt": null,
+    "endedBy": null,
+    "haltedAt": null,
+    "live": true
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `available` | Whether a monthly top-up can be set up on this deployment |
+| `minWalletPaise` | The smallest monthly amount for this account, without GST: `10000`, or the account's own minimum |
+| `maxWalletPaise` | The largest, without GST: `1271100` (Rs 12,711) |
+| `maxPaidPaise` | The most one charge may take, GST included: `1500000` (Rs 15,000) |
+| `gstPercent` | The GST added to each charge, `18` |
+| `accountMinimum` | The account's own minimum top-up, as on the [wallet](/platform/wallet#the-minimum-top-up), or `null` |
+| `current` | The running monthly top-up, else the most recent one, else `null` |
+
+On `current`, `walletPaise` is what each month adds, `gstPaise` the GST on it and `paidPaise` what
+each month charges. `paymentMethod` is `card`, `upi` or `emandate` once it is authorised.
+`nextChargeAt` is the next charge once Razorpay has given a date, `paidCount` the months charged so
+far, `live` whether it can still charge, and `endedBy` who ended it: `customer`, `tristack` or
+`razorpay`.
+
+### Errors
+
+| `code` | Status | When | What to do |
+|---|:---:|---|---|
+| `invalid_monthly_amount` | 400 | `amountPaise` is not whole rupees, or is above Rs 12,711 | Send whole rupees, at most `1271100` |
+| `below_minimum_topup` | 400 | Below Rs 100, or below the account's own minimum top-up. `minTopUpPaise` carries the minimum | Send at least `minWalletPaise` |
+| `billing_profile_incomplete` | 403 | The billing profile is not complete | Complete it from your name in the top right |
+| `monthly_topup_exists` | 409 | The account already has one. The body carries it as `monthlyTopUp` | Cancel it first to change the amount |
+| `invalid_signature` | 400 | Confirming: Checkout's signature did not verify | Reload the Wallet page before trying again: a setup you did authorise is picked up within minutes |
+| `no_monthly_topup` | 404 | Confirming or cancelling, with no monthly top-up to act on | Nothing to cancel |
+| `razorpay_unreachable` | 502 | Razorpay could not be reached. Nothing was set up, charged or cancelled | Try again in a minute |
+| `monthly_topup_unavailable` | 503 | Monthly top-ups are not available on this deployment | Top up by hand. Manual top-ups are unaffected |
+
+Every code on one page: [Errors →](/platform/errors#wallet-and-top-up-codes)
