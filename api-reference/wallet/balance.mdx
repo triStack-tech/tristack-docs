@@ -1,6 +1,6 @@
 ---
 title: "Read the balance"
-description: "GET /v1/wallet: the account balance in paise, whether it counts as low, and where automatic top-up stands, for your own backend to display."
+description: "GET /v1/wallet: the account balance in paise, whether it counts as low, and where UPI AutoPay stands, for your own backend to display."
 ---
 
 <Info>
@@ -82,11 +82,12 @@ is without GST, like the wallet itself: GST is added only when a top-up is paid.
 </ResponseField>
 
 <ResponseField name="autoTopUpState" type="string">
-  Where automatic top-up stands on the account. One of four values:
+  Where [UPI AutoPay](/platform/auto-topup), the refill when the balance runs low, stands on the
+  account. One of four values:
 
   | Value | Meaning | Armed |
   |---|---|:---:|
-  | `Disabled` | Never set up, or switched off by the account owner. The default. A card AutoPay from before 16 December 2026, which has ended, reads `Disabled` too. | No |
+  | `Disabled` | Never set up, or switched off by the account owner. The default. | No |
   | `AwaitingMandate` | Asked for, with no usable bank mandate on file yet. | Yes |
   | `Active` | Armed against a mandate, refilling when the threshold is crossed. | Yes |
   | `Suspended` | Stopped by the platform after repeated failed charges. | No |
@@ -94,8 +95,8 @@ is without GST, like the wallet itself: GST is added only when a top-up is paid.
   This endpoint reports the state. It cannot change it: automatic top-up is armed from the
   dashboard only, never from an API key, so a leaked key cannot put a payment method on file.
 
-  A [monthly top-up](/platform/monthly-topup) is separate from automatic top-up: it changes
-  neither this field, `autoTopUpThresholdPaise` nor `lowBalance`.
+  [Card AutoPay](/platform/monthly-topup), the same amount every month, is separate from UPI
+  AutoPay: it changes neither this field, `autoTopUpThresholdPaise` nor `lowBalance`.
 </ResponseField>
 
 ## What `lowBalance` means, exactly

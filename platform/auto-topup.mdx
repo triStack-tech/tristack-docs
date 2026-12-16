@@ -1,17 +1,17 @@
 ---
-title: "Automatic top-ups"
-description: "Refill the wallet with UPI AutoPay before it runs dry: why a charge is never immediate, how to size the threshold around that, and what the four states mean."
+title: "UPI AutoPay"
+description: "Refill the wallet with UPI AutoPay when the balance runs low: why a charge is never immediate, how to size the threshold around that, and what the four states mean."
 ---
 
-Automatic top-ups are a standing instruction. When the wallet falls below a threshold you
-set, Tristack refills it through UPI AutoPay, so a call is never refused at three in the
-morning because nobody was watching the balance.
+UPI AutoPay is a standing instruction. When the wallet falls below a threshold you set,
+Tristack refills it from your UPI account, so a call is never refused at three in the morning
+because nobody was watching the balance.
 [Wallet and billing →](/platform/wallet)
 
 <Note>
-  **UPI AutoPay only.** Card AutoPay is no longer offered. To be charged automatically on a
-  card, set up a [monthly top-up](/platform/monthly-topup), which takes cards and UPI and adds
-  the same amount every month instead of watching the balance.
+  **Paying by card?** [Card AutoPay](/platform/monthly-topup) charges your card the same amount
+  every month instead of watching the balance. The Wallet page shows the two side by side, and
+  either or both can be on.
 </Note>
 
 Everything below is set up on the **Wallet** page in the dashboard, under your account
@@ -24,8 +24,8 @@ The balance is checked against your threshold every fifteen minutes. Below it, a
 starts and adds your refill amount to the wallet. Above it, nothing happens at all.
 
 Like every top-up, a refill charges its amount plus 18% GST: a Rs 500 refill charges Rs 590
-and adds Rs 500 to the wallet. The threshold and the refill amount are wallet amounts, without
-GST. The daily cap is a limit on what is charged, so it includes the GST.
+and adds Rs 500 to the wallet. All three amounts, the threshold, the refill amount and the daily
+limit, are wallet amounts, without GST.
 
 The threshold defaults to **Rs 100**, which is also the smallest the dashboard accepts, and
 it is tunable up to Rs 100,000.
@@ -89,10 +89,10 @@ that decides whether you stay online.
 | Rs 2,000 | Rs 3,000 |
 
 Raising the threshold means raising the other two amounts with it. The refill has to be
-**more** than the threshold, and the refill plus its GST cannot exceed the daily cap, so a
-Rs 3,000 threshold needs a refill above Rs 3,000 and a cap at least that refill plus 18%: a
-Rs 3,500 refill charges Rs 4,130, so the cap must be at least Rs 4,130. Left at the Rs 2,000
-default cap, that arrangement will not save.
+**more** than the threshold, and the daily limit at least the refill, so a Rs 3,000 threshold
+needs a refill above Rs 3,000 and a daily limit at least that refill: a Rs 3,500 refill (charged
+Rs 4,130) needs a daily limit of at least Rs 3,500. The Wallet page raises the daily limit for
+you when you raise the refill past it.
 
 Remember that Manifold AI reserves `max_tokens` in full while a request is in flight, so the
 balance a threshold has to outlast is the held one, not the settled one.
@@ -108,7 +108,7 @@ as a failure:
 - **You top up by hand during the notice period.** Same thing: the balance is above the
   threshold when the charge comes due, so nothing is charged. This is the deliberate way to
   cancel a pending automatic charge you did not want.
-- **You switch automatic top-ups off during the notice period.** The state is re-read at the
+- **You switch UPI AutoPay off during the notice period.** The state is re-read at the
   moment of the charge, not at the moment of the notice.
 - **Tristack disables the account.** A disabled account is never charged: no cycle starts,
   and a cycle waiting in its notice window is stood down. Your settings and payment method are
@@ -126,12 +126,13 @@ as a failure:
 
 <Steps>
   <Step title="Open the wallet page" icon="wallet">
-    Automatic top-ups live in their own panel there. Your email has to be verified before you
-    can register a payment method, exactly as for a manual top-up.
+    UPI AutoPay has its own panel there, beside Card AutoPay. Your email has to be verified
+    before you can register a payment method, exactly as for a manual top-up.
   </Step>
   <Step title="Set the three amounts" icon="sliders">
-    Threshold, refill amount and daily cap. The refill amount has to be more than the
-    threshold, and the dashboard refuses the combination if it is not.
+    Threshold, refill amount and daily limit. The panel checks them as you type: a field that
+    needs changing shows a short hint under it, and the buttons stay off until all three fit.
+    Raising the refill above the daily limit raises the limit with it.
   </Step>
   <Step title="Complete your billing profile" icon="id-card">
     Open **Profile** from the menu in the top right and fill in the billing details, an Indian
@@ -152,13 +153,13 @@ as a failure:
     your UPI account later, up to a ceiling, without you being present. Read the warning below
     before you click through this step.
 
-    Setting up AutoPay with a card is refused with `400 card_autopay_unavailable`. To pay by
-    card, set up a [monthly top-up](/platform/monthly-topup) instead.
+    Setting it up with a card is refused with `400 card_autopay_unavailable`. To pay by card,
+    set up [Card AutoPay](/platform/monthly-topup), which charges your card the same amount
+    every month.
   </Step>
   <Step title="Check that it reads On" icon="circle-check">
-    The panel then shows the payment method (part of your UPI ID), the per-charge ceiling it was
-    registered with, and when the mandate itself expires. Mandates are registered for five
-    years, so re-registration is rare.
+    The panel then shows what each refill charges and the payment method (part of your UPI ID).
+    Mandates are registered for five years, so re-registration is rare.
   </Step>
 </Steps>
 
@@ -174,22 +175,10 @@ as a failure:
 <Note>
   Occasionally the payment succeeds and the bank returns no usable mandate. **The money is not
   lost**: it is credited to the wallet exactly like a manual top-up. Only the automatic part
-  failed, so the panel stays on "setup unfinished" and you can set up UPI AutoPay again, or set
-  up a [monthly top-up](/platform/monthly-topup) instead. Do not read that message as a failed
-  payment.
+  failed, so the panel says UPI AutoPay could not be set up and that the payment is in your
+  wallet. Set up UPI AutoPay again, or set up [Card AutoPay](/platform/monthly-topup) instead.
+  Do not read that message as a failed payment.
 </Note>
-
-### Card AutoPay has ended
-
-Card AutoPay is no longer offered. A card AutoPay set up before 16 December 2026 has ended: it
-never made an automatic charge, and never will. The Wallet page shows it as **Ended**,
-`GET /v1/wallet` reports its `autoTopUpState` as `Disabled`, and switching it back on is refused
-with `400 card_autopay_unavailable`. Nothing about it is deleted, and a refill you paid while
-setting it up is in your wallet.
-
-If your bank told you a mandate was registered for your card, you can cancel it in your card
-issuer's app. To keep topping up automatically, set up UPI AutoPay, or a
-[monthly top-up](/platform/monthly-topup), which takes cards and UPI.
 
 ## The three amounts, and what each protects
 
@@ -197,7 +186,7 @@ issuer's app. To keep topping up automatically, set up UPI AutoPay, or a
 |---|---|---|
 | **Threshold** | Rs 100 | Running out. It is the trigger point, and its real job is to cover the notice window |
 | **Refill amount** | Rs 500 | Topping up too little to matter. It is what lands in the wallet each time. Each refill, the registration charge included, charges it plus GST: Rs 590 |
-| **Daily cap** | Rs 2,000 | A mistake. It is the ceiling on what automatic top-ups may charge, GST included, in any rolling 24 hours |
+| **Daily limit** | Rs 2,000 | A mistake. It is the most UPI AutoPay may add in any rolling 24 hours, so what it charges in that time is at most the limit plus its GST (Rs 2,360). It must be at least the refill amount |
 
 Those are the figures you type on the wallet page. The same three defaults reach
 `PATCH /api/v1/wallet/auto-topup` as `thresholdPaise: 10000`, `amountPaise: 50000` and
@@ -211,14 +200,15 @@ Those are the figures you type on the wallet page. The same three defaults reach
   your statement. A refill worth several times the threshold is the comfortable shape.
 </Warning>
 
-Every rule is checked when you save, so nothing here can be discovered later by a worker:
+Every rule is checked as you type on the Wallet page and again when you save, so nothing here
+can be discovered later by a worker:
 
 | Rule | Refused with |
 |---|---|
 | Threshold between Rs 100 and Rs 100,000 | `400 invalid_threshold` |
 | Refill amount between Rs 100 and Rs 100,000 | `400 invalid_amount` |
 | Refill amount more than the threshold | `400 amount_below_threshold` |
-| Refill amount plus GST no larger than the daily cap | `400 amount_above_daily_cap` |
+| Refill amount no larger than the daily limit | `400 amount_above_daily_cap` |
 | Refill amount plus GST no larger than the ceiling on the saved payment method | `400 amount_above_mandate_limit` |
 | Refill amount at least your account's minimum top-up, when it has its own | `400 below_minimum_topup` |
 
@@ -227,52 +217,56 @@ Every rule is checked when you save, so nothing here can be discovered later by 
 An account can have its own minimum top-up agreed with Tristack, larger than Rs 100
 ([The minimum top-up](/platform/wallet#the-minimum-top-up)). The refill amount is a top-up
 like any other, so it must be at least that minimum: setting up a payment method, saving the
-amounts and switching automatic top-ups back on are all refused below it with
+amounts and switching UPI AutoPay back on are all refused below it with
 `400 below_minimum_topup`, whose sentence says the smallest refill amount to set.
 
-If a minimum is set while your refill amount is below it, automatic top-ups **pause**: no
+If a minimum is set while your refill amount is below it, UPI AutoPay **pauses**: no
 charge is made, neither your amount nor a larger one, and a notice already sent is cancelled
 without counting as a failed charge. Nothing is switched off. The Wallet page says so, and the
 account owner gets a notification and an email saying what to do. Raise the refill amount and
-choose **Save amounts**, and refills resume by themselves (a suspended arrangement still needs
-**Switch on**). If the minimum is above the ceiling on your saved payment method, remove that
-method, save the new amounts, and set automatic top-ups up again.
+choose **Save**, and refills resume by themselves (a suspended arrangement still needs
+**Switch on**). If the minimum is above the ceiling on your saved payment method, choose
+**Remove** beside the payment method, then set up UPI AutoPay again with the new amounts.
 
-### About the daily cap
+### About the daily limit
 
-It counts only what automatic top-ups themselves have charged in the last 24 hours. Your own
-manual top-ups do not count against it, and the window rolls rather than resetting at
-midnight.
+It counts only what UPI AutoPay itself has charged in the last 24 hours, against the limit plus
+its GST. Your own manual top-ups do not count against it, and the window rolls rather than
+resetting at midnight.
 
-A refill that would breach the cap is refused outright rather than trimmed to fit, because a
+A refill that would breach the limit is refused outright rather than trimmed to fit, because a
 part-refill would land back under the threshold and trigger again immediately. The wallet is
 therefore allowed to run down and a manual top-up is the fix, which is the correct behaviour
 for a limit that exists to bound a mistake.
 
-The cap does one more thing: it is the per-charge ceiling written into the mandate when you
-register, GST included. Raising the refill amount past a ceiling already registered needs the
-payment method added again, because raising the cap in the dashboard cannot move a limit the
-mandate itself holds.
+The limit does one more thing: the limit plus its GST is the per-charge ceiling written into the
+mandate when you register. A Rs 2,000 limit registers a ceiling of Rs 2,360, so every refill the
+limit allows fits it. Raising the refill amount past a ceiling already registered needs the
+payment method added again, because raising the limit in the dashboard cannot move a limit the
+mandate itself holds. The panel tells you the largest refill your payment method takes.
 
-**A refill never charges more than the daily cap or that ceiling.** Amounts saved before
-15 December 2026 kept their figures, so a refill amount plus its GST can now be above the cap,
-or above the ceiling of a payment method registered earlier. Such a refill is not refused: it
-adds less to the wallet, the most whose amount plus GST fits. The Wallet page shows what each
-refill charges and adds. To refill the full amount, raise the cap, or add the payment method
-again.
+**A refill never charges more than that ceiling.** Amounts saved before 15 December 2026 kept
+their figures, so a refill amount plus its GST can be above the ceiling of a payment method
+registered earlier. Such a refill is not refused: it adds less to the wallet, the most whose
+amount plus GST fits. The Wallet page shows what each refill charges and adds. To refill the
+full amount, add the payment method again.
+
+Daily limits saved before 16 December 2026 were limits on what was charged, GST included. They
+kept their figures and now read as wallet amounts. The ceiling registered with your payment
+method still bounds every charge and every day, so nothing is charged more than before.
 
 ## The four states
 
 | Dashboard | State | What it means |
 |---|---|---|
-| **Off** | `Disabled` | The default, and where switching it off returns it. Any saved payment method is kept |
-| **Setup unfinished** | `AwaitingMandate` | Asked for, no usable payment method yet: the registration payment was not completed, or it completed without the bank confirming a mandate. Nothing is watched and nothing is charged |
+| **Not set up** | `Disabled` | The default, and where switching it off returns it. Any saved payment method is kept |
+| **Not set up** | `AwaitingMandate` | Asked for, no usable payment method yet: the registration payment was not completed, or it completed without the bank confirming a mandate. Nothing is watched and nothing is charged |
 | **On** | `Active` | A confirmed payment method is on file and the balance is being watched. The only state that ever starts a cycle |
-| **Stopped after failed charges** | `Suspended` | The platform stopped it after three charges failed in a row |
+| **Stopped** | `Suspended` | The platform stopped it after three charges failed in a row |
 
 ### Stopped after failed charges
 
-**Three consecutive failed charges suspend automatic top-ups and send you an email.** Three
+**Three consecutive failed charges suspend UPI AutoPay and send you an email.** Three
 declines is a dead instrument rather than a bad afternoon, and a fourth attempt would only add
 another line to your statement without adding a rupee to your wallet.
 
@@ -282,13 +276,13 @@ The two usual causes:
   there is nothing left to charge.
 - **Not enough money in the bank account** when the charge came due.
 
-Any successful charge resets the streak to zero. Switching automatic top-ups back on also
+Any successful charge resets the streak to zero. Switching UPI AutoPay back on also
 clears it, deliberately: an arrangement you have looked at and re-armed on purpose deserves a
 full set of attempts rather than one. If the mandate itself is gone, re-arming against it
 simply fails again, so set up UPI AutoPay afresh instead.
 
-Suspended is kept separate from Off for one reason: you did not ask for it, so you have to be
-told about it.
+Stopped is kept separate from Not set up for one reason: you did not ask for it, so you have to
+be told about it.
 
 ## Turning it off, and removing the payment method
 
@@ -305,8 +299,7 @@ Two different levers, and the difference matters:
   **Removing the payment method does not cancel the mandate itself.** It removes our
   reference to it, so Tristack can no longer present it and never will again. The mandate is
   an instruction registered with your bank, and only you can revoke it, in your UPI app, the
-  same way you would end any other AutoPay. An old card mandate is cancelled with the card
-  issuer instead.
+  same way you would end any other AutoPay.
 </Warning>
 
 Nothing here is destructive to your money. Switching off, removing the instrument and being
@@ -316,7 +309,7 @@ were.
 ## Availability
 
 <Note>
-  Automatic top-ups need recurring payments approved on the deployment's payment account.
+  UPI AutoPay needs recurring payments approved on the deployment's payment account.
   That is a separate approval from ordinary payments, granted separately, so a deployment can
   take one-off payments perfectly well and still not be able to charge a mandate. Where it has
   not been granted, the two calls that arm the arrangement (adding a payment method, and
@@ -324,7 +317,7 @@ were.
   saves your three amounts, so they are ready the day it becomes available; it just says so
   and greys out the buttons that would arm it.
 
-  **Manual top-ups always work regardless.** Nothing about automatic top-ups being unavailable,
+  **Manual top-ups always work regardless.** Nothing about UPI AutoPay being unavailable,
   off, unfinished or suspended affects your ability to add money by hand, in the dashboard or
   from your own app.
 </Note>

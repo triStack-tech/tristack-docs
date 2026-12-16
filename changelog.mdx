@@ -12,29 +12,38 @@ live.
   recognise.
 </Info>
 
-<Update label="2026-12-16" description="Monthly top-up by card or UPI; AutoPay is UPI only">
+<Update label="2026-12-16" description="Card AutoPay and UPI AutoPay, side by side on the Wallet page">
 
-  **Monthly top-up.** Add the same amount to the wallet every month, by card or UPI, from the
-  new **Monthly top-up** panel on the Wallet page. You choose the amount in whole rupees, from
-  Rs 100 (or your account's own minimum top-up, if higher) to Rs 12,711, and GST at 18% is added
-  on top: at most Rs 14,998.98 a month, inside the Rs 15,000 limit for automatic charges. The
-  first month is charged when you set it up, then once a month. Each charge is credited like any
-  top-up, with its `Gst` line, its receipt and a GST invoice on request. Razorpay sends a notice
-  before each charge and, if one fails, a link to pay it. One per account; cancel it from the
-  Wallet page at any time and nothing more is charged. To change the amount, cancel it and set
-  up a new one. Dashboard API: `GET`, `POST`, `POST /confirm` and `POST /cancel` under
-  `/api/v1/wallet/monthly-topup`, the three writes session only. New codes:
-  `invalid_monthly_amount`, `monthly_topup_exists`, `no_monthly_topup`, `invalid_signature`,
-  `razorpay_unreachable` and `monthly_topup_unavailable`.
-  [Monthly top-up](/platform/monthly-topup)
+  **Card AutoPay.** Add the same amount to the wallet every month, charged to your card, from the
+  **Card AutoPay** panel on the Wallet page. You choose the amount in whole rupees, from Rs 100 (or
+  your account's own minimum top-up, if higher) to Rs 12,711, and GST at 18% is added on top: at
+  most Rs 14,998.98 a month, inside the Rs 15,000 limit for automatic charges. The first month is
+  charged when you set it up, then once a month. Each charge is credited like any top-up, with its
+  `Gst` line, its receipt and a GST invoice on request. Razorpay sends a notice before each charge
+  and, if one fails, a link to pay it. One per account; cancel it from the Wallet page at any time
+  and nothing more is charged. To change the amount, cancel it and set it up again. It went live
+  in the morning as "Monthly top-up", by card or UPI; its Checkout now offers cards only, and one
+  already authorised by UPI keeps running. Dashboard API: `GET`, `POST`, `POST /confirm` and
+  `POST /cancel` under `/api/v1/wallet/monthly-topup` (the API keeps that name), the three writes
+  session only. New codes: `invalid_monthly_amount`, `monthly_topup_exists`, `no_monthly_topup`,
+  `invalid_signature`, `razorpay_unreachable` and `monthly_topup_unavailable`.
+  [Card AutoPay](/platform/monthly-topup)
 
-  **AutoPay is UPI only.** Automatic top-ups (a refill when the balance runs low) now take UPI
-  AutoPay only, and card AutoPay is no longer offered. Setting up AutoPay with a card answers
-  `400 card_autopay_unavailable`, and any `method` other than `upi` answers
-  `400 invalid_mandate_method`. A card AutoPay set up earlier has ended: it never made an
-  automatic charge and never will, the Wallet page shows it as **Ended**, and
-  `GET /v1/wallet` reports `autoTopUpState: "Disabled"` for it. To pay automatically by card,
-  set up a monthly top-up. [Automatic top-ups](/platform/auto-topup)
+  **UPI AutoPay.** The refill when the balance runs low takes UPI only, in its own panel beside
+  Card AutoPay; either or both can be on. Setting it up with a card answers
+  `400 card_autopay_unavailable`, which now points to Card AutoPay, and any `method` other than
+  `upi` answers `400 invalid_mandate_method`. A card arrangement made earlier never charged and
+  never will; `GET /v1/wallet` reports `autoTopUpState: "Disabled"` for it.
+  [UPI AutoPay](/platform/auto-topup)
+
+  **UPI AutoPay's daily limit is without GST,** like the threshold and the refill amount. The
+  refill amount may now equal the daily limit (a Rs 101 refill with a Rs 101 limit saves), a day's
+  refills charge at most the limit plus its GST, and a new payment method's per-charge ceiling is
+  the limit plus its GST. Limits saved earlier keep their figures; the ceiling registered with your
+  payment method still bounds every charge. The Wallet page checks each amount as you type and
+  raises the daily limit when you raise the refill past it. `amount_above_daily_cap` now compares
+  the refill amount with the daily limit.
+  [About the daily limit](/platform/auto-topup#about-the-daily-limit)
 
 </Update>
 
