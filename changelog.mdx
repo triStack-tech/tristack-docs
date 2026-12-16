@@ -24,7 +24,9 @@ live.
   for a WhatsApp number nothing is sent, so you tell the person. They accept by signing in, or
   signing up, with that verified address or number and opening **Invitations**. An invitation is
   good for 7 days from when it was last sent, and an account can have 50 people besides the owner.
-  [Inviting someone](/platform/teams#inviting-someone)
+  An account sends at most 20 invitations a day and a person 20; an account in its first week
+  without a paid top-up sends at most 5 invitation emails a day; and only an account whose owner has
+  a verified email address sends invitation emails. [Inviting someone](/platform/teams#inviting-someone)
 
   **The account switcher.** A person in more than one account picks one in **Acting in**, in the
   dashboard's sidebar, and each browser tab keeps its own choice. An access token acts in the
@@ -40,6 +42,11 @@ live.
   the owner and to every member with Billing and top-up access at a verified email address. Identity
   check notices go to the owner only. [Money and billing email](/platform/teams#money-and-billing-email)
 
+  **AutoPay a member set up keeps running.** Removing a member, or their leaving, never cancels the
+  UPI AutoPay or Card AutoPay they set up for the account. The Team page says so with a button to
+  cancel it, the removal's answer lists it in `autoPayLeft`, and Tristack emails the person how to stop
+  it from their side. [Changing and removing members](/platform/teams#changing-and-removing-members)
+
   **Key scopes for members.** A member gives a new API key only the scopes their own access covers
   on that project: the Voice scopes need Voice on all projects, the wallet scopes need Billing and
   top-up, and a key with every scope needs all of it. Anything more answers `403 permission_denied`
@@ -49,8 +56,9 @@ live.
   **New error codes** on the dashboard API: `403 not_a_member`, `403 account_unavailable`,
   `403 owner_only`, `403 permission_denied`, `409 invitation_void`, `409 invitation_expired`,
   `404 invitation_not_found`, `409 already_in_account`, `409 invitation_pending`, `409 team_full`,
-  `429 rate_limited` on invitations, `400 not_yourself`, `400 owner_cannot_leave`,
-  `404 member_not_found` and `409 audio_in_other_project`. [Team codes](/platform/errors#team-codes)
+  `429 rate_limited` on invitations (with `limit`), `403 owner_email_unverified`, `401 no_account`,
+  `400 not_yourself`, `400 owner_cannot_leave`, `404 member_not_found` and
+  `409 audio_in_other_project`. [Team codes](/platform/errors#team-codes)
 
   **An embedding job is read by its own project.** `GET /v1/manifold/embeddings/jobs/{id}` answers
   only a key of the project that started the job. A key of another project in the same account gets

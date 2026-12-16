@@ -136,6 +136,9 @@ What the person receives depends on the address:
 - **A WhatsApp number.** Tristack sends nothing. Tell the person yourself: they sign in or sign up
   at tristack.tech with WhatsApp on that number.
 
+The names in the email (yours and the account's) are shown as plain text: a web address in a name
+is not made into a link.
+
 ### Accepting
 
 The person signs in, or signs up, with that email address or WhatsApp number, verified. The
@@ -156,7 +159,9 @@ switches to that account. Their own account stays theirs.
 | **One per address** | One waiting invitation per email address or number in an account. Inviting the same address again answers `409 invitation_pending`: send it again instead. An expired one is replaced by the new invitation |
 | **Already in** | An address that is the owner's or a member's answers `409 already_in_account` |
 | **People** | 50 besides the owner, counting members and waiting invitations together. Beyond that, `409 team_full` |
-| **Per day** | 50 invitations sent or sent again per account in 24 hours. Beyond that, `429 rate_limited` |
+| **Per day** | 20 invitations sent or sent again per account in 24 hours, and 20 per person sending, in all their accounts together. Beyond either, `429 rate_limited` with `limit` `account` or `person` |
+| **New accounts** | An account in its first 7 days that has not yet paid a top-up sends at most 5 invitation emails in 24 hours, sending again included (`429 rate_limited`, `limit` `new_account`). Invitations by WhatsApp number are not counted here. On a day when unusually many invitation emails go out across Tristack, such an account may send none until the volume falls (`limit` `everyone`); every other account keeps its own limits |
+| **Email needs the owner's email** | Invitations by email go out only from an account whose owner has a verified email address. Otherwise `403 owner_email_unverified`: invite by WhatsApp number, or ask the owner to verify an email address on their Profile page |
 
 ### An invitation is only as good as its sender
 
@@ -201,12 +206,22 @@ decide whether to revoke it. In the dashboard API, each key from `GET /api/v1/pr
 carries `createdBy`, with the maker's `userId` and `name`, `formerMember` and `beyondAccess`. It is
 `null` on keys made before teams were introduced.
 
+**AutoPay a member set up.** If the member set up [UPI AutoPay](/platform/auto-topup) or
+[Card AutoPay](/platform/monthly-topup) for the account, it keeps running after the removal, paid
+from their own UPI or card, because it is the account's way of topping up. The Team page says so
+right after the removal, for example "Asha's UPI AutoPay is still active", with a button to cancel
+it if you hold Billing and top-up at Edit. Tristack also emails the person how to stop it from their
+side. In the dashboard API, the removal's answer lists it in `autoPayLeft`, each with `kind` (`upi`
+or `card`) and `active` (`false` for a UPI AutoPay that is switched off but whose mandate is still
+saved). It is empty when there is none.
+
 ### Leaving an account
 
 A member can leave an account from its Team page, with **Leave this account**. Their own account
 is not touched. Leaving ends their access like a removal: their access tokens for that account
-are revoked, and their waiting invitations are withdrawn. The owner cannot leave their own
-account (`400 owner_cannot_leave`).
+are revoked, and their waiting invitations are withdrawn. AutoPay they set up for the account keeps
+running, and Tristack emails them how to stop it. The owner cannot leave their own account
+(`400 owner_cannot_leave`).
 
 ## API keys
 
@@ -277,7 +292,8 @@ With Team at View, a token can read the members and invitations.
 Every change a person makes in the account, from the dashboard or with an access token (the
 CLI), is recorded: who made it and their role at the time, what they changed (the names of the
 fields, never their values), which project, when, and from which IP address. Team changes are
-recorded too: invitations, joins, changes, removals and leaving.
+recorded too: invitations, joins, changes, removals and leaving. The IP address is shown to the
+owner only.
 
 The owner and members who manage the team read it on the Team page: the last month by default,
 **Last 3 months** or **Custom**, up to 12 months at a time. See
@@ -299,7 +315,11 @@ Requests made with API keys are not in it. They are in each project's
   invoice and changing the billing details need **Billing and top-up** at Edit. Seeing the wallet,
   its history and the receipts needs View.
 - **It stays the account's.** A UPI AutoPay mandate or a Card AutoPay subscription belongs to the
-  account, not to the member who set it up, and keeps running when they leave or are removed.
+  account, not to the member who set it up, and keeps running when they leave or are removed. See
+  [AutoPay a member set up](#changing-and-removing-members).
+- **The account's own prices.** Every member sees the prices of what they use. A custom price agreed
+  for the account, and one waiting for a top-up, show only to the owner and to members with Billing and
+  top-up on all projects.
 - **Receipts and invoices** always carry the account's billing details, never a member's.
 - **Email.** Receipts, low balance alerts and AutoPay notices go to the owner and to every member
   with Billing and top-up, at View or Edit, who has a verified email address. Identity check (KYC)
