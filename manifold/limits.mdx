@@ -18,6 +18,7 @@ over one costs nothing and the answer names the limit. Read them from
 | The whole request body | 30,000,000 bytes | `413 request_too_large` |
 | Cache points | 4 | `400 too_many_cache_points` |
 | Tools | 128 | `400 invalid_request` |
+| Searches per request (`max_uses` on the [`web_search`](/manifold/web-search) tool) | 20 | `400 invalid_request` |
 
 The image size is read from the image's header, so a picture that is small in bytes but very
 large in pixels is still refused. Documents (PDF blocks) are not accepted on Manifold.

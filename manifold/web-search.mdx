@@ -1,0 +1,296 @@
+---
+title: "Web search"
+description: "Let any Manifold AI chat model search the web while it answers: the web_search tool, the blocks that come back, citations, streaming, sending a conversation back, the limits and what a search costs."
+sidebarTitle: "Web search"
+icon: "globe"
+---
+
+Add the `web_search` tool to a request on `POST /v1/manifold/messages` and the model can search
+the web while it answers. Manifold AI runs each search the model asks for, gives the model the
+results, and returns the answer together with the searches it made, the results it read and the
+sources it cited.
+
+It works on every chat model: `capabilities.webSearch` is `true` on each text model in
+[`GET /v1/manifold/models`](/api-reference/manifold/models). A request without the tool is
+answered exactly as before.
+
+<Tip>
+  A search costs **Rs 1.00, without GST**, on top of the model's own tokens. A search that fails
+  is not charged. See [what it costs](#what-it-costs).
+</Tip>
+
+## Add the tool
+
+```json
+{
+  "model": "sonnet-4-6",
+  "max_tokens": 1024,
+  "messages": [
+    { "role": "user", "content": "What is the highest breakdown voltage reported for a GaN HEMT?" }
+  ],
+  "tools": [
+    {
+      "type": "web_search_20250305",
+      "name": "web_search",
+      "max_uses": 3,
+      "user_location": { "type": "approximate", "country": "IN" }
+    }
+  ]
+}
+```
+
+| Field | Value |
+|---|---|
+| `type` | `web_search_20250305`, `web_search_20260209` or `web_search_20260318`. All three behave the same here, so a request written for another messages API works unchanged |
+| `name` | `web_search` |
+| `max_uses` | How many searches this request may run: 1 to 20, and 5 when you leave it out. The ceiling is `webSearchMaxUses` on [`GET /v1/manifold/limits`](/api-reference/manifold/limits) |
+| `allowed_domains` | Search only these sites: 1 to 100 domain names, such as `ieee.org`. A domain covers its subdomains. Write the domain alone, with no `https://` and no path |
+| `blocked_domains` | Never search these sites, written the same way. Send `allowed_domains` or `blocked_domains`, not both |
+| `user_location` | `{"type": "approximate", "country": "IN"}`: results suited to a country, given as an ISO 3166-1 alpha-2 code (`GB`, not `UK`). `city`, `region` and `timezone` are accepted but not used, and the `X-Tristack-Ignored-Fields` response header names them |
+| `cache_control` | Accepted, as on any tool. [Prompt caching](/manifold/prompt-caching) |
+
+One `web_search` tool per request, beside any tools of your own; yours may also say
+`"type": "custom"`. Any other field on the tool, a `max_uses` over the ceiling, and other server
+tools such as `web_fetch` or `code_execution` are refused with `400` before anything is held.
+`response_format` cannot be combined with tools, this one included.
+
+## What comes back
+
+```json
+{
+  "id": "mfr_6c0e91d2a4b57f3e1d8a2c40",
+  "model": "sonnet-4-6",
+  "role": "assistant",
+  "content": [
+    { "type": "text", "text": "Let me look that up." },
+    {
+      "type": "server_tool_use",
+      "id": "srvtoolu_tooluse_Xk2Qm9vR",
+      "name": "web_search",
+      "input": { "query": "GaN HEMT highest breakdown voltage" }
+    },
+    {
+      "type": "web_search_tool_result",
+      "tool_use_id": "srvtoolu_tooluse_Xk2Qm9vR",
+      "content": [
+        {
+          "type": "web_search_result",
+          "url": "https://example.org/gan-record",
+          "title": "GaN HEMT sets a breakdown record",
+          "page_age": "November 2, 2026",
+          "encrypted_content": "AQAAAG4x0v5r..."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "text": "The highest figure reported is 2 kV [1].",
+      "citations": [
+        {
+          "type": "web_search_result_location",
+          "url": "https://example.org/gan-record",
+          "title": "GaN HEMT sets a breakdown record",
+          "cited_text": "GaN HEMTs reached 2 kV in 2026, in a device built on",
+          "encrypted_index": "AQAAAJ9m1c..."
+        }
+      ]
+    }
+  ],
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 2140,
+    "output_tokens": 96,
+    "server_tool_use": { "web_search_requests": 1 }
+  },
+  "cost": { "paise": 112 }
+}
+```
+
+- **`server_tool_use`** is a search the model made: its `id` starts `srvtoolu_`, and
+  `input.query` is what it searched for.
+- **`web_search_tool_result`** carries what that search found, named by `tool_use_id`. Its
+  `content` is a list of `web_search_result` blocks, each with the page's `url` and `title`,
+  `page_age` when the page has a date, and `encrypted_content`: the extract of the page the
+  model read, sealed so that only Manifold can open it. Keep it as it is and send it back with
+  the conversation.
+- **`citations`** on a text block name the results the model cited, by the numbers it writes in
+  the text (`[1]`). Each carries the result's `url` and `title`, `cited_text` (the start of the
+  extract the model read, at most 150 characters; the model does not say which sentence it
+  quoted) and `encrypted_index`. The `[1]` marks stay in the text, so a client that ignores
+  `citations` still shows where each statement came from.
+- **`usage.server_tool_use.web_search_requests`** counts the searches that ran and are charged.
+  It appears only on a request that declared the tool.
+- **`cost.paise`** is the whole charge: every model call's tokens plus the searches.
+
+The model can write text before and after its searches, and search more than once; read every
+block in order rather than `content[0]`.
+
+### When a search does not run
+
+The `content` of a `web_search_tool_result` is then one error object instead of a list:
+
+```json
+{
+  "type": "web_search_tool_result",
+  "tool_use_id": "srvtoolu_tooluse_Xk2Qm9vR",
+  "content": { "type": "web_search_tool_result_error", "error_code": "max_uses_exceeded" }
+}
+```
+
+| `error_code` | Meaning |
+|---|---|
+| `max_uses_exceeded` | The model asked for more searches than `max_uses` |
+| `too_many_requests` | The search service is busy right now |
+| `query_too_long` | The query was longer than 200 characters |
+| `invalid_input` | The search service refused the query |
+| `unavailable` | The search failed or took too long |
+
+None of these is charged. The model is told the search did not run and answers from what it
+has, so the request itself still succeeds.
+
+## When the model stops early
+
+`stop_reason` is the model's own (`end_turn`, `max_tokens`, `tool_use`, ...), or `pause_turn`.
+`pause_turn` means the request stopped with results the model has not read yet: it reached its
+output budget (`max_tokens` covers the whole request, every model call in it), the most its
+wallet hold could pay for, or the model failed after its first call. Send the response back as
+the last assistant message, unchanged, and the model goes on from there:
+
+```json
+{
+  "model": "sonnet-4-6",
+  "max_tokens": 1024,
+  "tools": [{ "type": "web_search_20250305", "name": "web_search" }],
+  "messages": [
+    { "role": "user", "content": "What is the highest breakdown voltage reported for a GaN HEMT?" },
+    { "role": "assistant", "content": [ "...the content of the paused response, unchanged..." ] }
+  ]
+}
+```
+
+## Sending a conversation back
+
+For the next turn of a conversation, send every assistant turn back as you received it, search
+blocks included, and keep the `web_search` tool in `tools`. Manifold turns those blocks back
+into the searches and results the model read, using the sealed extracts, so it answers with the
+same sources in view. It stores no search result itself.
+
+- A conversation that carries search blocks without the tool declared is refused
+  `400 invalid_request`.
+- Each `server_tool_use` needs its `web_search_tool_result` after it in the same message.
+- Search blocks belong in assistant messages only.
+
+## With your own tools
+
+The model may search and call your tools in the same request. When it calls one of yours, the
+response stops with `stop_reason: "tool_use"` and carries your `tool_use` block beside the
+searches already made. Run your tool and send the turn back with your `tool_result`, as in any
+[tool loop](/manifold/tools).
+
+## Streaming
+
+With `"stream": true`, the search blocks stream like any other block. On a request with the
+`web_search` tool, every block is opened with `content_block_start` and closed with
+`content_block_stop`, text blocks included:
+
+- a `server_tool_use` streams its input as `input_json_delta` fragments, as a tool call does;
+- a `web_search_tool_result` arrives whole in its `content_block_start`;
+- a text block's citations arrive as `citations_delta` events, before its `content_block_stop`;
+- `message_delta` carries `usage.server_tool_use` and the cost.
+
+```text A streamed search
+event: content_block_start
+data: {"index":1,"content_block":{"type":"server_tool_use","id":"srvtoolu_tooluse_Xk2Qm9vR","name":"web_search","input":{}}}
+
+event: content_block_delta
+data: {"index":1,"delta":{"type":"input_json_delta","partial_json":"{\"query\":\"GaN HEMT highest breakdown voltage\"}"}}
+
+event: content_block_stop
+data: {"index":1}
+
+event: content_block_start
+data: {"index":2,"content_block":{"type":"web_search_tool_result","tool_use_id":"srvtoolu_tooluse_Xk2Qm9vR","content":[{"type":"web_search_result","url":"https://example.org/gan-record","title":"GaN HEMT sets a breakdown record","page_age":"November 2, 2026","encrypted_content":"AQAAAG4x0v5r..."}]}}
+
+event: content_block_stop
+data: {"index":2}
+
+event: content_block_start
+data: {"index":3,"content_block":{"type":"text","text":""}}
+
+event: content_block_delta
+data: {"index":3,"delta":{"type":"text_delta","text":"The highest figure reported is 2 kV [1]."}}
+
+event: content_block_delta
+data: {"index":3,"delta":{"type":"citations_delta","citation":{"type":"web_search_result_location","url":"https://example.org/gan-record","title":"GaN HEMT sets a breakdown record","cited_text":"GaN HEMTs reached 2 kV in 2026, in a device built on","encrypted_index":"AQAAAJ9m1c..."}}}
+
+event: content_block_stop
+data: {"index":3}
+
+event: message_delta
+data: {"stop_reason":"end_turn","usage":{"input_tokens":2140,"output_tokens":96,"server_tool_use":{"web_search_requests":1}},"cost":{"paise":112}}
+```
+
+A first model call that fails before anything is shown is answered with its own status, as on a
+request without the tool. A later one that fails before showing anything ends the stream with
+`pause_turn`; one that breaks part way through a block ends it with an `error` event, and what
+reached you is charged as for any [interrupted stream](/manifold/streaming#what-an-abort-costs).
+
+## What it costs
+
+- **Rs 1.00 a search, without GST**, for every search that ran, whatever it found. A search that
+  failed, was refused or went over `max_uses` is not charged.
+- **The model's tokens at its own rates**, for every model call the request makes. The results a
+  model reads are input tokens of the call after the search, so a search also adds to the next
+  call's input.
+- **The hold** covers the worst case before anything runs: `max_uses` searches, plus the model
+  reading the request and every result it could receive, on every call those searches could
+  cause, plus the whole `max_tokens` of output. A lower `max_uses` holds less. After the request,
+  the hold is released and only what was used is charged, as for any
+  [Manifold call](/manifold/pricing#estimate-hold-settle-release).
+- The wallet line and the usage list name the searches: "2 web searches".
+
+A request makes at most `max_uses + 2` model calls. Your account's own web search price, if one
+was agreed, is shown on the dashboard's rate card.
+
+## Where searches run
+
+The model runs where it always runs ([Where your input is processed](/manifold/models#where-your-input-is-processed)).
+The searches themselves run in the United States: the search query, the domain filter and the
+country leave India, and the rest of the conversation does not.
+
+## Showing results to your users
+
+The search results come with the search provider's terms, which pass on to you when you use
+this tool:
+
+- **Wherever you show your end users an answer built from search results, show its sources and
+  their links with it.** Every result carries its `url` and `title`, and every citation its
+  `url`, for that purpose.
+- Do not extract or store results in bulk, and do not use them to build a search index or a
+  competing search service.
+
+## Errors
+
+Refused before anything is held, so they cost nothing:
+
+| Status | `code` | What happened |
+|---|---|---|
+| 400 | `invalid_request` | A bad `web_search` tool: another `type` or `name`, `max_uses` outside 1 to 20, both domain lists, a domain written as a URL, a `user_location` that is not `approximate` or a country that is not an ISO code; two `web_search` tools; search blocks without the tool declared, or out of place. `error` names the problem |
+| 400 | `unsupported_field` | A field the `web_search` tool does not take. `error` names it |
+| 503 | `service_paused` | Tristack has paused web search for a while, for maintenance. Requests without the tool keep running |
+| 503 | `web_search_unavailable` | Web search is switched off on Tristack for now. Send the request without the tool, or try again later |
+
+A model that cannot call tools answers `400 provider_rejected` on its first call, the hold is
+released, and nothing is charged.
+
+## Counting tokens
+
+[`POST /v1/manifold/messages/count_tokens`](/manifold/count-tokens) accepts a request with the
+`web_search` tool and counts the input of its first model call: the request and the tool as the
+model sees it. The searches and the calls after them are not in the count.
+
+## Not available yet
+
+- **`web_fetch`**, the tool that reads a whole page from its address, is refused with `400`.
+- **`web_search_options`** on the [OpenAI-compatible route](/manifold/openai-compatible) is
+  refused with `400 unsupported_field`. Use `POST /v1/manifold/messages` for web search.

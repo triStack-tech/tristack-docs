@@ -210,6 +210,11 @@ console.log(body.usage, "cost:", body.cost.paise, "paise");
   **Tool definitions are input tokens, and they are sent on every turn.** A tool loop pays for
   them each time round, so keep descriptions tight.
 
+  Beside your own tools, one server tool lets the model search the web, and Manifold runs the
+  searches: `{"type": "web_search_20250305", "name": "web_search", "max_uses": 5}`, with optional
+  `allowed_domains` or `blocked_domains` and `user_location`. Rs 1.00 a search, without GST, on
+  every text model. [Web search](/manifold/web-search)
+
   <Expandable title="fields">
     <ParamField body="name" type="string" required>
       Up to 64 characters of letters, digits, underscores or hyphens. Names must be unique
@@ -291,7 +296,10 @@ and `{ "role": "user", "content": [{ "type": "text", "text": "hello" }] }` are t
 <ParamField body="type" type="string" required>
   `text`, `image`, `tool_use`, `tool_result`, or, in an assistant message only, the model's
   own `thinking` and `redacted_thinking` blocks sent back unchanged
-  ([Thinking blocks and tool loops](/manifold/thinking#thinking-blocks-and-tool-loops)). Anything
+  ([Thinking blocks and tool loops](/manifold/thinking#thinking-blocks-and-tool-loops)) and the
+  `server_tool_use` and `web_search_tool_result` blocks of an earlier answer, sent back unchanged
+  with the `web_search` tool declared
+  ([Sending a conversation back](/manifold/web-search#sending-a-conversation-back)). Anything
   else is `400 invalid_request`.
 
   The two tool blocks exist so a conversation can continue after a tool call: you send back
@@ -424,6 +432,11 @@ and `{ "role": "user", "content": [{ "type": "text", "text": "hello" }] }` are t
   `redacted_thinking` included, with text blocks kept apart. Send the turn back unchanged in a
   tool loop. [Thinking blocks and tool loops](/manifold/thinking#thinking-blocks-and-tool-loops)
 
+  With the `web_search` tool, the array also carries a `server_tool_use` block for each search
+  the model made and a `web_search_tool_result` block with what it found, and a text block may
+  carry `citations` naming the results it cited.
+  [What comes back](/manifold/web-search#what-comes-back)
+
   <Expandable title="block">
     <ResponseField name="type" type="string">
       `text`.
@@ -443,6 +456,10 @@ and `{ "role": "user", "content": [{ "type": "text", "text": "hello" }] }` are t
 
   A `response_format` request never reports `tool_use`: you asked for JSON, not for a tool, so
   it finishes as `end_turn`.
+
+  A request with the `web_search` tool may also report `pause_turn`: it stopped with search
+  results the model has not read yet. Send the answer back as the last assistant message and
+  the model goes on. [When the model stops early](/manifold/web-search#when-the-model-stops-early)
 </ResponseField>
 
 <ResponseField name="response_format" type="object">
@@ -473,6 +490,11 @@ and `{ "role": "user", "content": [{ "type": "text", "text": "hello" }] }` are t
 
     <ResponseField name="output_tokens" type="integer">
       Tokens generated.
+    </ResponseField>
+
+    <ResponseField name="server_tool_use" type="object">
+      Only on a request with the `web_search` tool. `web_search_requests` is the number of
+      searches that ran and are charged, at Rs 1.00 each without GST, included in `cost`.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -556,6 +578,11 @@ data: {}
 | `message_delta` | Once, after the last delta. | `stop_reason`, `usage` and `cost`, the same fields the non-streamed response carries. |
 | `message_stop` | Once, last. | `{}` |
 | `error` | Replaces `message_delta` and `message_stop` when the model fails part way through. | `error` and `code`, the same envelope as a failed HTTP response. |
+
+On a request with the `web_search` tool, every block is opened and closed, text blocks
+included; a `web_search_tool_result` arrives whole in its `content_block_start`, and a text
+block's citations arrive as `citations_delta` deltas before its `content_block_stop`.
+[Web search: streaming](/manifold/web-search#streaming)
 
 <Note>
   A failure **before** the first event is not SSE at all: it answers as an ordinary JSON error
@@ -702,6 +729,8 @@ Every error is the same JSON envelope, and the status code is the first thing to
 | 400 | `thinking_not_supported`, `effort_not_supported`, `tool_choice_not_supported` | `thinking`, `effort` or a forced `tool_choice` the model does not accept. | See [thinking and effort](/manifold/thinking). |
 | 400 | `too_many_images`, `image_dimensions_too_large`, `invalid_image` | More than 20 images, an image over 8,000 pixels in width or height, or one that is not a readable PNG, JPEG, GIF or WebP. | Split the request, or resize. [Request limits](/manifold/limits) |
 | 413 | `image_too_large`, `request_too_large` | An image over 3,750,000 bytes, or a body over 30,000,000 bytes. | Send fewer or smaller images per request. [Request limits](/manifold/limits) |
+| 400 | `invalid_request`, `unsupported_field` | A `web_search` tool Manifold cannot run as asked: another `type` or `name`, `max_uses` outside 1 to 20, both domain lists, an unknown field. Checked before the hold. | Fix what `error` names. [Web search](/manifold/web-search#add-the-tool) |
+| 503 | `service_paused`, `web_search_unavailable` | Web search is paused or switched off on Tristack for now. Requests without the tool keep running. Checked before the hold. | Send the request without the `web_search` tool, or try again later. |
 | 429 | `provider_throttled` | The model provider is rate limiting. | Wait the seconds in the `Retry-After` header, then retry. The hold is released. |
 | 400 | `provider_rejected` | The provider refused the request: an out-of-range `temperature` or `top_p`, too many `stop_sequences`, or an image sent to a model that does not read images. `error` carries the provider's own wording. | Fix what `error` names. The hold is released. |
 | 403 | `model_access_denied` | The alias is in the catalog but the backing account is not entitled to that model. This is ours to fix, not yours. | Use another alias and [tell support](mailto:support@tristack.tech). The hold is released. |
