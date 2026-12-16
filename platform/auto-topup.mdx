@@ -59,10 +59,11 @@ it is tunable up to Rs 100,000.
     not stack up a second notice or a second charge.
   </Step>
   <Step title="A notice email goes out" icon="envelope">
-    Sent to the account owner. It names the charge, what goes into the wallet and the GST
-    ("₹590.00 (₹500.00 + ₹90.00 GST)"), the payment method (part of your UPI ID, never all of
-    it), and the earliest moment the charge can happen. **Nothing has been charged at this
-    point.**
+    Sent to the account owner, and to every [member](/platform/teams#money-and-billing-email)
+    with Billing and top-up access at a verified email address. It names the charge, what goes
+    into the wallet and the GST ("₹590.00 (₹500.00 + ₹90.00 GST)"), the payment method (part of
+    your UPI ID, never all of it), and the earliest moment the charge can happen. **Nothing has
+    been charged at this point.**
   </Step>
   <Step title="Roughly 24 hours pass" icon="clock">
     The wallet carries on being spent normally throughout. This is the window your threshold
@@ -223,9 +224,9 @@ amounts and switching UPI AutoPay back on are all refused below it with
 If a minimum is set while your refill amount is below it, UPI AutoPay **pauses**: no
 charge is made, neither your amount nor a larger one, and a notice already sent is cancelled
 without counting as a failed charge. Nothing is switched off. The Wallet page says so, and the
-account owner gets a notification and an email saying what to do. Raise the refill amount and
-choose **Save**, and refills resume by themselves (a suspended arrangement still needs
-**Switch on**). If the minimum is above the ceiling on your saved payment method, choose
+account owner gets a notification and an email saying what to do; members with Billing and
+top-up access get the email too. Raise the refill amount and choose **Save**, and refills
+resume by themselves (a suspended arrangement still needs **Switch on**). If the minimum is above the ceiling on your saved payment method, choose
 **Remove** beside the payment method, then set up UPI AutoPay again with the new amounts.
 
 ### About the daily limit

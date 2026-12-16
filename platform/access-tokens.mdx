@@ -13,7 +13,7 @@ It is not an API key. The two never stand in for each other:
 | | Access token | API key |
 |---|---|---|
 | Looks like | `tsa_...` | `tsk_live_...` or `tsk_test_...` |
-| Belongs to | You, the person who made it | One project |
+| Belongs to | You, the person who made it, in the account it was made in | One project |
 | Made on | Dashboard, Profile, Access tokens | The project's API keys |
 | Accepted on | The dashboard API, `/api/v1/...` | The product endpoints, `/v1/...` |
 | For | Managing the account: projects, keys, settings, the wallet, usage | Calling Manifold AI and Tristack CPaaS from your application |
@@ -36,6 +36,10 @@ Sign in to the dashboard, open [Profile](https://tristack.tech/profile#access-to
 - **Location**: whether to email you when it is used from a new place (on unless you turn it
   off), and optionally the countries or IP addresses it may be used from. See
   [location alerts and locks](#location-alerts-and-locks).
+
+The token acts in the account the dashboard is acting in when you make it, with your access
+there. If you are a member of other accounts, see
+[Teams](/platform/teams#access-tokens-and-the-cli).
 
 Your email address must be verified first. The token is shown **once**, on the screen that
 follows; Tristack keeps only a hash of it and can never show it again. Lose it and you make a
@@ -83,6 +87,9 @@ Some actions need you, signed in to the dashboard, whatever the token's scope. A
   your own. A token can read its status.
 - **UPI AutoPay**: every change to it, including saving a payment method.
 - **Card AutoPay** (the monthly top-up): setting it up, confirming it and cancelling it. A token can read it.
+- **The team**: inviting someone, sending an invitation again or revoking it, changing or
+  removing a member, revoking a member's access token, accepting or declining an invitation, and
+  leaving an account. See [Teams](/platform/teams).
 - **Legal declarations**: submitting the SMS DLT registration
   (`POST /api/v1/cpaas/sms/dlt/submit`) and the Voice number compliance documents
   (`POST /api/v1/cpaas/voice/compliance`). A project API key can still submit the Voice

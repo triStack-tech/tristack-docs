@@ -45,7 +45,7 @@ Two fields ride along on specific failures:
 | `400` | The request is wrong. Nothing was charged. Retrying it unchanged fails the same way |
 | `401` | The credential is not usable: an API key that is missing, unknown, revoked or on an archived project, a dashboard session that has expired or whose account has been disabled, an [access token](/platform/access-tokens) that is unknown, revoked or expired, or a top-up session permit that is none of ours |
 | `402` | The wallet cannot cover the estimate. Checked before any provider is called |
-| `403` | The credential is fine, but this is not permitted: an account Tristack has disabled, a product switch, a key's scopes, an allowlist, an SMS app name still waiting for review, a Read only access token asked to change something, an action only a signed-in person may take, or a gate a payment has to clear first |
+| `403` | The credential is fine, but this is not permitted: an account Tristack has disabled, a product switch, a key's scopes, a team member's access, an allowlist, an SMS app name still waiting for review, a Read only access token asked to change something, an action only a signed-in person may take, or a gate a payment has to clear first |
 | `404` | Not yours or not there. Another account's resource answers exactly like a missing one |
 | `410` | It existed and is gone: a Voice recording whose stored file is missing, or a top-up session permit that is spent or out of time |
 | `409` | A conflict with the current state: an `Idempotency-Key` whose earlier request is still running, a change to an archived project, or a resource that already exists or is taken |
@@ -334,7 +334,7 @@ exits with code `3` on the first seven.
 | `access_token_expired` | 401 | Any token call | The token's expiry has passed | Make a new one on the Profile page |
 | `account_disabled` | 401 | Any token call | Tristack has disabled the account. The token's owner is refused exactly as a session would be | Write to hello@tristack.tech. A new token will not help |
 | `token_read_only` | 403 | Any token call | A Read only token sent something other than `GET`. Nothing was changed | Use a Full access token for changes |
-| `session_required` | 403 | Session-only actions | Only a signed-in person can do this: managing access tokens, signing in and out, password reset, submitting or deleting KYC, changing UPI AutoPay or Card AutoPay, submitting the SMS DLT registration or the Voice compliance documents. [The list](/platform/access-tokens#what-a-token-cannot-do) | Do it on the dashboard. There is no token that can |
+| `session_required` | 403 | Session-only actions | Only a signed-in person can do this: managing access tokens, signing in and out, password reset, submitting or deleting KYC, changing UPI AutoPay or Card AutoPay, team changes such as inviting or removing a member, submitting the SMS DLT registration or the Voice compliance documents. [The list](/platform/access-tokens#what-a-token-cannot-do) | Do it on the dashboard. There is no token that can |
 | `token_location_blocked` | 403 | Any token call | The token is [locked to certain countries](/platform/access-tokens#location-alerts-and-locks) and the request came from another one, an unknown country or Tor. Nothing was done. The body carries the request's `ip` and `country` | If it was you, add the country on the Profile page. If not, revoke the token |
 | `token_ip_blocked` | 403 | Any token call | The token is [locked to certain IP addresses](/platform/access-tokens#location-alerts-and-locks) and the request came from outside them. Nothing was done. The body carries the request's `ip` and `country` | If it was you, add the address on the Profile page. If not, revoke the token |
 | `rate_limited` | 429 | Any token call | Over 300 requests a minute across all of the person's tokens, or over 30 failed tokens a minute from one IP address. Carries `retryAfter` and a `Retry-After` header, in seconds | Wait that long, then retry |
@@ -347,6 +347,33 @@ exits with code `3` on the first seven.
 | `invalid_ips` | 400 | Creating or changing a token | An IP lock entry is not an address or a CIDR range, or there are more than 20 | Fix the entry the message names |
 | `not_found` | 404 | Revoking or changing a token | Unknown, already revoked, or someone else's token. All answer identically | Nothing to revoke |
 | `not_a_token` | 404 | `GET /api/v1/account/access-tokens/current` | Called from a dashboard session. It describes the token making the call, so only a token can call it | Call it with an access token |
+
+## Team codes
+
+These come from the dashboard API under `/api/v1`, called from the dashboard or with an
+[access token](/platform/access-tokens): from managing a team and its invitations, and from any
+call a member makes in an account they belong to. They never appear on `/v1/manifold` or
+`/v1/cpaas`: an API key belongs to its project, and teams change nothing for it. Team changes
+are made from a signed-in session, so a token gets `403 session_required` on them.
+[Teams →](/platform/teams)
+
+| `code` | Status | Surface | What happened | What to do |
+|---|:---:|---|---|---|
+| `not_a_member` | 403 | Any call in another account | The person is not, or is no longer, a member of the account the request names. An account that does not exist answers the same. The dashboard switches the tab back to the person's own account | Work in your own account, or ask that account's owner for an invitation |
+| `account_unavailable` | 403 | Any call in another account | Tristack has disabled the account the request names. The person's own account is not affected, which is why this is a `403` and not the `401` that ends a session | Switch back to your own account. The account's owner can write to hello@tristack.tech |
+| `owner_only` | 403 | The identity check (KYC) | Only the account's owner may do this, and a member asked | Ask the owner |
+| `permission_denied` | 403 | Any call by a member | The member's access does not cover this. The body names the `area` and `level` it needed and the `projectId` it asked about (`null` for all projects or the whole account), and the `scope` when a new API key was refused one. The same answer refuses giving, changing or removing access beyond your own, and, without `area`, a team change made while your own access was changing. Nothing was done | Ask the account's owner or an admin for the access. [Areas and levels](/platform/teams#access-areas-and-levels) |
+| `invitation_void` | 409 | Accepting an invitation | The person who sent it has been removed, has left, or no longer holds everything it gives. It is never accepted with less | Ask the account for a new invitation |
+| `invitation_expired` | 409 | Accepting an invitation | More than 7 days have passed since it was last sent | Ask the account to send it again |
+| `invitation_not_found` | 404 | Invitations | No open invitation with that id: it was accepted, declined, revoked or withdrawn, or never sent. On accepting or declining, one addressed to someone else answers the same | Reload the page. A withdrawn invitation needs a new one |
+| `already_in_account` | 409 | Inviting, accepting an invitation | The address is already the owner's or a member's in that account. On accepting: you are already in it | Nothing to do. To change a member's access, change it on the Team page |
+| `invitation_pending` | 409 | Inviting | An invitation to that address is already waiting | Send it again from the Team page instead |
+| `team_full` | 409 | Inviting | The account already has 50 people besides the owner, counting members and waiting invitations. Also on sending an expired invitation again | Remove a member or revoke an invitation first |
+| `rate_limited` | 429 | Inviting | The account sent or sent again 50 invitations in the last 24 hours, the invitation was sent less than a minute ago, or it has been sent 5 times | Try again tomorrow, or in a minute. After 5 sends, revoke it and invite again |
+| `not_yourself` | 400 | Changing or removing a member | You tried to change your own access, or to remove yourself | Ask the owner or an admin. To go, leave the account instead |
+| `owner_cannot_leave` | 400 | Leaving an account | The owner tried to leave their own account | Nothing to do: the account is yours |
+| `member_not_found` | 404 | Changing or removing a member | No member with that id in this account | Reload the Team page |
+| `audio_in_other_project` | 409 | Uploading a Voice recording | The same file is already stored in another project of the account, one whose Voice the member cannot see. Nothing of the stored recording is shown | Ask the owner or an admin to use it from that project. [Reusing audio](/cpaas/voice/reusing-audio#or-upload-a-recording-you-already-have) |
 
 ## What an error costs
 
