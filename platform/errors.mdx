@@ -29,8 +29,8 @@ Two fields ride along on specific failures:
 
 | Extra field | Appears on |
 |---|---|
-| `requiredPaise` | `402 insufficient_balance`, holding what this request needed reserved |
-| `availablePaise`, `heldPaise` | `402 insufficient_balance`. `heldPaise` is what other in-flight requests have reserved, so you can tell an empty wallet from a fully reserved one |
+| `requiredPaise` | `402 insufficient_balance`, holding what this request needed reserved. Not on OTP, whose `402` answers carry only `error` and `code` |
+| `availablePaise`, `heldPaise` | `402 insufficient_balance`, except on OTP. `heldPaise` is what other in-flight requests have reserved, so you can tell an empty wallet from a fully reserved one |
 | `partial_output` fields | `422 output_truncated` carries `content`, `usage` and `cost` alongside the error |
 | `fields` | Validation failures, as an object keyed by field name with a sentence each |
 | `minTopUpPaise` | `400 below_minimum_topup`, holding the account's minimum top-up in paise, as a wallet amount without GST, so a client can pre-fill the amount |
@@ -63,10 +63,9 @@ Two fields ride along on specific failures:
 ## Every documented code
 
 <Note>
-  The CPaaS codes still say `relay` (`relay_voice_disabled`, `relay_sms_unavailable`), from
-  the product's earlier name, and so do its scopes and usage product ids. They are the same
-  whether you call `/v1/cpaas/...` or the older `/v1/relay/...`, which still works unchanged
-  and will keep working. An integration written against `/v1/relay/...` needs no change.
+  Some CPaaS codes still say `relay` (`relay_voice_disabled`, `relay_sms_unavailable`), from
+  the product's earlier name, and so do some scopes and usage product ids. "OTP" in the Product
+  column is `POST /v1/cpaas/otp` and its calls, on every channel.
 </Note>
 
 | `code` | Status | Product | What happened | What to do |
@@ -84,8 +83,8 @@ Two fields ride along on specific failures:
 | `insufficient_scope` | 403 | All | The key is real but was not granted this capability. `requiredScope` names the one it needs | Create a key with that scope. Scopes cannot be changed after creation |
 | `project_archived` | 401, 409 | All | **401, on an API key:** the key's project is archived. Checked before any product gate. Voice jobs already queued on the project stop before their next call: see [failures that are not status codes](#failures-that-are-not-status-codes). **409, on the dashboard API:** a change to an archived project, or to anything filed under it. An archived project is read-only: only restoring it, revoking its keys and stopping a rented number's renewal go through, and a refused change writes and charges nothing | Restore the project (a `PATCH` with only `{ "archived": false }`), or use a key from an active one |
 | `invalid_request` | 400 | All | Shape or limit failure. `error` says which, and `fields` may name them | Fix the payload. Watch the casing: Manifold is `snake_case`, Tristack CPaaS is `camelCase` |
-| `insufficient_balance` | 402 | All | The balance cannot cover the estimated hold. `requiredPaise` is included. Checked before any provider call | Top up, then retry. Nothing was spent |
-| `product_daily_cap_reached` | 402 | All | The project's daily [spending cap](/platform/spending-caps) for this product would be exceeded. `capPaise`, `spentTodayPaise`, `requiredPaise` and `resetsAt` are included. Nothing was charged | Wait for midnight India time, or raise the cap in the project's settings |
+| `insufficient_balance` | 402 | All | The balance cannot cover the estimated hold. `requiredPaise` is included, except on OTP, whose answer carries only `error` and `code`. Checked before any provider call | Top up, then retry. Nothing was spent |
+| `product_daily_cap_reached` | 402 | All | The project's daily [spending cap](/platform/spending-caps) for this product would be exceeded. `capPaise`, `spentTodayPaise`, `requiredPaise` and `resetsAt` are included, except on OTP, whose answer carries only `error` and `code`. Nothing was charged | Wait for midnight India time, or raise the cap in the project's settings |
 | `manifold_disabled` | 403 | Manifold | Manifold is not switched on for this project | Turn the switch on. It applies to the next request, with no new key |
 | `invalid_reference` | 400 | Manifold | `metadata.user_id` (or `user`) is over 128 characters or not printable ASCII | Shorten it, or keep to ASCII. [Request references](/manifold/references) |
 | `invalid_cache_control` | 400 | Manifold | A malformed `cache_control`, one inside a `tool_result`, or a top-level one whose `ttl` differs from the last block's | [Prompt caching](/manifold/prompt-caching#rules) |
@@ -101,7 +100,7 @@ Two fields ride along on specific failures:
 | `request_too_large` | 413 | Manifold | A request body over 30,000,000 bytes | Send fewer or smaller images per request |
 | `count_tokens_unsupported` | 400 | Manifold | Token counting is not available for this model | [Counting tokens](/manifold/count-tokens#which-models) |
 | `rate_limited` | 429 | Manifold | More than 60 token counts a minute for this project | Retry after `Retry-After` seconds |
-| `unsupported_field` | 400 | Manifold, SMS, Custom SMS, SMS on your template | The body carried a top-level field this endpoint does not accept. It is refused rather than ignored, so nothing is billed for an answer to a request that was not the one you sent. `error` names the field and suggests a near match | Remove the field, or fix the spelling |
+| `unsupported_field` | 400 | Manifold, OTP, Custom SMS, SMS on your template | The body carried a top-level field this endpoint does not accept. It is refused rather than ignored, so nothing is billed for an answer to a request that was not the one you sent. `error` names the field, and on some routes suggests a near match | Remove the field, or fix the spelling |
 | `unknown_model` | 400 | Manifold | `model` is neither a known alias nor a catalog model id, or it is one the platform cannot serve. Both answer identically | Copy an alias from `GET /v1/manifold/models`, which lists exactly what this key can call |
 | `model_not_allowed` | 403 | Manifold | The model is real and servable, but this project's allowlist does not carry it. Refused before the hold | Add the alias under the project's model settings, or call one that is on the list |
 | `provider_rejected` | 400 | Manifold | The model provider refused the request, for example an image sent to a model without vision | Fix the request. Check the model accepts what you sent |
@@ -109,7 +108,7 @@ Two fields ride along on specific failures:
 | `provider_throttled` | 429 | Manifold | The model provider is throttling. Not a Tristack rate limit | Retry with exponential backoff and jitter |
 | `model_busy` | 429 | Manifold | An image model makes one image per minute for the whole platform, and this minute's image is taken, by you or by another customer. Carries a `Retry-After` header and `retry_after_seconds`. Refused before the hold, so nothing was charged | Wait that many seconds, then retry, in a loop with a limit. Or call another image model, which has its own slot. [Images →](/manifold/images#one-image-a-minute-per-model) |
 | `content_filtered` | 400 | Manifold | The image model's safety filter blocked the prompt or the image it made. The hold is released, so nothing was charged | Reword the prompt. The filter belongs to the model and cannot be switched off |
-| `provider_error` | 502 | All | Any other provider failure: the model provider, the mail provider, the SMS operator or the number provider. The hold is released, with two exceptions: a large embeddings batch that failed part-way settles for the vectors it did produce, and a Manifold stream that failed after text reached you is charged for that text | Retry. If it persists, send support the id from the response (`mfr_…`, `emb_…`, `rle_…` or `sms_…`) |
+| `provider_error` | 502 | All | Any other provider failure: the model provider, the mail provider, the SMS operator or the number provider. The hold is released, with two exceptions: a large embeddings batch that failed part-way settles for the vectors it did produce, and a Manifold stream that failed after text reached you is charged for that text | Retry. If it persists, send support the id from the response (`mfr_…`, `emb_…` or `rle_…`), or the request's time from the project's API logs |
 | `service_paused` | 503 | All | Tristack has paused the product for a while, for maintenance. Refused before anything is charged | Try again later |
 | `model_kind_mismatch` | 400 | Manifold | The alias is real but belongs to another surface: an embedding or image model sent to `/v1/manifold/messages`, a chat or image model sent to `/v1/manifold/embeddings`, or a chat or embedding model sent to `/v1/manifold/images`. The OpenAI-compatible routes answer the same way | Send it to the route that serves it. `GET /v1/manifold/models` reports each alias's `kind` |
 | `invalid_input` | 400 | Manifold | `input` on an embeddings request is missing, empty, or neither a string nor an array | Send a non-empty string, or an array of them |
@@ -130,7 +129,7 @@ Two fields ride along on specific failures:
 | `document_too_large` | 400 | Voice | A verification document is over 5 MB | Send a smaller scan. This is refused before anything is forwarded, so nothing was uploaded |
 | `unsupported_document_type` | 400 | Voice | A verification document is not a PDF, JPEG or PNG | Convert it and submit again |
 | `number_unavailable` | 409 | Voice | The number was taken between your search and your purchase | Search again and pick another. The wallet hold is released, so nothing was charged |
-| `invalid_phone_number` | 400 | Voice, SMS, Custom SMS, SMS on your template, WhatsApp | A number in `to` is not one the channel can reach: a dialable Indian mobile for Voice, a mobile in any country for SMS (with its country code outside India), an international number for WhatsApp. On Voice, `error` names the index and the value you sent; on Custom SMS and SMS on your template, `index` is its position in `to`, and a `502` with this code means the network refused the numbers | Drop or correct it. Voice refuses landlines and foreign numbers. SMS refuses landlines and premium-rate, toll-free and shared-cost numbers |
+| `invalid_phone_number` | 400 | Voice, Custom SMS, SMS on your template | A number in `to` is not one the channel can reach: a dialable Indian mobile for Voice, a mobile in any country for Custom SMS (with its country code outside India), an Indian mobile for SMS on your template. On Voice, `error` names the index and the value you sent; on Custom SMS and SMS on your template, `index` is its position in `to`, and a `502` with this code means the network refused the numbers | Drop or correct it. Voice refuses landlines and foreign numbers. SMS refuses landlines and premium-rate, toll-free and shared-cost numbers |
 | `unknown_voice` | 400 | Voice | `voice` is not a selectable alias. A voice the operator switched off answers identically | Take an alias from `GET /v1/cpaas/voice/voices`, or omit `voice` for the default |
 | `invalid_audio_id` | 400 | Voice | `audioId` is not shaped like one (`aud_` plus 24 lowercase hex). Checked before any lookup | Send the exact `audioId` from an earlier response |
 | `audio_not_found` | 404 | Voice | No such recording on this account. Another account's id answers identically | Send `text` instead and keep the new `audioId` |
@@ -158,7 +157,7 @@ Two fields ride along on specific failures:
 | `attachment_type_not_allowed` | 400 | Email | An executable type, by extension **or** by declared content type: `.exe`, `.scr`, `.bat`, `.cmd`, `.com`, `.pif`, `.js`, `.vbs`, `.jar` | Host the file and send a link. Most mail providers reject executable attachments anyway |
 | `invalid_header` | 400 | Email | A `headers` key is not `X-` prefixed, or a name or value carried a line break. Anything else would let a caller forge `From`, `Received`, `Return-Path` or `DKIM-Signature` on a domain we sign | Prefix your own headers with `X-` |
 | `invalid_tag` | 400 | Email | A `tags` key or value used something outside letters, digits, underscores and dashes, or was empty. Refused rather than dropped, because the provider rejects the whole send over one bad tag | Use `campaign` / `receipts_2026-08` style tokens |
-| `rate_limited` | 429 | Email, SMS, SMS on your template, WhatsApp, access tokens | Too many sends from this project. On Email that is over 5 per second for the project, or the platform ceiling. On SMS and SMS on your template, the project's SMS send rate stayed full for 10 seconds. Refused before the hold. On the dashboard API with an access token: over 300 requests a minute across the person's tokens, or over 30 failed token attempts a minute from one IP address | Wait the `Retry-After` interval, then retry |
+| `rate_limited` | 429 | Email, OTP, SMS on your template, access tokens | Too many sends from this project. On Email that is over 5 per second for the project, or the platform ceiling. On OTP, too many codes to this number or from this project in the hour, the day or, once your identity check is verified, the minute set on the OTP tab, or the project's 300 SMS outside India in 24 hours. On SMS on your template, the project's SMS send rate stayed full for 10 seconds. Refused before the hold. On the dashboard API with an access token: over 300 requests a minute across the person's tokens, or over 30 failed token attempts a minute from one IP address | Wait the `Retry-After` interval, then retry |
 | `invalid_template_name` | 400 | Email | A template name that is not letters, digits, `-` and `_`, up to 64, starting with a letter or digit | Rename it |
 | `invalid_template` | 400 | Email | A template with no subject, no body at all, a subject or body past its ceiling, or a line break in the subject | Fix what `error` names |
 | `invalid_placeholder` | 400 | Email | A `{{…}}` in a template that is not a plain name | Fix the placeholder the message quotes |
@@ -179,32 +178,45 @@ Two fields ride along on specific failures:
 | `speech_quota_exhausted` | 502 | Voice | The speech provider's quota is spent. The hold is released | Retry later, and tell support |
 | `speech_provider_throttled` | 502 | Voice | The speech provider is rate limiting. The hold is released | Retry shortly with backoff |
 | `speech_provider_error` | 502 | Voice | Any other synthesis failure, including an unreachable provider. The hold is released | Retry. If it persists, contact support |
-| `relay_sms_disabled` | 403 | SMS | SMS codes are not switched on for this project | Turn on **SMS codes** on the project's OTP tab. No new key needed |
-| `relay_sms_unavailable` | 503 | SMS, Custom SMS, SMS on your template | SMS is off, or unable to send, on this deployment. Nothing was charged | Contact support. It never means your wallet: that would be a `402` |
-| `no_sender_identity` | 400 | SMS | Neither your own DLT header nor Tristack's shared header is available for this project | Register your own on the project's OTP tab, or ask support to enable the shared header |
-| `app_name_required` | 400 | SMS | The project has no approved app name and none waiting for review. Every code under Tristack's shared header, and every code abroad, names the business it is for | Set the app name and a link to your website or app listing on the project's OTP tab, for Tristack to review. [How](/cpaas/sms/index#setting-your-app-name). Nothing was charged |
-| `app_name_pending` | 403 | SMS | The project's app name is waiting for Tristack's review, and the number is not one of the account's verified test numbers. Until the name is approved, codes go only to those | Wait for the approval, or [verify a domain that matches the name](/cpaas/sms/index#instant-approval-through-your-domain) to have it approved at once. Test meanwhile with the account's test numbers, set on the OTP tab. [How](/cpaas/sms/index#setting-your-app-name). Nothing was charged |
-| `template_missing` | 400 | SMS | No approved template text is configured for this send | Paste it on the project's OTP tab |
-| `template_variable_mismatch` | 400 | SMS, SMS on your template | Your registered template's placeholders do not match what is being filled in. On SMS on your template: `variables` does not hold one value per blank | Re-copy the approved text on the project's OTP tab, or send one value per blank, in order |
-| `template_variable_too_long` | 400 | SMS, SMS on your template | A value exceeds DLT's 30-character ceiling | Shorten it |
-| `template_variable_empty` | 400 | SMS, SMS on your template | A placeholder has no value | Fill it on the project's OTP tab, or in `variables` |
-| `template_variable_invalid` | 400 | SMS, SMS on your template | A value carries a `\|`, a line break, stray spacing, or would produce a doubled space. On SMS on your template, a control character too | Fix the value |
-| `recipient_rate_limited` | 429 | SMS, WhatsApp | This number is over its cap (for SMS codes on an account with a verified identity check, the project's codes per number per minute) | Wait, or offer the person another route |
-| `project_volume_capped` | 429 | SMS | The project is over its hourly or daily message ceiling, or over its 300 messages outside India in 24 hours | Ask support for it to be raised |
+| `unknown_channel` | 400 | OTP | `channel` is missing or not one of `sms`, `whatsapp`, `voice`, `email` | Send one of the four. `GET /v1/cpaas/otp/channels` lists them |
+| `missing_identifier` | 400 | OTP | The channel's identifier is missing (`phone` for SMS, WhatsApp and voice, `email` for email), or on a send again it is not the one the verification was started with | Send the same number or address as on the start |
+| `invalid_recipient` | 400 | OTP | Not a number or address the channel can reach: a typo, a landline, a premium-rate number, or a number outside India for a voice call. Refused before anything is charged | Correct it, or use another channel |
+| `product_not_enabled` | 403 | OTP | The channel's switch is off for this project. The sentence mentions a new key, but none is needed | Turn the channel on in the dashboard. It applies to the next request |
+| `from_domain_not_verified` | 403 | OTP | A code by email, and the project has no verified sending domain | [Verify a domain](/cpaas/email/domains) on the project's Email tab |
+| `relay_voice_unavailable` | 403 | OTP | Voice codes cannot be sent right now. Nothing in your setup changes that | Use another channel |
+| `channel_unavailable` | 503 | OTP | The channel is not running on Tristack right now | Use another channel |
+| `channel_not_deployed` | 403 | OTP | The channel is not running on this deployment | Use another channel |
+| `delivery_cap_reached` | 409 | OTP | A verification has had its four deliveries, or its one voice call | Start a new verification |
+| `verification_not_found` | 404 | OTP | No verification with that id for this project. Another project's id answers identically | Check the id came from this project's start |
+| `wrong_code` | 400 | OTP | A check with the wrong digits, or the wrong number of digits (which uses no attempt). `remainingAttempts` says how many guesses are left | Ask the person to try again |
+| `too_many_attempts` | 409 | OTP | Five wrong guesses. The code is dead, even for the right digits | Start a new verification |
+| `code_expired` | 409 | OTP | The code is past its `expiresAt`, ten minutes after the start | Start a new verification |
+| `already_finished` | 409 | OTP | The code was already verified, or a newer code to the same person replaced it | Nothing if they are through; otherwise use the newest code |
+| `rate_limited` | 502, 503 | OTP | `503` on SMS: the project's SMS send rate stayed full for 10 seconds, with no `Retry-After`. `502` on WhatsApp: too many WhatsApp sends from this project in the same moment. Nothing was charged | Retry in a few seconds |
+| `verify_unavailable` | 503 | OTP | The code could not be sent, on our side, or a code that cannot be sent again. Nothing was charged | Retry shortly, or start a new verification |
+| `provider_refused` | 502 | OTP | The channel refused this send, for a reason it gave no code for. Nothing was charged | Act on `error`, or use another channel |
+| `relay_sms_unavailable` | 503 | OTP, Custom SMS, SMS on your template | SMS is off, or unable to send, on this deployment. Nothing was charged | Contact support. It never means your wallet: that would be a `402` |
+| `no_sender_identity` | 403, 502 | OTP | Neither your own DLT header nor Tristack's shared header is available for this project. `403` when the SMS channel cannot send at all, `502` for an Indian number when only numbers abroad can be reached | Register your own on the project's OTP tab, or ask support to enable the shared header |
+| `app_name_required` | 502 | OTP | The project has no approved app name and none waiting for review. Every code under Tristack's shared header, and every code abroad, names the business it is for | Set the app name and a link to your website or app listing on the project's OTP tab, for Tristack to review. [How](/cpaas/sms/index#setting-your-app-name). Nothing was charged |
+| `app_name_pending` | 502 | OTP | The project's app name is waiting for Tristack's review, and the number is not one of the account's verified test numbers. Until the name is approved, codes go only to those | Wait for the approval, or [verify a domain that matches the name](/cpaas/sms/index#instant-approval-through-your-domain) to have it approved at once. Test meanwhile with the account's test numbers, set on the OTP tab. [How](/cpaas/sms/index#setting-your-app-name). Nothing was charged |
+| `template_missing` | 502 | OTP | No approved template text is configured for your own sender | Paste it on the project's OTP tab |
+| `template_variable_mismatch` | 400, 502 | OTP, SMS on your template | Your registered template's placeholders do not match what is being filled in. On SMS on your template (`400`): `variables` does not hold one value per blank. On OTP (`502`): the values set for your own sender | Re-copy the approved text on the project's OTP tab, or send one value per blank, in order |
+| `template_variable_too_long` | 400, 502 | OTP, SMS on your template | A value exceeds DLT's 30-character ceiling. `502` on OTP | Shorten it |
+| `template_variable_empty` | 400, 502 | OTP, SMS on your template | A placeholder has no value. `502` on OTP | Fill it on the project's OTP tab, or in `variables` |
+| `template_variable_invalid` | 400, 502 | OTP, SMS on your template | A value carries a `\|`, a line break, stray spacing, or would produce a doubled space. On SMS on your template, a control character too. `502` on OTP | Fix the value |
 | `daily_send_limit` | 429 | Email | The verified account's own daily sending limit. Nothing was charged | Wait, or contact support |
-| `kyc_daily_limit` | 429 | SMS | The account is past its 30 days without a verified identity check, and has sent 200 codes under Tristack's header or abroad in the last 24 hours. `Retry-After` says when the next one can go | Complete the identity check on the dashboard's Profile page. [How](/cpaas/sms/index#identity-check-kyc). Nothing was charged |
-| `dlt_sender_not_approved` | 502 | SMS, SMS on your template | The operator refused the sender header | Check spelling, letter case and the telemarketer binding. [DLT setup](/cpaas/sms/dlt-setup) |
-| `dlt_template_not_approved` | 502 | SMS, SMS on your template | The operator refused the content template | The text must match your registration exactly |
-| `dlt_blacklisted` | 502 | SMS, SMS on your template | The header or template is blacklisted on DLT | Settle it with your operator |
-| `dlt_content_rejected` | 502 | SMS, Custom SMS, SMS on your template | The operator refused the content | Usually a link or an unexpected character |
-| `provider_rate_limited` | 502 | SMS, Custom SMS, SMS on your template | Refused as a repeat to the same number too quickly | Back off |
-| `international_sms_disabled` | 403 | SMS | A number outside India, and the project's International SMS switch is off | Turn on International SMS on the project's OTP tab in the dashboard. No new key needed |
-| `international_sms_unavailable` | 503 | SMS, Custom SMS | Tristack is not sending SMS outside India yet. Every number abroad answers this until sending abroad opens, even with the switch on. Nothing was charged | Send Indian numbers as usual. Reach a number abroad another way, for example WhatsApp |
-| `sms_country_unavailable` | 400 | SMS, Custom SMS | The number is in a country Tristack cannot send to yet, because it needs a sender registration. Refused before the hold | Reach the person another way. [The list](/cpaas/sms/countries#countries-not-available-yet) |
-| `recipient_opted_out` | 502 | SMS | The recipient abroad replied STOP to an earlier message. The hold is released | Do not retry. Reach the person another way |
-| `otp_not_found` | 404 | SMS, WhatsApp | No code with that id for this project. Another project's id answers identically | Check the id came from this project's send |
-| `invalid_code_length` | 400 | SMS, WhatsApp, OTP | `codeLength` on a send is not a whole number from 4 to 10. Refused before anything is charged | Send 4 to 10, or leave it out to use the project's code length. [Code length](/platform/projects-and-keys#one-time-code-length) |
-| `code_too_long_for_template` | 400 | SMS, OTP, Dashboard API | At this code length the SMS would need more messages than with 6 digits, on the project's template or on the text sent abroad. `error` names the longest length that fits. A send is refused before anything is charged; a project's `otpCodeLength` is not saved | Use that length or fewer, in `codeLength` or in the project's code length, or a template with a shorter text. [Why](/platform/projects-and-keys#a-code-must-fit-the-sms-template) |
+| `kyc_daily_limit` | 502 | OTP | The account is past its 30 days without a verified identity check, and has sent 200 codes by SMS under Tristack's header or abroad in the last 24 hours | Complete the identity check on the dashboard's Profile page. [How](/cpaas/sms/index#identity-check-kyc). Nothing was charged |
+| `dlt_sender_not_approved` | 502 | OTP, SMS on your template | The operator refused the sender header | Check spelling, letter case and the telemarketer binding. [DLT setup](/cpaas/sms/dlt-setup) |
+| `dlt_template_not_approved` | 502 | OTP, SMS on your template | The operator refused the content template | The text must match your registration exactly |
+| `dlt_blacklisted` | 502 | OTP, SMS on your template | The header or template is blacklisted on DLT | Settle it with your operator |
+| `dlt_content_rejected` | 502 | OTP, Custom SMS, SMS on your template | The operator refused the content | Usually a link or an unexpected character |
+| `provider_rate_limited` | 502 | OTP, Custom SMS, SMS on your template | Refused as a repeat to the same number too quickly | Back off |
+| `international_sms_disabled` | 403 | OTP | A number outside India, and the project's International SMS switch is off | Turn on International SMS on the project's OTP tab in the dashboard. No new key needed |
+| `international_sms_unavailable` | 503 | OTP, Custom SMS | Tristack is not sending SMS outside India right now. Every number abroad answers this, even with the switch on. Nothing was charged | Send Indian numbers as usual. Reach a number abroad another way, for example WhatsApp |
+| `sms_country_unavailable` | 400, 403 | OTP, Custom SMS | The number is in a country Tristack cannot send to yet, because it needs a sender registration. `403` on OTP, `400` on Custom SMS. Refused before the hold | Reach the person another way. [The list](/cpaas/sms/countries#countries-not-available-yet) |
+| `recipient_opted_out` | 502 | OTP | The recipient abroad replied STOP to an earlier message. The hold is released | Do not retry. Reach the person another way |
+| `invalid_code_length` | 400 | OTP | `codeLength` on a start is not a whole number from 4 to 10. Refused before anything is charged | Send 4 to 10, or leave it out to use the project's code length. [Code length](/platform/projects-and-keys#one-time-code-length) |
+| `code_too_long_for_template` | 400 | OTP, Dashboard API | At this code length the SMS would need more messages than with 6 digits, on the project's template or on the text sent abroad. `error` names the longest length that fits. A send is refused before anything is charged; a project's `otpCodeLength` is not saved | Use that length or fewer, in `codeLength` or in the project's code length, or a template with a shorter text. [Why](/platform/projects-and-keys#a-code-must-fit-the-sms-template) |
 | `relay_sms_custom_disabled` | 403 | Custom SMS | Custom SMS is not switched on for this project | Turn it on, on the project's SMS tab in the dashboard. No new key needed |
 | `kyc_required` | 403 | Custom SMS | The account's identity check (KYC) is not verified, and custom SMS needs it before the first send. Nothing was charged | Complete it on the dashboard's Profile page. [How](/cpaas/sms/index#identity-check-kyc) |
 | `custom_sms_paused` | 403 | Custom SMS, SMS on your template | Tristack has paused SMS for this account, custom text and sends on your DLT template alike. One-time codes are not affected. Nothing was charged | [Contact support](/platform/support) |
@@ -229,15 +241,14 @@ Two fields ride along on specific failures:
 | `template_india_only` | 400 | SMS on your template | A number in `to` is outside India. `index` is its position in `to`. Nothing was charged | Drop it, or send that number custom text |
 | `template_too_long` | 400 | SMS on your template | Filled in, the message needs more than 10 SMS parts | Use shorter values |
 | `template_sms_daily_limit` | 429 | SMS on your template | The account's identity check is not verified, and it would pass 1,000 recipients on its DLT templates on this calendar day in India. `Retry-After` says how long until midnight in India. Nothing was charged | Wait for the next day, or complete the identity check: a verified account has no daily limit. [Limits](/cpaas/sms/dlt-template#limits) |
-| `relay_whatsapp_disabled` | 403 | WhatsApp | WhatsApp is not switched on for this project | Turn it on. No new key needed |
-| `relay_whatsapp_unavailable` | 503 | WhatsApp | WhatsApp is off here. Nothing was charged | Try again later |
-| `whatsapp_not_configured` | 400 | WhatsApp | The project has no WhatsApp credentials stored | Add them on the project's WhatsApp tab. [Setting up with Meta](/cpaas/whatsapp/meta-setup) |
-| `whatsapp_sender_restricted` | 502 | WhatsApp | Meta has restricted your own WhatsApp number or its business account | Check it in WhatsApp Manager |
-| `credential_unreadable` | 409 | WhatsApp | The stored access token could not be decrypted | Enter it again on the project's WhatsApp tab |
-| `whatsapp_token_invalid` | 502 | WhatsApp | Meta refused the token, or the number is not ready | Paste a new token, or finish registering the number. [Meta setup](/cpaas/whatsapp/meta-setup) |
-| `whatsapp_template_not_approved` | 502 | WhatsApp | The template name, language or parameter count does not match an approved template | Check it in WhatsApp Manager |
-| `whatsapp_recipient_unreachable` | 502 | WhatsApp | The number is not on WhatsApp, or will not accept messages from this business | Nothing to retry |
-| `whatsapp_throttled` | 502 | WhatsApp | Meta is throttling the number | Retry with backoff |
+| `relay_whatsapp_unavailable` | 503 | OTP | WhatsApp is off here. Nothing was charged | Try again later, or use another channel |
+| `whatsapp_not_configured` | 403 | OTP | The project has no WhatsApp credentials stored | Add them on the project's WhatsApp tab. [Setting up with Meta](/cpaas/whatsapp/meta-setup) |
+| `whatsapp_sender_restricted` | 502 | OTP | Meta has restricted your own WhatsApp number or its business account | Check it in WhatsApp Manager |
+| `credential_unreadable` | 403 | OTP | The stored WhatsApp access token could not be decrypted | Enter it again on the project's WhatsApp tab |
+| `whatsapp_token_invalid` | 502 | OTP | Meta refused the token, or the number is not ready | Paste a new token, or finish registering the number. [Meta setup](/cpaas/whatsapp/meta-setup) |
+| `whatsapp_template_not_approved` | 502 | OTP | The template name, language or parameter count does not match an approved template | Check it in WhatsApp Manager |
+| `whatsapp_recipient_unreachable` | 502 | OTP | The number is not on WhatsApp, or will not accept messages from this business | Nothing to retry |
+| `whatsapp_throttled` | 502 | OTP | Meta is throttling the number | Retry with backoff |
 
 <Accordion title="Codes from the dashboard API" icon="gauge">
   These come from the account and wallet routes under `/api/v1`, which use your session token
@@ -344,13 +355,13 @@ Almost nothing, by design. The order of checks is deliberate:
   <Step title="Authentication and product gates">
     `invalid_api_key`, `account_disabled`, `project_archived`, `insufficient_scope`, every
     product and channel switch (`manifold_disabled`, `relay_voice_disabled`,
-    `relay_email_disabled`, `relay_whatsapp_disabled`, `relay_sms_disabled`,
+    `relay_email_disabled`, `product_not_enabled`,
     `relay_sms_custom_disabled`, `relay_sms_template_disabled`, `international_sms_disabled`)
     and every `..._unavailable` code are decided before any money is touched.
   </Step>
   <Step title="Validation and allowlists">
     `invalid_request`, `unknown_model`, `model_not_allowed`, `invalid_phone_number`,
-    `sms_country_unavailable`, `unknown_voice`, `invalid_audio_id` and `invalid_callback_url`
+    `invalid_recipient`, `sms_country_unavailable`, `unknown_voice`, `invalid_audio_id` and `invalid_callback_url`
     are all refused before the wallet hold. So are Email's `from_domain_not_verified`, `invalid_address`,
     `no_recipients`, `empty_body`, `header_injection`, `subject_too_long` and
     `message_too_large`, and `rate_limited` is refused before the hold too. An image model's
@@ -389,9 +400,8 @@ Almost nothing, by design. The order of checks is deliberate:
 <Note>
   Manifold and Voice are not throttled on purpose: your wallet is the limit. Manifold's image
   models are the exception there, because each one makes only one image a minute for the whole
-  platform. Email is an exception too, because email sending is rate-limited to protect deliverability, and SMS and
-  WhatsApp hold each project and each recipient to send limits of their own (`rate_limited`,
-  `recipient_rate_limited`).
+  platform. Email is an exception too, because email sending is rate-limited to protect deliverability, and OTP
+  holds each project and each recipient to send limits of its own (`rate_limited`).
 
   The rest of the dashboard API, including the signed-in account routes such as the profile,
   is not rate limited when called from a signed-in session, except saving billing details. Called with an access token, it

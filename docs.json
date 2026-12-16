@@ -158,6 +158,16 @@
             "group": "Tristack CPaaS",
             "pages": [
               {
+                "group": "OTP",
+                "pages": [
+                  "api-reference/cpaas/otp/start",
+                  "api-reference/cpaas/otp/check",
+                  "api-reference/cpaas/otp/send",
+                  "api-reference/cpaas/otp/channels",
+                  "api-reference/cpaas/otp/sms-countries"
+                ]
+              },
+              {
                 "group": "Voice",
                 "pages": [
                   "api-reference/cpaas/voice/send",
@@ -177,21 +187,10 @@
                 ]
               },
               {
-                "group": "WhatsApp",
-                "pages": [
-                  "api-reference/cpaas/whatsapp/otp",
-                  "api-reference/cpaas/whatsapp/verify"
-                ]
-              },
-              {
                 "group": "SMS",
                 "pages": [
                   "api-reference/cpaas/sms/custom",
-                  "api-reference/cpaas/sms/custom-status",
-                  "api-reference/cpaas/sms/otp",
-                  "api-reference/cpaas/sms/verify",
-                  "api-reference/cpaas/sms/status",
-                  "api-reference/cpaas/sms/countries"
+                  "api-reference/cpaas/sms/custom-status"
                 ]
               }
             ]
@@ -266,6 +265,54 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/api-reference/cpaas/sms/otp",
+      "destination": "/api-reference/cpaas/otp/start"
+    },
+    {
+      "source": "/api-reference/cpaas/sms/verify",
+      "destination": "/api-reference/cpaas/otp/check"
+    },
+    {
+      "source": "/api-reference/cpaas/sms/countries",
+      "destination": "/api-reference/cpaas/otp/sms-countries"
+    },
+    {
+      "source": "/api-reference/cpaas/whatsapp/otp",
+      "destination": "/api-reference/cpaas/otp/start"
+    },
+    {
+      "source": "/api-reference/cpaas/whatsapp/verify",
+      "destination": "/api-reference/cpaas/otp/check"
+    },
+    {
+      "source": "/api-reference/cpaas/sms/status",
+      "destination": "/cpaas/otp/index"
+    },
+    {
+      "source": "/api-reference/relay-sms/otp",
+      "destination": "/api-reference/cpaas/otp/start"
+    },
+    {
+      "source": "/api-reference/relay-sms/verify",
+      "destination": "/api-reference/cpaas/otp/check"
+    },
+    {
+      "source": "/api-reference/relay-sms/countries",
+      "destination": "/api-reference/cpaas/otp/sms-countries"
+    },
+    {
+      "source": "/api-reference/relay-whatsapp/otp",
+      "destination": "/api-reference/cpaas/otp/start"
+    },
+    {
+      "source": "/api-reference/relay-whatsapp/verify",
+      "destination": "/api-reference/cpaas/otp/check"
+    },
+    {
+      "source": "/api-reference/relay-sms/status",
+      "destination": "/cpaas/otp/index"
+    },
     {
       "source": "/relay",
       "destination": "/cpaas/index"

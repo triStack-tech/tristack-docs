@@ -31,7 +31,7 @@ Charged on the **send**, never on the verify. The send is what we did work for; 
 person fumbling their code four times costs you nothing extra.
 
 The balance is held before anything reaches WhatsApp. If it cannot be covered you get
-`insufficient_balance` with the amount required, and nothing is sent.
+`402 insufficient_balance`, and nothing is sent.
 
 ## What is not charged
 
@@ -48,10 +48,10 @@ The balance is held before anything reaches WhatsApp. If it cannot be covered yo
 ## Reading it back
 
 Each send carries `costPaise` in its own response, and the wallet ledger records the charge
-against the same `otp_…` id, so a line on an invoice can be traced to the exact request that
-made it. Each send is also a line on the **Usage** page and in `GET /api/v1/usage/events`, as
-product `relay_whatsapp` beside Manifold AI and the other channels, with the number it went to,
-masked. The ledger and usage show the same charge; it is taken once.
+against the same `ver_…` id, so a line on an invoice can be traced to the exact request that
+made it. Each send is also a line on the **Usage** page and in `GET /api/v1/usage/events`, under
+OTP with WhatsApp as the channel, beside Manifold AI and the other channels, with the number it
+went to, masked. The ledger and usage show the same charge; it is taken once.
 
 <Note>
   The rate is recorded on every send as it stood at that moment, so a price that changes later
