@@ -12,6 +12,25 @@ live.
   recognise.
 </Info>
 
+<Update label="2026-12-18" description="App name guidelines, instant approval through business KYC, and app name notices">
+
+  **App name guidelines.** The SMS codes page and the project's OTP tab list the rules for an app name,
+  and the OTP tab shows the ways to get a waiting name approved. [Setting your app name](/cpaas/sms/index#setting-your-app-name)
+
+  **Instant approval through your business KYC.** An app name that is the legal name of your verified
+  business KYC, without its legal form (Private Limited, LLP and so on), is approved at once, also
+  for a name already waiting when Tristack verifies your KYC. [Instant approval through your business KYC](/cpaas/sms/index#instant-approval-through-your-business-kyc)
+
+  **You are told.** While a project's app name waits or was not approved, every dashboard page shows a
+  banner, and Tristack's decision appears on your Notifications page. The `app_name_pending` and
+  `app_name_required` messages now point to the project's OTP tab. Error codes and statuses are
+  unchanged.
+
+  **Projects list.** Each project carries an optional `smsAppName`, `{ status, name }`, with status
+  `approved`, `waiting` or `not_approved`, or null when the project never had an app name.
+
+</Update>
+
 <Update label="2026-12-16" description="Team members with roles, invitations by email or WhatsApp number, and an account switcher">
 
   **Team members.** Add people to your account and give each one exactly the access they need: a

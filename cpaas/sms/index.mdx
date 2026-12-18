@@ -78,6 +78,19 @@ A name anyone could type is no protection: a code "for your bank" sent under Tri
 is exactly what a fraudster wants. So a person at Tristack checks every app name against the
 business it claims to be before any code carries it to the public.
 
+**App name guidelines.** The same rules the review applies:
+
+- Use the name of your own business, app or website: the name the people getting the codes know.
+- Letters, numbers and single spaces, up to 30 characters.
+- Never another company's name, or a bank's, payment app's, government body's, telecom's or large
+  brand's. Such names are refused on the spot.
+- Approved at once when the name matches a website domain you verify, or the legal name of your
+  verified business KYC. See [Instant approval through your domain](#instant-approval-through-your-domain)
+  and [Instant approval through your business KYC](#instant-approval-through-your-business-kyc).
+- Otherwise a person at Tristack reviews it, usually within a working day, and may ask for proof that
+  you speak for the business. If you build the app for another business, or have no website, tell us
+  on the dashboard's **Support** page.
+
 1. **Set the name and a link.** On the project's **OTP** tab, enter the name (letters, numbers
    and single spaces, up to 30 characters) and a link to your website or your app's store
    listing. The name goes to Tristack for review. Names of banks, payment apps, government
@@ -89,6 +102,10 @@ business it claims to be before any code carries it to the public.
    answers `502 app_name_pending`, and nothing is charged.
 3. **Once approved, it goes to everyone.** Every code from the project carries the name from
    then on. A rejected name shows its reason on the tab; enter a different one to try again.
+
+While a project's name waits, or was not approved, every dashboard page shows a banner that links
+to its app name on the **OTP** tab. When Tristack decides, the decision and any reason appear on
+your **Notifications** page.
 
 **Switching SMS codes or OTP on asks for one for you.** When a project with no app name turns
 SMS codes or OTP on, Tristack sends its project name for review as the app name ("agrim-suchak" becomes
@@ -158,6 +175,25 @@ optional: it defaults to your domain.
 Tristack still sees every name approved this way and can revoke it. Removing a domain later
 does not undo a name it approved. Nothing changes in the API: once the name is approved,
 sends simply stop answering `app_name_pending`.
+
+### Instant approval through your business KYC
+
+Once Tristack has verified your account's KYC as a **business** (a company, firm or LLP with a PAN
+of its own), an app name that is your legal name needs no review. Your legal name counts without its
+legal form: Private Limited, Pvt Ltd, Limited, LLP, OPC, Company, Corporation and Inc, and a leading
+"The" or "M/S".
+
+| Legal name on your KYC | App name | Result |
+| --- | --- | --- |
+| ACME BOOKS PRIVATE LIMITED | Acme Books | Approved at once |
+| Acme Books LLP | Acmebooks | Approved at once |
+| Acme Books India Private Limited | Acme Books | Goes to review |
+| ACME BOOKS PRIVATE LIMITED | Acme | Goes to review |
+
+It works in either order: a matching name is approved when you save it after your KYC is verified,
+and a matching name already waiting is approved the moment Tristack verifies your KYC. KYC as an
+individual or a sole proprietorship does not approve app names, because its legal name is a
+person's. The same names still go to review or are refused as with a domain (see above).
 
 ### Identity check (KYC)
 
