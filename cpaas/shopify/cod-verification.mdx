@@ -1,0 +1,98 @@
+---
+title: "COD verification for Shopify"
+description: "Our Shopify app sends a one-time code by SMS for every cash-on-delivery order, so you ship only the orders the buyer has confirmed. Billed through your Shopify bill."
+icon: "store"
+---
+
+Our app for Shopify stores confirms cash-on-delivery (COD) orders before you ship them. When a
+buyer places a COD order, the app sends a one-time code by SMS to the phone number on the order.
+The buyer enters it on the order's thank-you page, or later on the order status page, and the
+order is marked as confirmed. You ship the confirmed orders and hold the rest, which cuts fake
+orders and returns.
+
+You install it from the Shopify App Store and manage it inside your Shopify admin. You do not need
+a Tristack login, and you pay through your Shopify bill.
+
+| | |
+| --- | --- |
+| Who it is for | Shopify stores that take cash on delivery from buyers with Indian mobile numbers |
+| What the buyer gets | An SMS from TRISTK, our DLT-registered sender, naming your store |
+| Where the buyer enters the code | The thank-you page and the order status page |
+| What you get on each order | A tag (`cod-verified` or `cod-unverified`) and a record of when it was confirmed |
+| Price | 25 paise per SMS, on your Shopify bill, within a monthly cap you choose |
+
+## How it works for the buyer
+
+1. The buyer places an order and pays by cash on delivery.
+2. Within seconds an SMS arrives from TRISTK with a code and your store's name.
+3. The thank-you page shows a box asking for the code sent to the number on the order (shown
+   masked, for example `+91 ••••••1234`), with **Resend** after 30 seconds.
+4. The right code shows **Order confirmed**.
+
+A buyer who closed the page can enter the code later from the order status page, linked from
+Shopify's order confirmation email. Each code is valid for 10 minutes; a check after that sends a
+new one. Five wrong codes end a code, and **Resend** sends a new one. Each order gets at most
+3 SMS.
+
+## How it works for your store
+
+1. Install the app from the Shopify App Store.
+2. Approve the plan and choose your monthly cap (from Rs 100 to Rs 1,00,000; Rs 500 by default,
+   about 2,000 SMS). You can raise it later from the app; Shopify asks you to approve the change.
+3. Check the settings (below). The defaults work for most stores.
+
+From then on, every COD order gets the tag `cod-otp-pending` while it waits, then `cod-verified`
+once the buyer enters the code, or `cod-unverified` if the time you allow runs out. Filter your
+orders by tag and ship the verified ones. The order also carries a **COD verification** field
+showing whether and when it was confirmed.
+
+### Settings
+
+| Setting | Default | Choices |
+| --- | --- | --- |
+| Payment methods counted as COD | Every payment method whose name contains "cash on delivery" or "COD" | Pick your own from the list |
+| Code length | 6 digits | 4 to 6 digits |
+| Time the buyer has to confirm | 24 hours | 2 to 72 hours |
+| When that time runs out | Tag the order `cod-unverified` | Or cancel the order (Shopify restocks it and sends its own cancellation email) |
+| Daily SMS limit | 500 | Up to 5,000 a day |
+| The box on the thank-you page | A standard heading and text | Your own heading and text |
+
+The app's **Usage** page shows codes sent, confirmed and not confirmed, the SMS used and spent this
+billing period, your cap, and your latest COD orders with a date filter.
+
+## Your store's name in the SMS
+
+Indian rules (DLT) require the name in an SMS to be approved. If your store uses its own domain,
+such as `yourstore.in`, the app takes your store's name from it and approves it at once. A store
+with only its `myshopify.com` address waits for a short review by our team; the app shows this
+when you install it, and no SMS is sent until the name is approved. Adding your own domain later
+approves the name the next time you open the app.
+
+## When a code is not sent
+
+The order gets no tag and no SMS, and the app's order list says why, when:
+
+- the order has no Indian mobile number;
+- your store's name is still waiting for approval;
+- your daily SMS limit is reached;
+- your monthly cap on Shopify is used up, or no plan is approved (the app asks you to raise the cap;
+  Shopify also warns you when 90% of it is used);
+- the time to confirm ran out before any SMS could be sent.
+
+## Billing
+
+Every SMS costs 25 paise and is charged through your Shopify bill, never to a card or wallet with
+us. Shopify adds the charges to your bill within your monthly cap, so you never pay more than the
+cap you approved. There is no free allowance: a code that is never sent costs nothing.
+
+## Privacy
+
+Your store is responsible for its buyers' data, and we process it for you. We keep the phone
+number only as a one-way hash and a masked form, delete the order details Shopify sends us as soon
+as the order is processed, and answer Shopify's privacy requests for your buyers and your store.
+The details are in our [Privacy Policy](https://tristack.tech/privacy#shopify-app).
+
+## Help
+
+Write to [support@tristack.tech](mailto:support@tristack.tech) with your store's `myshopify.com`
+address and the order number.
