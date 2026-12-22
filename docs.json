@@ -117,6 +117,13 @@
                   "cpaas/sms/pricing",
                   "cpaas/sms/countries"
                 ]
+              },
+              {
+                "group": "Shopify",
+                "icon": "store",
+                "pages": [
+                  "cpaas/shopify/cod-verification"
+                ]
               }
             ]
           },
