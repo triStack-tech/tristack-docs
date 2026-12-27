@@ -171,9 +171,15 @@ they prevent is paid for by **you**: on your Tristack wallet, and on your Meta b
     code, which is charged and replaces the live one.
   </Accordion>
 
-  <Accordion title="Three codes per number per hour, ten per day" icon="gauge">
+  <Accordion title="Limits per phone number" icon="gauge">
+    Once your account's [identity check](/cpaas/sms/index#identity-check-kyc) is verified, an
+    Indian number can be sent 2 codes a minute, or the figure from 1 to 10 you set as
+    [codes per phone number](/platform/projects-and-keys#codes-per-phone-number-per-minute),
+    with no hourly or daily limit. Until then, and always for numbers outside India, the limit is
+    three codes an hour and ten a day.
+
     Counted per recipient, so one number being hammered cannot stop your other customers
-    signing in. Over the cap answers `429 rate_limited`, with a `Retry-After` header saying when
+    signing in. Over the limit answers `429 rate_limited`, with a `Retry-After` header saying when
     the next code can go.
 
     A reuse inside the resend window does not count against this, because nothing was sent.
