@@ -167,9 +167,11 @@ that length, charged like any send.
 
 ### Codes per phone number per minute
 
-On the project's OTP tab, **Codes per phone number** sets how many SMS codes one number may be
-sent in a minute, from 1 to 10. Empty means 2. It applies once the account's identity check is
-verified, and is then the only limit per number: there is no hourly or daily one. Without a
+On the project's OTP tab, **Codes per phone number** sets how many codes one Indian number
+may be sent in a minute by SMS, and as many again by WhatsApp, from 1 to 10. Empty means 2. It
+applies once the account's identity check is verified, and is then the only limit per number on
+those two channels: there is no hourly or daily one. Voice, email and numbers outside India keep
+3 codes an hour and 10 a day. Without a
 verified check, a number gets at most 3 codes an hour and 10 a day, whatever is set here. Over
 the limit answers `429 rate_limited`, with a `Retry-After` header.
 
