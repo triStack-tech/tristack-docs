@@ -208,6 +208,12 @@ key and body replays the first answer instead of being charged again.
 
 ## Images
 
+<Warning>
+  **Image generation is not available at the moment.** No image model is switched on, so
+  `GET /v1/manifold/models` lists none and every image request is refused without a charge. This
+  page describes how the endpoint works when a model is available.
+</Warning>
+
 `POST /v1/images/generations` takes OpenAI's image request and answers in OpenAI's image shape,
 so `images.generate` in an OpenAI SDK works with only the base URL changed. It is a translation
 of [`POST /v1/manifold/images`](/api-reference/manifold/images) and runs the same code: the same

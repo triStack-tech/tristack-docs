@@ -7,6 +7,12 @@ icon: "image"
 
 import ImageCatalog from '/snippets/image-catalog.mdx';
 
+<Warning>
+  **Image generation is not available at the moment.** No image model is switched on, so
+  `GET /v1/manifold/models` lists none and every image request is refused without a charge. This
+  page describes how the endpoint works when a model is available.
+</Warning>
+
 `POST /v1/manifold/images` turns a text prompt into one image, billed per image from the same
 prepaid wallet as everything else in Manifold. The image comes back inside the response, as
 base64.

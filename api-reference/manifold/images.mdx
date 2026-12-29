@@ -9,6 +9,12 @@ description: "POST /v1/manifold/images: every request field and its limits, the 
   **snake_case** on the wire (`aspect_ratio`, `media_type`).
 </Info>
 
+<Warning>
+  **Image generation is not available at the moment.** No image model is switched on, so
+  `GET /v1/manifold/models` lists none and every image request is refused without a charge. This
+  page describes how the endpoint works when a model is available.
+</Warning>
+
 Makes one image from a text prompt and returns it in the response as base64, billed to the
 wallet per image.
 
