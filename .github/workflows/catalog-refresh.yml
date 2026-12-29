@@ -73,7 +73,7 @@ jobs:
       - uses: actions/setup-node@v4
         # For `mint broken-links`.
         with:
-          node-version: "20"
+          node-version: 24
 
       - name: Keep the committed catalog to compare against
         run: cp data/models.json "$RUNNER_TEMP/models.before.json"
