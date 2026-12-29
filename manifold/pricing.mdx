@@ -211,6 +211,8 @@ the hold in full, so a retry does not pay twice. Retry those with backoff, and r
 
 ## Images
 
+No image model is switched on at the moment, so there is nothing to price here today.
+
 An image model is not metered per token. It is priced **per generated image**, and every
 request makes exactly one.
 
@@ -222,9 +224,7 @@ request makes exactly one.
 - A busy model, `429 model_busy`, is refused before the hold, so it touches nothing.
 - Nothing is added for the length of the prompt, the aspect ratio or the output format.
 
-Stable Image Core is the cheapest of the three image models and Stable Image Ultra the dearest,
-with Stable Diffusion 3.5 Large between them. Prices can change, so read
-them from the endpoint rather than from this page.
+Prices can change, so read them from the endpoint rather than from this page.
 
 <ImageCatalog />
 
@@ -288,5 +288,3 @@ costs Rs 1.00 for the search plus those tokens at the model's rates.
    straight into the estimate that sets your hold.
 6. **Keep the balance to what the workload needs.** A prepaid wallet is a hard ceiling on
    what a leaked key can spend.
-7. **Start images on `stable-image-core`.** It is the cheapest image model and it gives the
-   largest image.

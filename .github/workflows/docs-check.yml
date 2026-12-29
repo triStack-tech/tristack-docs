@@ -35,7 +35,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: 24
 
       - name: Check the snippets resolve and render
         # Catches an import that points at a file that is not there, a snippet that is

@@ -75,11 +75,12 @@ That is the whole surface for most integrations. Swap the alias to change model,
   </Card>
 </CardGroup>
 
-Manifold serves text completions, embeddings and image generation from the catalog.
+Manifold serves text completions and embeddings from the catalog.
 Completions can call your own functions and can answer as structured JSON: see
 [Tools and JSON mode](/manifold/tools). Vectors have their own endpoint,
 [Embeddings](/manifold/embeddings).
 
+Image generation is not available at the moment: no image model is switched on. When one is,
 [Images](/manifold/images) turns a text prompt into one image, billed **per image** rather than
 per token. Each image model makes **one image per minute for the whole platform**, so a busy
 model answers `429 model_busy` and your code waits and retries. Images are processed outside
