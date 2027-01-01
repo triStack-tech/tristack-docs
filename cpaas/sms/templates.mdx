@@ -1,0 +1,114 @@
+---
+title: "Tristack SMS templates"
+description: "Ready SMS texts for everyday messages, such as order delivered, with your app name in them. No DLT registration of your own and no identity check needed. Rs 0.25 per message to an Indian number."
+icon: "rectangle-list"
+---
+
+Tristack has registered a set of SMS texts on DLT that any project can send: an order is out for
+delivery, delivered, cancelled. You name the template and give the order number, and Tristack
+fills in your app name. You need **no DLT registration of your own and no identity check**.
+
+It is the same call as [Custom SMS](/cpaas/sms/custom), `POST /v1/cpaas/sms/custom`, with a
+template's name in `templateId`.
+
+<Tip>
+  **Sending a login or verification code? Use [OTP](/cpaas/otp/index).** Tristack makes the code,
+  sends it and checks it.
+</Tip>
+
+<Info>
+  **Every Tristack template ends with Tristack's name**, because the text is registered to
+  Tristack and goes out under its sender header, `TRISTK`. To send without it, register your own
+  DLT and use [your own template](/cpaas/sms/dlt-template).
+</Info>
+
+## The templates
+
+| Name | Your customer reads | `variables` |
+| --- | --- | --- |
+| `OUT_FOR_DELIVERY` | Your order #1042 from Acme is out for delivery today. Please keep the amount ready if it is COD. - Tristack Technologies | order number |
+| `ORDER_DELIVERED` | Your order #1042 from Acme has been delivered. Thank you for shopping with us. - Tristack Technologies | order number |
+| `ORDER_CANCELLED` | Your order #1042 at Acme has been cancelled. - Tristack Technologies | order number |
+
+More are added as DLT approves them. The project's **SMS** tab always shows the current list, with
+each text and its blanks.
+
+## Before the first send
+
+<Steps>
+
+<Step title="Get an app name approved">
+  Your app name is in every text. It is the same approved name your SMS codes carry, set on the
+  project's **OTP** tab under **CPaaS**. Without one a send answers `app_name_required`, or
+  `app_name_pending` while it waits for review.
+</Step>
+
+<Step title="Turn template SMS on">
+  On the project's **SMS** tab, choose **Tristack templates** and turn the switch on (or run
+  `tristack sms dlt enable`). One switch covers Tristack's templates and your own DLT templates.
+  While it is off, a send answers `403 relay_sms_template_disabled`.
+</Step>
+
+<Step title="Use a key that may send">
+  A key created without scopes may send. A key with a scope list needs `relay-sms:custom`. See
+  [What a key may do](/platform/projects-and-keys#what-a-key-may-do).
+</Step>
+
+</Steps>
+
+## Sending one
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/sms/custom \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "to": "+91 xxxxxxxxxx", "templateId": "ORDER_DELIVERED", "variables": ["1042"], "reference": "order-1042" }'
+```
+
+The answer is the same object as for [your own template](/cpaas/sms/dlt-template#sending-a-message),
+with the template's name in `templateId` and `TRISTK` in `header`.
+
+- **`templateId`**: the template's name. Its DLT template id works too.
+- **`variables`**: one value per blank, in order, **without your app name**.
+- **`to`**: one Indian mobile number, or up to 100. A number abroad is refused with
+  `400 template_india_only`.
+- **`header`**: leave it out.
+
+### What a blank takes
+
+| Blank | Takes | Example |
+| --- | --- | --- |
+| Order number | Up to 8 digits, with at most 3 letters or the word ORDER in front. Anything that reads like a bank, a brand or an offer is refused | `1042`, `AB-1042`, `ORD-2024-118` |
+| Amount | Rupees, with or without paise | `499`, `1,499.50` |
+| Date | A day, with a year or a time if you like | `3 Jan`, `3 Jan 2027`, `3 Jan, 5:30 PM` |
+
+Anything else, such as a link, a phone number or a sentence, is refused with
+`400 template_variable_invalid`, and the message says what the blank takes.
+
+A message is always **one SMS**. If your app name is too long for that, it is shortened to fit.
+
+## What it costs
+
+**Rs 0.25 per message** to each number (25 paise), without GST, or your custom price for template
+SMS. It is held when you send and charged once the network accepts it. A refused send is not
+charged; a message accepted and then not delivered is.
+
+## Limits
+
+| Limit | Value | Over it |
+| --- | --- | --- |
+| Numbers in one request | 100, after removing duplicates | `400 too_many_recipients` |
+| Numbers a day, until your account's [identity check](/cpaas/sms/index#identity-check-kyc) is verified | 200, across the account | `429 library_daily_limit` |
+| Messages a day to one number, from all your projects together | 10 | `429 library_recipient_limit` |
+
+A day runs from midnight to midnight in India. With a verified identity check there is no daily
+limit on your account; the limit to one number stays.
+
+## Asking for another text
+
+On the **SMS** tab, under **Request a template**, give a name, what you will send it for and the
+text you would like. Tristack answers there and in your notifications. Once it is approved and
+registered on DLT, it joins the list, for every project.
+
+These texts go out under Tristack's name, so they cannot carry links, phone numbers or offers. For
+those, [register your own DLT](/cpaas/sms/dlt-setup).

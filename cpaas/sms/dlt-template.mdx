@@ -16,8 +16,9 @@ you what became of it, recipient by recipient.
 <Tip>
   **Sending a one-time code Tristack makes and checks? Use [OTP](/cpaas/otp/index) instead.**
 
-  **No DLT registration of your own?** [Custom SMS](/cpaas/sms/custom) sends your own text, in
-  India and abroad, at Rs 10.17 a part, once your account's identity check is verified.
+  **No DLT registration of your own?** [Tristack's templates](/cpaas/sms/templates) send everyday
+  texts at the same price. [Custom SMS](/cpaas/sms/custom) sends your own text, in India and
+  abroad, at Rs 10.17 a part, once your account's identity check is verified.
 </Tip>
 
 ## Before the first send
@@ -33,17 +34,17 @@ you what became of it, recipient by recipient.
   (`400 template_not_found`).
 </Step>
 
-<Step title="Turn SMS on your DLT template on for the project">
-  Open the project in the dashboard, go to **CPaaS**, then the **SMS** tab, and switch
-  **SMS on your DLT template** on (or run `tristack sms dlt enable`). It is off for every project
+<Step title="Turn template SMS on for the project">
+  Open the project in the dashboard, go to **CPaaS**, then the **SMS** tab, choose **Your own DLT
+  template** and turn the switch on (or run `tristack sms dlt enable`). It is off for every project
   until you turn it on, and a send on a project with it off is refused with
-  `403 relay_sms_template_disabled`. It is a switch of its own: custom text has another, and
-  neither one turns the other on.
+  `403 relay_sms_template_disabled`. The same switch covers Tristack's templates. Custom text has
+  another, and neither one turns the other on.
 </Step>
 
 <Step title="Use a key that may send">
   A key created without scopes may send once the switch is on. A key with a scope list needs
-  `relay-sms:custom`, which covers both ways of sending on this address, and reading their
+  `relay-sms:custom`, which covers every way of sending on this address, and reading their
   status. Without it the key is refused with `403 insufficient_scope`. See
   [What a key may do](/platform/projects-and-keys#what-a-key-may-do).
 </Step>
@@ -239,14 +240,14 @@ are not affected.
 
 ## Where it shows
 
-- **Usage:** a product of its own, `relay_sms_template` (**SMS on your template**), counted in
+- **Usage:** a product of its own, `relay_sms_template` (**Template SMS**), counted in
   recipients the network accepted, with the sender header as the item. It is never counted under
   custom SMS or OTP. In the CLI, `--product sms-template`.
-- **Wallet:** one line per message, such as "SMS on your template: 2 recipients, one part each".
-- **Spending caps:** **SMS on your template** has a daily cap of its own in the project's
+- **Wallet:** one line per message, such as "Template SMS: 2 recipients, one part each".
+- **Spending caps:** **Template SMS** has a daily cap of its own in the project's
   settings. See [Spending caps](/platform/spending-caps).
-- **The SMS tab:** sends on your template and custom text side by side, each with its price per
-  part, and one history for both, where each message shows its route, its template's name and
+- **The SMS tab:** Tristack's templates, your own DLT template and custom text, each with its price
+  per part, and one history for all, where each message shows its route, its template's name and
   its header.
 
 ## Errors

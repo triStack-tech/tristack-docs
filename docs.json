@@ -110,8 +110,9 @@
                 "group": "SMS",
                 "icon": "message-sms",
                 "pages": [
-                  "cpaas/sms/custom",
+                  "cpaas/sms/templates",
                   "cpaas/sms/dlt-template",
+                  "cpaas/sms/custom",
                   "cpaas/sms/index",
                   "cpaas/sms/dlt-setup",
                   "cpaas/sms/pricing",

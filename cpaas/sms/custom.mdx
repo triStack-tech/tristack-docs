@@ -16,6 +16,10 @@ became of it, recipient by recipient.
 </Tip>
 
 <Info>
+  **Sending an everyday text, such as order delivered?** One of
+  [Tristack's templates](/cpaas/sms/templates) costs Rs 0.25 and needs no DLT and no identity
+  check.
+
   **Have a DLT registration of your own?** The same address sends any message your own approved
   DLT template allows, to Indian numbers, at Rs 0.25 a part instead of Rs 10.17, with no identity
   check needed once the SMS provider has approved the registration. Send `templateId` and
@@ -40,14 +44,14 @@ it.
   Open the project in the dashboard, go to **CPaaS**, then the **SMS** tab, and switch custom
   SMS on. It is off for every project until you turn it on, and a key on a project with it off
   is refused with `403 relay_sms_custom_disabled`. The switch applies to the next request, with
-  no new key. The tab's other switch, **SMS on your DLT template**, is a separate one: neither
-  turns the other on.
+  no new key. The switch for template SMS (Tristack's templates and your own DLT
+  templates) is a separate one: neither turns the other on.
 </Step>
 
 <Step title="Use a key that may send">
   A key created without scopes may send once the switch is on. A key with a scope list needs
-  `relay-sms:custom`, which lets it send your own text, or on your own DLT template, and read
-  their status. Without it the key is refused with `403 insufficient_scope`. See
+  `relay-sms:custom`, which lets it send your own text or on a template, and read their
+  status. Without it the key is refused with `403 insufficient_scope`. See
   [What a key may do](/platform/projects-and-keys#what-a-key-may-do).
 </Step>
 

@@ -1,11 +1,13 @@
 ---
 title: "Send an SMS"
 api: "POST https://api.tristack.tech/v1/cpaas/sms/custom"
-description: "Sends one SMS to one number or up to 100: your own text, in India or abroad, or any message your own approved DLT template allows, to Indian numbers. Returns the message with each recipient's status and what it cost."
+description: "Sends one SMS to one number or up to 100: one of Tristack's templates or your own approved DLT template, to Indian numbers, or your own text, in India or abroad. Returns the message with each recipient's status and what it cost."
 ---
 
-Sends one message to every number in `to`, in one of two ways:
+Sends one message to every number in `to`, in one of three ways:
 
+- **On a Tristack template:** a template's name in `templateId`, such as `ORDER_DELIVERED`, and
+  its `variables`. To Indian numbers only. See [Tristack SMS templates](/cpaas/sms/templates).
 - **Custom text:** `message`, your own words, in India or abroad. See
   [Custom SMS](/cpaas/sms/custom).
 - **On your own DLT template:** `templateId` and `variables`, any message one of the project's
@@ -17,10 +19,11 @@ full price is held when you send; each recipient is charged once the network acc
 released if it is refused before sending. The guides cover the switches, the limits and how the
 money moves.
 
-Requires the `relay-sms:custom` scope (a key created without scopes has it) for both. Custom
+Requires the `relay-sms:custom` scope (a key created without scopes has it) for all three. Custom
 text needs the project's custom SMS switch on and an account whose identity check (KYC) is
-verified. A send on your DLT template needs the project's **SMS on your DLT template** switch on,
-and no identity check once the SMS provider has approved the registration.
+verified. A template send needs the project's template SMS switch on. A Tristack template also
+needs an approved app name; your own DLT template needs no identity check once the SMS provider
+has approved the registration.
 
 ## Request
 
@@ -51,7 +54,8 @@ and no identity check once the SMS provider has approved the registration.
 </ParamField>
 
 <ParamField body="templateId" type="string">
-  **A send on your DLT template.** Required unless you send `message`. The template's id, shown
+  **A template send.** Required unless you send `message`. The name of a
+  [Tristack template](/cpaas/sms/templates), such as `ORDER_DELIVERED`, or the id of your own, shown
   on the project's SMS tab and by `tristack sms dlt templates`
   (`3f2b8c1e-6a4d-4e2f-9b7a-1c5d8e0f2a64`), or its DLT content template id
   (`1707161234567890123`). Only a template registered on this project's own DLT entity is found;
@@ -97,6 +101,13 @@ curl https://api.tristack.tech/v1/cpaas/sms/custom \
   -d '{ "to": "+91 xxxxxxxxxx", "message": "Your order 1042 has shipped.", "reference": "order-1042" }'
 ```
 
+```bash On a Tristack template
+curl https://api.tristack.tech/v1/cpaas/sms/custom \
+  -H "Authorization: Bearer $TRISTACK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "to": "+91 xxxxxxxxxx", "templateId": "ORDER_DELIVERED", "variables": ["1042"], "reference": "order-1042" }'
+```
+
 ```bash On your DLT template
 curl https://api.tristack.tech/v1/cpaas/sms/custom \
   -H "Authorization: Bearer $TRISTACK_API_KEY" \
@@ -121,7 +132,7 @@ curl https://api.tristack.tech/v1/cpaas/sms/custom \
   - `partly_sent`: some recipients were accepted, and the rest were not sent.
   - `not_sent`: no recipient was sent, and nothing was charged.
 
-  A send on your DLT template is never queued and never partly sent: it is `sent`, or the
+  A template send is never queued and never partly sent: it is `sent`, or the
   request is refused and its message reads `not_sent` in the history.
 </ResponseField>
 
@@ -176,7 +187,7 @@ curl https://api.tristack.tech/v1/cpaas/sms/custom \
     </ResponseField>
     <ResponseField name="pricePaise" type="number">
       This recipient's price: the parts times the price per part. Custom text: Rs 10.17 (1017
-      paise) a part in India, or the country's price abroad. On your DLT template: Rs 0.25 (25
+      paise) a part in India, or the country's price abroad. On a template: Rs 0.25 (25
       paise) a part. A custom price agreed with Tristack applies instead.
     </ResponseField>
     <ResponseField name="error" type="string | null">
@@ -188,7 +199,7 @@ curl https://api.tristack.tech/v1/cpaas/sms/custom \
   </Expandable>
 </ResponseField>
 
-The next four fields are on a send on your DLT template only. A custom text send's answer
+The next four fields are on a template send only. A custom text send's answer
 never has them, so a client written for custom text reads it exactly as before.
 
 <ResponseField name="route" type="string">
@@ -196,7 +207,8 @@ never has them, so a client written for custom text reads it exactly as before.
 </ResponseField>
 
 <ResponseField name="templateId" type="string">
-  Tristack's id of the template, even when the request named it by its DLT template id.
+  Tristack's id of the template, even when the request named it by its DLT template id. For a
+  [Tristack template](/cpaas/sms/templates), its name.
 </ResponseField>
 
 <ResponseField name="header" type="string">
@@ -321,16 +333,20 @@ When no recipient at all could be accepted or queued, the answer is an error rat
 | 400 | `template_variable_mismatch` | `variables` does not hold one value per blank | Send one value per blank, in order |
 | 400 | `template_variable_empty` | A value is empty | Fill it in |
 | 400 | `template_variable_too_long` | A value is over 30 characters | Shorten it |
-| 400 | `template_variable_invalid` | A value has a line break, a `\|`, a control character or spaces at either end, or would make a doubled space | Fix the value. [The rules](/cpaas/sms/dlt-template#filling-in-the-blanks) |
+| 400 | `template_variable_invalid` | On a Tristack template, a value is not the order number, amount or date its blank takes. On your own, a value has a line break, a `\|`, a control character or spaces at either end, or would make a doubled space | Fix the value. [The rules](/cpaas/sms/dlt-template#filling-in-the-blanks) |
+| 400 | `library_header_fixed` | A Tristack template with a `header` other than `TRISTK` | Leave `header` out |
 | 400 | `template_too_long` | Filled in, the message needs more than 10 SMS parts | Use shorter values |
 | 401 | `invalid_api_key` | The key is missing, unknown or revoked | Check the header and the key |
 | 402 | `insufficient_balance` | The wallet cannot cover the full price of every recipient. `requiredPaise` is what it needs | Top up, or send to fewer numbers. Nothing was sent |
 | 403 | `insufficient_scope` | The key has a scope list without `relay-sms:custom`. `requiredScope` names it | Create a key with `relay-sms:custom`. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
 | 403 | `relay_sms_custom_disabled` | Custom SMS is not switched on for this project (custom text) | Turn it on, on the project's SMS tab in the dashboard. No new key needed |
 | 403 | `relay_sms_template_disabled` | SMS on your DLT template is not switched on for this project | Turn it on, on the project's SMS tab, or with `tristack sms dlt enable`. No new key needed |
+| 403 | `app_name_required`, `app_name_pending` | A Tristack template, and the project has no approved app name, or it is waiting for review | Set it on the project's OTP tab. [How](/cpaas/sms/index#setting-your-app-name) |
 | 403 | `kyc_required` | Custom text, and the account's identity check (KYC) is not verified | Complete it on the dashboard's Profile page. [How](/cpaas/sms/index#identity-check-kyc). A send on your DLT template does not need it |
 | 403 | `custom_sms_paused` | Tristack has paused SMS for this account, custom text and your DLT template alike | [Contact support](/platform/support) |
 | 429 | `custom_sms_daily_limit` | Custom text, and the account would pass 1,000 recipients in India, or 100 abroad, today. `Retry-After` says how long until midnight in India | Wait for the next day, or send to fewer numbers. [Limits](/cpaas/sms/custom#limits) |
+| 429 | `library_daily_limit` | Tristack templates, and the account, whose identity check is not verified, would pass 200 recipients today. `Retry-After` says how long until midnight in India | Wait, or complete the identity check |
+| 429 | `library_recipient_limit` | A number has already had 10 Tristack template messages from your account today. `index` is its position in `to` | Wait for the next day in India |
 | 429 | `template_sms_daily_limit` | A send on your DLT template, and the account, whose identity check is not verified, would pass 1,000 recipients today. `Retry-After` says how long until midnight in India | Wait for the next day, or complete the identity check: a verified account has no daily limit. [Limits](/cpaas/sms/dlt-template#limits) |
 | 429 | `rate_limited` | A send on your DLT template waited 10 seconds for the project's SMS send rate, shared with its codes, and it stayed full. `Retry-After` says when to try | Retry after it. Spread large sends out |
 | 502 | `dlt_sender_not_approved` | On your DLT template: the network refused the sender header | Check its spelling and letter case, and that the telemarketer binding is approved. [Using your own header](/cpaas/sms/dlt-setup) |

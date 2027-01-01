@@ -269,7 +269,7 @@ tristack models set --project "My app" nova-lite haiku-4-5
 
 | Command | What it does |
 |---|---|
-| `sms send --project <p> --to <phone[,phone...]> --template <id> [--header <h>] [--var <value>]... [--reference <text>] --yes` | Send an SMS on the project's own DLT template, one `--var` per blank, in order (charged to the wallet) |
+| `sms send --project <p> --to <phone[,phone...]> --template <id> [--header <h>] [--var <value>]... [--reference <text>] --yes` | Send an SMS on a Tristack template (its name, such as `ORDER_DELIVERED`) or the project's own DLT template, one `--var` per blank, in order (charged to the wallet) |
 | `sms send --project <p> --to <phone[,phone...]> --message <text> [--reference <text>] --yes` | Send custom text, with no DLT template (charged to the wallet) |
 | `sms show --project <p>` | Show a project's SMS settings: header, template, app name and its review |
 | `sms enable` / `sms disable --project <p>` | Switch SMS on or off for a project |
