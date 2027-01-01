@@ -78,7 +78,7 @@ with the template's name in `templateId` and `TRISTK` in `header`.
 
 | Blank | Takes | Example |
 | --- | --- | --- |
-| Order number | At most 12 letters, digits and hyphens, with 1 to 8 digits | `1042`, `AB-1042` |
+| Order number | At most 12 letters, digits and hyphens, with 1 to 8 digits and at most 5 letters. Bank names, brand names and words such as FREE are refused | `1042`, `AB-1042` |
 | Amount | Rupees, with or without paise | `499`, `1,499.50` |
 | Date | A day, with a year or a time if you like | `3 Jan`, `3 Jan 2027`, `3 Jan, 5:30 PM` |
 
@@ -99,7 +99,7 @@ charged; a message accepted and then not delivered is.
 | --- | --- | --- |
 | Numbers in one request | 100, after removing duplicates | `400 too_many_recipients` |
 | Numbers a day, until your account's [identity check](/cpaas/sms/index#identity-check-kyc) is verified | 200, across the account | `429 library_daily_limit` |
-| Messages a day to one number, from one project | 10 | `429 library_recipient_limit` |
+| Messages a day to one number, from all your projects together | 10 | `429 library_recipient_limit` |
 
 A day runs from midnight to midnight in India. With a verified identity check there is no daily
 limit on your account; the limit to one number stays.
