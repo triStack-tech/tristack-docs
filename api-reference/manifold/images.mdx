@@ -285,6 +285,6 @@ route, `model_busy` included. SDK examples are on
 | 403 | `insufficient_scope` | The key lacks `manifold:image`. `manifold:invoke` and `manifold:embed` do not grant it |
 | 403 | `model_not_allowed` | The project's allowlist does not carry this alias |
 | 429 | `model_busy` | The model's one-a-minute slot is taken. `Retry-After` and `retry_after_seconds` say when to retry. Not charged |
-| 502 | `provider_error` | The model failed or timed out. The hold is released. Not charged |
+| 503 | `provider_error` | The model failed or timed out. The hold is released. Not charged |
 
 See [platform errors](/platform/errors) for the codes shared across the API.

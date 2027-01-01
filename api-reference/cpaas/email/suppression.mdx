@@ -49,7 +49,7 @@ the response so you find out where the line is before you hit it.
 | 400 | `invalid_address` | Not an email address. |
 | 404 | `not_suppressed` | This project has no permanent bounce on record for that address. |
 | 429 | `clear_limit_reached` | The project has spent its clears for the day. |
-| 502 | `provider_error` | The mail provider would not do it right now. Nothing was recorded; try again. |
+| 503 | `provider_error` | The mail provider would not do it right now. Nothing was recorded; try again. |
 
 **A project may only clear an address it burned itself.** The check is made against our record
 of your own hard bounces, not by asking the provider, because the provider's suppression list

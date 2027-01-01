@@ -240,8 +240,8 @@ each answered call is one 30-second step.
 
   <Accordion title="Any request that is refused" icon="ban">
     A validation failure (`400`), a product that is switched off (`403`), a wallet that
-    cannot cover the hold (`402`), or a speech provider that fails or refuses your text
-    (`502`). The balance check runs before any provider is called, and every `502` releases
+    cannot cover the hold (`402`), or a speech provider that refuses your text (`424`)
+    or fails (`503`). The balance check runs before any provider is called, and both release
     the hold in full. A refused send never costs a paisa.
   </Accordion>
 

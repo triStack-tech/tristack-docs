@@ -100,7 +100,7 @@ business it claims to be before any code carries it to the public.
    account's test numbers: up to three Indian mobiles, added on the same tab and confirmed
    with a code we send them. Each of those codes is charged at the SMS code rate, 25 paise.
    Those codes already carry the name waiting for review. Any other number
-   answers `502 app_name_pending`, and nothing is charged.
+   answers `424 app_name_pending`, and nothing is charged.
 3. **Once approved, it goes to everyone.** Every code from the project carries the name from
    then on. A rejected name shows its reason on the tab; enter a different one to try again.
 
@@ -120,7 +120,7 @@ An approved name is fixed. A different name is a new request, and the approved o
 going out until the new one is approved, so a rename never stops your codes.
 
 A project with no approved name and none waiting for review answers
-`502 app_name_required`. Nothing is charged for either refusal. App names already in use
+`424 app_name_required`. Nothing is charged for either refusal. App names already in use
 before review began were kept as approved. Indian codes sent under your own DLT header do
 not use the app name; codes abroad always do.
 
@@ -220,7 +220,7 @@ through a short identity check.
   daily limit then applies again. The [privacy policy](https://tristack.tech/privacy) says how
   long the rest is kept.
 
-Over the limit, a code by SMS answers `502 kyc_daily_limit`, and nothing is charged. A code on
+Over the limit, a code by SMS answers `424 kyc_daily_limit`, and nothing is charged. A code on
 another channel (WhatsApp, a voice call or email) is not limited by this.
 
 [Custom SMS](/cpaas/sms/custom) needs the same check verified before its first send, with no
@@ -360,8 +360,8 @@ the switch off answers `403 international_sms_disabled`, and costs nothing.
   > 123456 is your YourApp verification code. It is valid for 10 minutes. Do not share it with anyone.
 
   As in India, it is the approved name. A project with none is refused with
-  `502 app_name_required`, and while a name waits for review every number abroad answers
-  `502 app_name_pending`, because test numbers are Indian mobiles. See
+  `424 app_name_required`, and while a name waits for review every number abroad answers
+  `424 app_name_pending`, because test numbers are Indian mobiles. See
   [Setting your app name](#setting-your-app-name).
 - **The sender depends on the country.** The recipient sees a shared sender that the networks
   in that country accept, not a DLT header.
@@ -375,7 +375,7 @@ the switch off answers `403 international_sms_disabled`, and costs nothing.
   Tristack has not made answers `403 sms_country_unavailable`.
   [The list](/cpaas/sms/countries#countries-not-available-yet).
 - **A reply of STOP is honoured.** A recipient abroad who replied STOP to an earlier message
-  is refused with `502 recipient_opted_out`, and nothing is charged.
+  is refused with `424 recipient_opted_out`, and nothing is charged.
 
 Everything else is the same: the code length, ten minutes, five attempts, one live code per
 number, the resend window, and the same check call.
@@ -444,7 +444,7 @@ small. Going over it also answers `429 rate_limited`.
 
 An account past its 30 days without a verified identity check has one more ceiling: 200 codes
 under Tristack's header and abroad in any 24 hours, across the account, answered with
-`502 kyc_daily_limit`. See [Identity check (KYC)](#identity-check-kyc).
+`424 kyc_daily_limit`. See [Identity check (KYC)](#identity-check-kyc).
 
 If a ceiling is wrong for your traffic, ask and it will be raised. It is not a pricing tier.
 

@@ -203,7 +203,8 @@ and that email to one recipient costs 11 paise (2.119 + 8.475 = 10.594, rounded 
 | 403 | `relay_email_disabled` | Email is switched off for this project. |
 | 403 | `insufficient_scope` | The key was not granted this capability | Create a key with the scope named in `requiredScope`. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
 | 429 | `rate_limited` | Over 5 per second for this project, or the platform ceiling. Honour `Retry-After`. |
-| 502 | `provider_error` | The provider refused the message. Nothing was charged. |
+| 424 | `message_rejected` | The mail provider would not accept this message. Change it before you send it again. Nothing was charged. |
+| 503 | `provider_error` | The mail provider could not send the message. Nothing was charged; try again. |
 | 503 | `relay_email_unavailable` | Misconfigured on our side. Nothing was charged. Contact support. |
 
 Every error body is `{ "error": "<sentence>", "code": "<code>" }`. Match on `code`, never on

@@ -200,7 +200,7 @@ recipient reads `failed`, with the reason in `error`.
 
 **An answer other than `200` means nothing was sent and nothing was charged.** That includes
 the case where the network refuses the whole send: rather than a `200` with nothing in it, you
-get the network's refusal as a `502`, or `503 relay_sms_unavailable`.
+get the network's refusal as a `424`, or a `503` when the network failed or was busy.
 
 ## Queued messages
 

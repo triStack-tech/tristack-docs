@@ -205,7 +205,7 @@ repeatable inference. The same goes for a stream the provider cuts off: the mode
 that output, so the text that reached you is charged at the same estimate as an abort.
 [The detail is on the streaming page](/manifold/streaming#what-an-abort-costs).
 
-A failure before any output, such as `429 provider_throttled` or `502 provider_error`, releases
+A failure before any output, such as `429 provider_throttled` or `503 provider_error`, releases
 the hold in full, so a retry does not pay twice. Retry those with backoff, and retry
 `429 model_busy` after the seconds its `Retry-After` header gives.
 

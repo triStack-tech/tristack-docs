@@ -191,7 +191,7 @@ declared duration only sizes the hold, so understating it does not reduce the bi
 | 403 | `model_not_allowed` | The project's allowlist does not carry this alias |
 | 404 | `embedding_job_not_found` | No such job, or it belongs to another project |
 | 429 | `provider_throttled` | The model is at its per-minute capacity. Wait the seconds in the `Retry-After` header, then retry. See [Throughput](/manifold/embeddings#throughput). |
-| 502 | `provider_error` | The model failed. See below for what a partial batch costs. |
+| 503 | `provider_error` | The model failed. See below for what a partial batch costs. |
 
 <Warning>
 

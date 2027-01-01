@@ -424,12 +424,12 @@ of them releases the hold in full**, so a request that never produced audio cost
 
 | Status | `code` | What happened | What to do |
 |---|---|---|---|
-| 502 | `text_rejected` | The speech provider would not synthesize this text, on length or on content. | Rewrite the text. Shorter and plainer is more likely to be accepted. |
-| 502 | `voice_unavailable` | The configured voice or synthesis model no longer exists at the provider. | An operator problem, not yours. Try another voice and [tell support](mailto:support@tristack.tech). |
-| 502 | `speech_provider_unauthorized` | The provider rejected our credentials. | Ours to fix. [Tell support](mailto:support@tristack.tech). |
-| 502 | `speech_quota_exhausted` | The provider's quota is spent. | Ours to fix. [Tell support](mailto:support@tristack.tech). |
-| 502 | `speech_provider_throttled` | The provider is rate limiting. | Retry shortly. |
-| 502 | `speech_provider_error` | Any other synthesis failure, including a provider we could not reach. | Retry. If it persists, [tell support](mailto:support@tristack.tech). |
+| 424 | `text_rejected` | The speech provider would not synthesize this text, on length or on content. | Rewrite the text. Shorter and plainer is more likely to be accepted. |
+| 424 | `voice_unavailable` | The configured voice or synthesis model no longer exists at the provider. | An operator problem, not yours. Try another voice and [tell support](mailto:support@tristack.tech). |
+| 503 | `speech_provider_unauthorized` | The provider rejected our credentials. | Ours to fix. [Tell support](mailto:support@tristack.tech). |
+| 503 | `speech_quota_exhausted` | The provider's quota is spent. | Ours to fix. [Tell support](mailto:support@tristack.tech). |
+| 503 | `speech_provider_throttled` | The provider is rate limiting. | Retry shortly. |
+| 503 | `speech_provider_error` | Any other synthesis failure, including a provider we could not reach. | Retry. If it persists, [tell support](mailto:support@tristack.tech). |
 
 <Note>
   Synthesis runs on the request path on purpose. A text the provider refuses fails here, with
