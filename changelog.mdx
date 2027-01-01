@@ -12,6 +12,27 @@ live.
   recognise.
 </Info>
 
+<Update label="2027-01-01" description="A provider's refusal now answers 424, and a provider's failure 503">
+
+  **If your code compares a status with 502 or 504, change it.** When Meta, the SMS network, the speech
+  provider, the mail provider or an AI model turned a request down, Tristack answered `502`, and the network in
+  front of our API replaced the reason with an error page of its own. These answers now reach you whole, with a
+  new status:
+
+  - `424`: the provider refused, and sending it again unchanged will be refused again. `code` says what to fix, such as
+    `whatsapp_template_not_approved` or `app_name_pending`.
+  - `503`: the provider failed, was busy or did not answer. Try again shortly.
+
+  Every `code` and `error` sentence is the same as before, and so is what you are charged. Code that acts
+  on `code`, or repeats every status from `500` up, needs no change, except that a `424` is not worth repeating.
+  [Errors](/platform/errors)
+
+  **A warning before you send from your own WhatsApp number.** While Meta has not approved your number's
+  display name, most codes from it do not arrive. The project's WhatsApp tab and its test panel now say so first.
+  [The display name](/cpaas/whatsapp/meta-setup)
+
+</Update>
+
 <Update label="2027-01-01" description="Tristack SMS templates: everyday texts with no DLT registration of your own">
 
   **Tristack SMS templates.** Send `OUT_FOR_DELIVERY`, `ORDER_DELIVERED` or `ORDER_CANCELLED` by name

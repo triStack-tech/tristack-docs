@@ -349,13 +349,13 @@ When no recipient at all could be accepted or queued, the answer is an error rat
 | 429 | `library_recipient_limit` | A number has already had 10 Tristack template messages from your account today. `index` is its position in `to` | Wait for the next day in India |
 | 429 | `template_sms_daily_limit` | A send on your DLT template, and the account, whose identity check is not verified, would pass 1,000 recipients today. `Retry-After` says how long until midnight in India | Wait for the next day, or complete the identity check: a verified account has no daily limit. [Limits](/cpaas/sms/dlt-template#limits) |
 | 429 | `rate_limited` | A send on your DLT template waited 10 seconds for the project's SMS send rate, shared with its codes, and it stayed full. `Retry-After` says when to try | Retry after it. Spread large sends out |
-| 502 | `dlt_sender_not_approved` | On your DLT template: the network refused the sender header | Check its spelling and letter case, and that the telemarketer binding is approved. [Using your own header](/cpaas/sms/dlt-setup) |
-| 502 | `dlt_template_not_approved` | On your DLT template: the network refused the content template | The template text on the OTP tab must match your registration exactly |
-| 502 | `dlt_blacklisted` | On your DLT template: the header or template is blacklisted on DLT | Settle it with your operator |
-| 502 | `dlt_content_rejected` | The network refused the content of the whole send | Usually a link or an unexpected character. Reword it |
-| 502 | `provider_rate_limited` | The network refused the whole send as too many too quickly | Back off and retry |
-| 502 | `invalid_phone_number` | The network refused the numbers in the send | Check the numbers, then send again |
-| 502 | `provider_error` | The network did not accept the send, for a reason not in this table | Retry, then contact support |
+| 424 | `dlt_sender_not_approved` | On your DLT template: the network refused the sender header | Check its spelling and letter case, and that the telemarketer binding is approved. [Using your own header](/cpaas/sms/dlt-setup) |
+| 424 | `dlt_template_not_approved` | On your DLT template: the network refused the content template | The template text on the OTP tab must match your registration exactly |
+| 424 | `dlt_blacklisted` | On your DLT template: the header or template is blacklisted on DLT | Settle it with your operator |
+| 424 | `dlt_content_rejected` | The network refused the content of the whole send | Usually a link or an unexpected character. Reword it |
+| 503 | `provider_rate_limited` | The network refused the whole send as too many too quickly | Back off and retry |
+| 424 | `invalid_phone_number` | The network refused the numbers in the send | Check the numbers, then send again |
+| 503 | `provider_error` | The network did not accept the send, for a reason not in this table | Retry, then contact support |
 | 503 | `relay_sms_unavailable` | SMS is off, or unable to send, on this deployment | Contact support |
 | 503 | `international_sms_unavailable` | Tristack is not sending SMS outside India right now, and a number is abroad | Send the Indian numbers on their own, and reach the others another way |
 | 503 | `service_paused` | Tristack has paused custom SMS, or SMS on DLT templates, for a while, for maintenance | Try again later |

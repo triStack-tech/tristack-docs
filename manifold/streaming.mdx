@@ -303,7 +303,7 @@ A stream breaks in one of two places, and they look nothing alike on the wire.
     ```
 
     `429 provider_throttled`, `403 model_access_denied`, `400 provider_rejected`,
-    `502 provider_error` all arrive this way. The wallet hold is released in full: the call
+    `503 provider_error` all arrive this way. The wallet hold is released in full: the call
     costs nothing, and retrying with backoff is free apart from latency.
 
     This is why every consumer above checks `response.status_code` before it looks for an

@@ -201,7 +201,7 @@ far, `live` whether it can still charge, and `endedBy` who ended it: `customer`,
 | `monthly_topup_exists` | 409 | The account already has one. The body carries it as `monthlyTopUp` | Cancel it first to change the amount |
 | `invalid_signature` | 400 | Confirming: Checkout's signature did not verify | Reload the Wallet page before trying again: a setup you did authorise is picked up within minutes |
 | `no_monthly_topup` | 404 | Confirming or cancelling, with no Card AutoPay to act on | Nothing to cancel |
-| `razorpay_unreachable` | 502 | Razorpay could not be reached. Nothing was set up, charged or cancelled | Try again in a minute |
+| `razorpay_unreachable` | 503 | Razorpay could not be reached. Nothing was set up, charged or cancelled | Try again in a minute |
 | `monthly_topup_unavailable` | 503 | Card AutoPay is not available on this deployment | Top up by hand. Manual top-ups are unaffected |
 
 Every code on one page: [Errors →](/platform/errors#wallet-and-top-up-codes)

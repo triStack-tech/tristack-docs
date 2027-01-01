@@ -370,7 +370,7 @@ meet on the first call:
 | `400` | `invalid_phone_number` | A landline, a foreign number, or a typo. `error` names the index and the value you sent. | Nothing |
 | `400` | `invalid_request` | Both `text` and `audioId`, neither of them, over 500 numbers, or over 1500 characters. | Nothing |
 | `402` | `insufficient_balance` | The wallet cannot cover the hold. `requiredPaise` says what this send needed. | Nothing |
-| `502` | `text_rejected` | The speech provider would not say this text. | Nothing, the hold is released |
+| `424` | `text_rejected` | The speech provider would not say this text. | Nothing, the hold is released |
 
 Every one of those is decided before a phone rings, so a refused request costs you nothing at
 all. The full list is on the [errors page](/platform/errors).

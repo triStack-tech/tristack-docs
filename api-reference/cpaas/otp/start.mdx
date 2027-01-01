@@ -162,11 +162,10 @@ and the code is what to branch on. Nothing is charged for any of them.
 | 403 | `relay_voice_unavailable` | On `voice`: voice codes cannot be sent right now. Nothing in your setup changes that | Use another channel |
 | 403 | `insufficient_scope` | The key was not granted `verify:send` | Create a key with it. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
 | 429 | `rate_limited` | Too many codes to this recipient, or from this project, for now: the [limits](/cpaas/sms/index#limits) per number and per project, or the project's messages outside India for the day. `Retry-After` says when to try again | Wait, or offer another channel |
-| 502 | `rate_limited` | On `whatsapp`: too many WhatsApp sends from this project in the same moment | Retry in a moment |
-| 502 | the channel's own code | The channel refused this send. `code` is the channel's own reason, listed under [Refusals from the channel](#refusals-from-the-channel) | Act on `error` |
-| 503 | `rate_limited` | On `sms`: the project's SMS send rate stayed full for 10 seconds. No `Retry-After` | Retry in a few seconds |
+| 424 | the channel's own code | The channel refused this send, and sending it again unchanged will be refused again. `code` is the channel's own reason, listed under [Refusals from the channel](#refusals-from-the-channel) | Act on `error` |
+| 503 | `rate_limited` | On `sms`: the project's SMS send rate stayed full for 10 seconds. On `whatsapp`: too many WhatsApp sends from this project in the same moment. No `Retry-After` | Retry in a few seconds |
 | 503 | `international_sms_unavailable` | On `sms`: Tristack is not sending SMS outside India right now | Reach a number abroad on another channel |
-| 503 | `channel_unavailable`, `verify_unavailable` and the channel's own codes | The channel could not send, on our side. `code` may be the channel's own, such as `relay_sms_unavailable` | Retry shortly. It never means your wallet: that would be a `402` |
+| 503 | `channel_unavailable`, `verify_unavailable` and the channel's own codes | The channel could not send: it is unavailable on our side, or its provider failed or was busy. `code` may be the channel's own, such as `relay_sms_unavailable` or `provider_error` | Retry shortly. It never means your wallet: that would be a `402` |
 | 503 | `service_paused` | Tristack has paused OTP, or the channel, for a while, for maintenance | Try again later |
 
 The `402` answers carry only `error` and `code`. Codes common to every endpoint
@@ -174,7 +173,8 @@ The `402` answers carry only `error` and `code`. Codes common to every endpoint
 
 ### Refusals from the channel
 
-Some refusals come from the channel itself and answer `502` with the channel's own `code`.
+Some refusals come from the channel itself and answer with the channel's own `code`: `424` when
+something has to change before it can work, `503` when the provider failed or was busy.
 Nothing is charged for them. The common ones:
 
 | Channel | `code` | Means |
@@ -190,6 +190,6 @@ Nothing is charged for them. The common ones:
 | `whatsapp` | `whatsapp_token_invalid` | Meta refused your access token, or the number is not ready |
 | `whatsapp` | `whatsapp_template_not_approved` | The template name, language or parameters do not match an approved template |
 | `whatsapp` | `whatsapp_recipient_unreachable` | The number is not on WhatsApp, or does not accept messages from your business |
-| `whatsapp` | `whatsapp_sender_restricted` | Meta has restricted your number or its business account |
+| `whatsapp` | `whatsapp_sender_restricted` | Meta has restricted your number or its business account, or has not approved the number's display name |
 | `whatsapp` | `whatsapp_throttled` | Meta is limiting sends from your number |
 | any | `provider_refused`, `provider_error` | Not accepted, for a reason not in this table |

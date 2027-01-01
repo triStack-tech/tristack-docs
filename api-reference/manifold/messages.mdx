@@ -734,7 +734,7 @@ Every error is the same JSON envelope, and the status code is the first thing to
 | 429 | `provider_throttled` | The model provider is rate limiting. | Wait the seconds in the `Retry-After` header, then retry. The hold is released. |
 | 400 | `provider_rejected` | The provider refused the request: an out-of-range `temperature` or `top_p`, too many `stop_sequences`, or an image sent to a model that does not read images. `error` carries the provider's own wording. | Fix what `error` names. The hold is released. |
 | 403 | `model_access_denied` | The alias is in the catalog but the backing account is not entitled to that model. This is ours to fix, not yours. | Use another alias and [tell support](mailto:support@tristack.tech). The hold is released. |
-| 502 | `provider_error` | Any other provider failure, including a stream that ended without reporting usage. | Retry. The hold is released, so the failed attempt cost nothing, unless a stream had already delivered text: that text is charged, as described above. |
+| 503 | `provider_error` | Any other provider failure, including a stream that ended without reporting usage. | Retry. The hold is released, so the failed attempt cost nothing, unless a stream had already delivered text: that text is charged, as described above. |
 
 <Note>
   Nothing in that table is charged. A rejected or failed request never debits the wallet: the

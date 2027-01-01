@@ -199,8 +199,8 @@ added when you top up your wallet. See
 2. **The whole request goes to the network in one send.** Accepted, every recipient is charged
    and reads `sent`.
 3. **Refused, nothing is charged** and the hold is released. You get the network's refusal as a
-   `502`, such as `dlt_template_not_approved` or `dlt_sender_not_approved`, or
-   `503 relay_sms_unavailable`. The message stays in the project's history as `not_sent`.
+   `424`, such as `dlt_template_not_approved` or `dlt_sender_not_approved`, or a `503`, such as
+   `relay_sms_unavailable`. The message stays in the project's history as `not_sent`.
 4. **There is no queue.** Unlike custom text, a send on your template is never held back to try
    again later: a refusal is final, and you decide whether to send again.
 
