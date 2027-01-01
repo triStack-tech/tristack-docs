@@ -166,6 +166,7 @@
                   "api-reference/cpaas/otp/start",
                   "api-reference/cpaas/otp/check",
                   "api-reference/cpaas/otp/send",
+                  "api-reference/cpaas/otp/status",
                   "api-reference/cpaas/otp/channels",
                   "api-reference/cpaas/otp/sms-countries"
                 ]

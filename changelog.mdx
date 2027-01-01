@@ -12,6 +12,15 @@ live.
   recognise.
 </Info>
 
+<Update label="2027-01-01" description="Ask whether a code arrived, and fall back to SMS by yourself">
+
+  **A status call for one-time codes.** `GET /v1/cpaas/otp/{id}` says whether the code was entered and
+  whether each message that carried it arrived, with the reason when one failed. WhatsApp reports within
+  seconds, so your server can send the same code by SMS when WhatsApp does not bring it. It is free and
+  needs the `verify:read` scope. [Get a code's status](/api-reference/cpaas/otp/status)
+
+</Update>
+
 <Update label="2027-01-01" description="WhatsApp has its own place in the dashboard menu">
 
   **WhatsApp in the menu.** The messages people send to your own WhatsApp Business number are now under
