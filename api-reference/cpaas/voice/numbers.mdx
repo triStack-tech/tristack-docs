@@ -256,7 +256,7 @@ number, the date, the rental and the current balance.
 | 400 | `unsupported_document_type` | Not a PDF, JPEG or PNG |
 | 402 | `insufficient_balance` | The wallet cannot cover the first month. `requiredPaise` says how much was needed |
 | 409 | `number_unavailable` | Taken between your search and your purchase. The hold is released, so nothing was charged |
-| 503 | `provider_error` | The provider could not be reached. Nothing was submitted or charged |
+| 503 | `provider_error` | The provider could not be reached, or did not accept what you submitted for verification. When `error` names a document or a detail, correct it before you submit again. Nothing was charged |
 | 404 | | Not yours, or already released. Another account's number answers identically |
 
 Plus the codes every endpoint shares: see [platform errors](/platform/errors).
