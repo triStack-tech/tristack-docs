@@ -51,8 +51,9 @@ Secret.
   </Step>
 
   <Step title="Connect the inbox">
-    In the dashboard, open the project's **WhatsApp** tab, find the **Inbox** card, paste the
-    App Secret and choose **Connect**.
+    In the dashboard, open **WhatsApp** in the menu on the left and choose your number (or
+    **Connect a number**, and the project it is for). On its **Number** tab, find the **Inbox** card,
+    paste the App Secret and choose **Connect**.
 
     The App Secret is stored encrypted and is never shown back to you, like your access token.
     To change it, connect again with the new one.
@@ -112,8 +113,9 @@ The card shows **Connected** once Meta has checked the address.
 
 ## The inbox
 
-Open it from the **Inbox** card, or from the unanswered count on the **WhatsApp** tab. There is
-one conversation per number that wrote to you, newest first, with an **Unanswered** filter. A
+Open **WhatsApp** in the menu. The number beside it is how many chats wait for a reply. With more
+than one number, choose which one at the top: each number belongs to one project. There is
+one conversation per person who wrote to you, newest first: **Waiting for a reply**, or **All**. A
 conversation shows the messages in order, with photos, voice notes and videos playable and
 documents to download.
 
@@ -122,10 +124,11 @@ After that WhatsApp allows only an approved template, which the inbox does not s
 box closes until they write again. Each reply shows its status as WhatsApp reports it: sent,
 delivered, read or failed.
 
-The account owner is told of a new message in the dashboard's Notifications and by email. The
-email names the project and the last four digits of the sender's number, never what they wrote,
-and comes at most ten times an hour however many messages arrive. An account without a verified
-email address gets the dashboard notice only.
+The account owner is told of a new message in the dashboard's Notifications. Emails are off until
+you switch on **Email me about new messages**, on the **Inbox** card of the **Number** tab: they go to
+the account owner's verified address, or to another address once it has confirmed by a link. An email
+names the project and the last four digits of the sender's number, never what they wrote, and comes
+at most ten times an hour however many messages arrive.
 
 ## What is stored, and for how long
 
@@ -176,7 +179,8 @@ They appear on the dashboard's **Usage** page and in `GET /api/v1/usage/events`.
 
 ## Disconnecting
 
-On the **Inbox** card, choose **Disconnect**. New messages stop arriving in Tristack, and the
+Under **WhatsApp** in the menu, on the number's **Number** tab, find the **Inbox** card and choose
+**Disconnect**. New messages stop arriving in Tristack, and the
 conversations you have stay until their 90 days are up.
 
 - **Connected automatically:** Tristack asks Meta to send the number's messages back to your
@@ -185,5 +189,4 @@ conversations you have stay until their 90 days are up.
   back to your own address yourself; until you do, Meta keeps sending to Tristack, and nothing is
   kept.
 
-Removing the project's WhatsApp number from the **WhatsApp** tab disconnects the inbox first, the
-same way.
+Removing the number's credentials, on the same tab, disconnects the inbox first, the same way.
