@@ -74,6 +74,7 @@ curl https://api.tristack.tech/v1/cpaas/otp/ver_6e1f0a9c3b72d4e58a0c91f2/send \
 | A code on the channel you choose | [`POST /v1/cpaas/otp`](/api-reference/cpaas/otp/start) with `channel` | `verify:send` |
 | To check what the person typed | [`POST /v1/cpaas/otp/{id}/check`](/api-reference/cpaas/otp/check) | `verify:check` |
 | The same code again, on the same channel or another | [`POST /v1/cpaas/otp/{id}/send`](/api-reference/cpaas/otp/send) | `verify:send` |
+| Whether the code was entered, and whether each message arrived | [`GET /v1/cpaas/otp/{id}`](/api-reference/cpaas/otp/status) | `verify:read` |
 | Which channels this project can send on now | [`GET /v1/cpaas/otp/channels`](/api-reference/cpaas/otp/channels) | `verify:read` |
 | SMS prices abroad, and whether International SMS is on | [`GET /v1/cpaas/otp/sms-countries`](/api-reference/cpaas/otp/sms-countries) | `verify:read` |
 
@@ -145,8 +146,10 @@ empty gets that refusal, not `402 insufficient_balance`.
 
 ## Did the code arrive?
 
-There is no status call. The person typing the right code is the proof that it arrived, and the
-check marks the delivery as delivered. For a code by SMS to an Indian number, the project's
+[`GET /v1/cpaas/otp/{id}`](/api-reference/cpaas/otp/status) says what became of each message.
+WhatsApp reports within seconds, so your server can send the same code by SMS when WhatsApp does
+not bring it. The person typing the right code is the proof that it arrived, and the check marks
+the delivery as delivered. For a code by SMS to an Indian number, the project's
 **API logs** tab and the **Usage** page show when the operator says it reached the phone, and
 each delivery's state. See [API logs](/platform/projects-and-keys#api-logs).
 

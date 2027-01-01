@@ -1,0 +1,96 @@
+---
+title: "Get a code's status"
+api: "GET https://api.tristack.tech/v1/cpaas/otp/{id}"
+description: "Says whether a code was entered and whether each message that carried it arrived, so you can fall back to another channel by yourself."
+---
+
+Free. Requires the `verify:read` scope.
+
+```bash
+curl https://api.tristack.tech/v1/cpaas/otp/ver_6e1f0a9c3b72d4e58a0c91f2 \
+  -H "Authorization: Bearer $TRISTACK_API_KEY"
+```
+
+## Request
+
+<ParamField path="id" type="string" required>
+  The `id` the [start](/api-reference/cpaas/otp/start) returned.
+</ParamField>
+
+## Response
+
+<ResponseField name="id" type="string">
+  The verification.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  | `status` | Means |
+  | --- | --- |
+  | `pending` | The code can still be entered |
+  | `verified` | The right code was entered |
+  | `expired` | Ten minutes passed without the right code |
+  | `exhausted` | The fifth wrong guess ended it |
+  | `superseded` | A newer code to the same person replaced it |
+</ResponseField>
+
+<ResponseField name="expiresAt" type="string">
+  When the code stops working.
+</ResponseField>
+
+<ResponseField name="deliveries" type="array">
+  Every message that carried the code, oldest first.
+
+  <Expandable title="delivery">
+    <ResponseField name="channel" type="string">
+      `sms`, `whatsapp`, `voice` or `email`.
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      `pending`, `delivered`, `failed`, or `unknown` when no report will come.
+    </ResponseField>
+    <ResponseField name="failureReason" type="string | null">
+      Why it failed, when it did.
+    </ResponseField>
+    <ResponseField name="sentAt" type="string">
+      When it was sent.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json 200 OK
+{
+  "id": "ver_6e1f0a9c3b72d4e58a0c91f2",
+  "status": "pending",
+  "expiresAt": "2027-01-02T04:40:00Z",
+  "deliveries": [
+    {
+      "channel": "whatsapp",
+      "status": "delivered",
+      "failureReason": null,
+      "sentAt": "2027-01-02T04:30:00Z"
+    }
+  ]
+}
+```
+
+The answer never holds the code, the phone number or the email address.
+
+## How soon a status is known
+
+- **WhatsApp** reports within seconds. A number without WhatsApp is `failed`.
+- **SMS** stays `pending` until the code is entered, or until the operator's report is read after
+  the code has ended. Do not wait for it before you let the person type the code.
+
+## Fall back from WhatsApp to SMS
+
+1. [Start](/api-reference/cpaas/otp/start) on `whatsapp`.
+2. Ask for the status after 2, 5 and 10 seconds.
+3. When the WhatsApp delivery is `failed`, or still `pending` after the last look, call
+   [send again](/api-reference/cpaas/otp/send) with `"channel": "sms"`. The SMS carries the same
+   code, so either message works, and it is charged as a second delivery.
+
+## Errors
+
+| Status | `code` | Means | What to do |
+| --- | --- | --- | --- |
+| 403 | `insufficient_scope` | The key was not granted `verify:read` | Create a key with it. [Scopes](/platform/projects-and-keys#what-a-key-may-do) |
+| 404 | `verification_not_found` | No such verification in this key's project | Use the `id` of a start made with a key of the same project |

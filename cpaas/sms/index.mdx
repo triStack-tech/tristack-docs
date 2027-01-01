@@ -450,8 +450,9 @@ If a ceiling is wrong for your traffic, ask and it will be raised. It is not a p
 
 ## Did it arrive?
 
-There is no status call to ask. The person typing the right code is the proof that it arrived,
-and the check marks it delivered. Until then, the dashboard's **Usage** page shows each code's
+The person typing the right code is the proof that it arrived, and the check marks it delivered.
+[`GET /v1/cpaas/otp/{id}`](/api-reference/cpaas/otp/status) gives the same state to your server; an
+SMS stays pending there until the code is entered or has ended. Until then, the dashboard's **Usage** page shows each code's
 delivery: pending, delivered, failed with the operator's reason, or unknown. For an Indian
 number, the Usage page and the project's **API logs** tab also show when the operator says it
 reached the phone. See [API logs](/platform/projects-and-keys#api-logs).
